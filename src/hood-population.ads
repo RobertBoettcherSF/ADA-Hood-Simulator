@@ -186,6 +186,7 @@ package Hood.Population with Preelaborate is
       Ai_Hostility : Gang_Values := [others => -1];  --  aiHostility, -1 unset
       Lawyer : Integer_32 := -1;   --  person index, or No_Id
       Bribes : Integer_32 := 0;   --  paid this week
+      Hires : Integer_32 := 0;    --  policemen employed this week (tour capacity)
       Prisoner_Count : Integer_32 := 0;
       Prisoners : Member_List := [others => -1];
       Known_Men_Count : Integer_32 := 0;
@@ -402,6 +403,9 @@ package Hood.Population with Preelaborate is
       G_Crackdown,         --  A gang, B officers
       G_Fbi_Located,       --  A gang, B week
       G_Died,              --  A person, B how (Death_Cause'Pos), C gang or 0
+      G_Wiped_Out,         --  A gang
+      G_Took_Over,         --  A person, B gang
+      G_Collapsed,         --  A gang, B blocks it held
       G_New_Chief,         --  A person
       G_Bribed,            --  A official, B gang
       G_Employed,          --  A officer, B gang
@@ -598,13 +602,19 @@ package Hood.Population with Preelaborate is
       Kind     : Incident_Kind := I_Escape;
       Person   : Integer_32 := No_Id;
       Building : Integer_32 := No_Id;
-      Fire     : Boolean := True;          --  fire, or an explosion
       Fatal    : Boolean := False;
-      Start    : Integer_32 := 0;          --  absolute minute
-      Until_M  : Integer_32 := 0;          --  absolute minute
       Week     : Integer_32 := 0;
-      X, Y     : Long_Float := 0.0;        --  where he is going
+      Start    : Long_Float := 0.0;        --  minute of the week (fractions kept)
+      Until_M  : Long_Float := 0.0;
+      Arrived  : Integer_32 := 0;          --  responder: minute he got there
+      Stage    : Integer_32 := 0;          --  responder: 0 approaching, 1 working, 2 returning
       Role_Of  : Integer_32 := 0;          --  responder: 0 police, 1 fireman, 2 reporter
+      Gang     : Gang_Ref := 0;            --  escape: the culprit's gang
+      Perp     : Integer_32 := No_Id;      --  escape: the culprit
+      AX, AY   : Long_Float := 0.0;        --  escape: door; shock: to; responder: target
+      BX, BY   : Long_Float := 0.0;        --  escape: pavement; shock: resume; responder: home
+      EX, EY   : Long_Float := 0.0;        --  escape: end
+      Resume   : Boolean := False;         --  shock: he had somewhere to go
    end record;
    Max_Incidents : constant := 64;  --  proposed
    type Incident_Array is array (1 .. Max_Incidents) of Incident_Rec;

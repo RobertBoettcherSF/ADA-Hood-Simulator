@@ -7,6 +7,8 @@ with Hood.Population.Traffic;
 with Hood.Population.Walk;
 with Hood.Population.Law;
 with Hood.Population.Fbi;
+with Hood.Population.Fights;
+with Hood.Population.Damage;
 with Hood.Population.Kit;
 with Hood.Tables;
 
@@ -289,9 +291,15 @@ package body Hood.Population.Week is
       S.Minute := 0;
       S.Draws_This_Week := 0;
       S.Message_Count := 0;
+      S.Log_Count := 0;  --  sim.ts:171: the week log starts afresh
       Hood.Population.Orders.Begin_Week (S, C);
       Hood.Population.Traffic.Open_Week (S, C);
    end Launch;
+
+   function Boss_Gone (S : Population_State; G : Gang_Id) return Boolean is
+     (S.People (S.Gangs (G).Boss).Status = Dead
+      or else (S.People (S.Gangs (G).Boss).Status = Jailed
+               and then S.People (S.Gangs (G).Boss).Jail_Weeks >= 999));
 
    procedure Tick
      (S    : in out Population_State;
@@ -303,20 +311,34 @@ package body Hood.Population.Week is
       then
          Build_Order (S);
       end if;
+      Hood.Population.Fights.Capture_Before (S);
       S.Minute := S.Minute + 1;
       Hood.Population.Traffic.Begin_Scan;
       for K in Integer_32 range 0 .. S.Count - 1 loop
          Ambient (S, C, Main, Order (K));
          Hood.Population.Traffic.Scan_Person (S, Order (K));
       end loop;
+      Hood.Population.Fights.Allocate (S, C);
+      Hood.Population.Fights.Capture_Exclusions (S);
       Hood.Population.Traffic.Tick (S, C);
       Hood.Population.Orders.Tick (S, C, Main);
+      Hood.Population.Fights.Tick_Street (S, C, Main);
+      Hood.Population.Damage.Tick (S, C, Main);
       Hood.Population.Fbi.Tick (S, C, Main);
       Hood.Population.Law.Tick_Jobs (S, C, Main);
       Transport.Reconcile (S, C);
+      Hood.Population.Fights.Tick_Combat (S, C, Main);
+      Hood.Population.Fights.Tick_Sightings (S, C, Main);
       if S.Week = 1 and then S.Minute = 1 then
          S.Rng_After_Minute_1 := Hood.Random.State (Main);
       end if;
+      --  sim.ts:756-803: the player's boss killed or sent down for life
+      --  ends the game at once.
+      for G in Gang_Id loop
+         if S.Gangs (G).Player and then Boss_Gone (S, G) then
+            S.Game_Over := True;
+         end if;
+      end loop;
    end Tick;
 
    ---------------------------------------------------------------------
@@ -486,48 +508,93 @@ package body Hood.Population.Week is
       end loop;
    end Pay_Wages;
 
-   --  sim.ts checkSuccession: a rival gang whose boss is gone is taken over
-   --  by its best organiser (lieutenant, crew, pool, then managers), or is
-   --  finished. Nobody dies before item 7, so this runs untested until then
-   --  (unproven); his old crew goes back to the pool (1.2.91 promotes its
-   --  first man; item 7).
-   procedure Check_Succession (S : in out Population_State) is
+   --  sim.ts:645-751 checkSuccession: a rival gang whose boss is dead or
+   --  doing life is taken over by its best man (a free man first, then
+   --  organisation + intelligence; lieutenants, crews, pool, managers),
+   --  or is finished. A lieutenant heir's crew is disbanded and its first
+   --  active man promoted. Then a rival with no men and too little left
+   --  collapses.
+   procedure Release_Holdings (S : in out Population_State; G : Gang_Id) is
+   begin
+      for B in Integer_32 range 0 .. S.Building_Count - 1 loop
+         if S.Extra (B).Protect_Gang = G then
+            S.Extra (B).Protect_Gang := 0;
+            S.Extra (B).Protect_Weekly := 0;
+         end if;
+         if S.Extra (B).Owner_Gang = G then
+            S.Extra (B).Owner_Gang := 0;
+            S.Extra (B).Manager := No_Id;
+            S.Extra (B).Is_HQ := False;
+            S.City_Changed := True;
+         end if;
+      end loop;
+   end Release_Holdings;
+   --  execution.ts:262-271 (an illegal trade's ceasing follows below).
+
+   procedure Check_Succession (S : in out Population_State; C : Hood.City.City_State) is
       List  : Member_Set;
       Count : Integer;
       Heir  : Integer_32;
+      function Gone (P : Integer_32) return Boolean is
+        (S.People (P).Status = Dead or else (S.People (P).Status = Jailed and then S.People (P).Jail_Weeks >= 999));
+      function Free (P : Integer_32) return Boolean is (S.People (P).Status in Active | Beaten);
       function Score (P : Integer_32) return Integer is
         (Integer (S.People (P).Skills (Organization)) + Integer (S.People (P).Skills (Intelligence)));
+      function Better (A, B : Integer_32) return Boolean is
+        ((Free (A) and then not Free (B)) or else (Free (A) = Free (B) and then Score (A) > Score (B)));
+      Lt_Of : Integer_32;
+      Next  : Integer_32;
+      Men   : Integer;
    begin
       for G in Gang_Id loop
          if not S.Gangs (G).Eliminated and then not S.Gangs (G).Player
-           and then S.People (S.Gangs (G).Boss).Status = Dead
+           and then Gone (S.Gangs (G).Boss)
          then
             Members (S, G, List, Count);
             Heir := No_Id;
             for K in 1 .. Count loop
-               if S.People (List (K)).Status = Active
-                 and then (Heir = No_Id or else Score (List (K)) > Score (Heir))
+               if List (K) /= S.Gangs (G).Boss and then not Gone (List (K))
+                 and then (Heir = No_Id or else Better (List (K), Heir))
                then
                   Heir := List (K);
                end if;
             end loop;
             if Heir = No_Id then
                S.Gangs (G).Eliminated := True;
+               Release_Holdings (S, G);
             else
-               for K in reverse 1 .. Integer (S.Gangs (G).Crew_Total) loop
-                  if S.Crews (S.Gangs (G).Crews (K)).Lieutenant = Heir then
-                     Hood.Population.Crews.Disband (S, S.Gangs (G).Crews (K), False);
-                  end if;
-               end loop;
-               Hood.Population.Crews.Leave_Everything (S, G, Heir);
-               if S.Gangs (G).Manager = Heir then
-                  S.Gangs (G).Manager := No_Id;
-               end if;
                if S.People (Heir).Building /= No_Id then
                   if S.Extra (S.People (Heir).Building).Manager = Heir then
                      S.Extra (S.People (Heir).Building).Manager := No_Id;
                   end if;
                   S.People (Heir).Building := No_Id;
+               end if;
+               Lt_Of := No_Id;
+               for K in 1 .. Integer (S.Gangs (G).Crew_Total) loop
+                  if S.Crews (S.Gangs (G).Crews (K)).Lieutenant = Heir then
+                     Lt_Of := S.Gangs (G).Crews (K);
+                  end if;
+               end loop;
+               if Lt_Of /= No_Id then
+                  --  His old crew is disbanded and its first active man promoted.
+                  Next := No_Id;
+                  for K in 1 .. Integer (S.Crews (Lt_Of).Count) loop
+                     if Next = No_Id and then S.Crews (Lt_Of).Members (K) /= No_Id
+                       and then S.People (S.Crews (Lt_Of).Members (K)).Status = Active
+                     then
+                        Next := S.Crews (Lt_Of).Members (K);
+                     end if;
+                  end loop;
+                  Hood.Population.Crews.Disband (S, Lt_Of, False);
+                  Hood.Population.Crews.Leave_Everything (S, G, Heir);
+                  if Next /= No_Id then
+                     Hood.Population.Law.Promote_To_Lieutenant (S, C, G, Next);
+                  end if;
+               else
+                  Hood.Population.Crews.Leave_Everything (S, G, Heir);
+               end if;
+               if S.Gangs (G).Manager = Heir then
+                  S.Gangs (G).Manager := No_Id;
                end if;
                S.People (Heir).Kind := R_Boss;
                S.People (Heir).Team := No_Id;
@@ -535,7 +602,40 @@ package body Hood.Population.Week is
             end if;
          end if;
       end loop;
+      --  A rival with no men and too little cash collapses (sim.ts:738-750;
+      --  wealth approximated by cash, territory not counted: proposed).
+      for G in Gang_Id loop
+         if not S.Gangs (G).Eliminated and then not S.Gangs (G).Player then
+            Members (S, G, List, Count);
+            Men := 0;
+            for K in 1 .. Count loop
+               if not Gone (List (K)) and then List (K) /= S.Gangs (G).Boss then
+                  Men := Men + 1;
+               end if;
+            end loop;
+            if Men = 0 and then S.Gangs (G).Cash < 1_500 then
+               S.Gangs (G).Eliminated := True;
+               Release_Holdings (S, G);
+            end if;
+         end if;
+      end loop;
    end Check_Succession;
+
+   --  sim.ts: a damaged building whose repair week has come trades again.
+   procedure Finish_Repairs (S : in out Population_State; C : Hood.City.City_State) is
+      pragma Unreferenced (C);
+   begin
+      for B in Integer_32 range 0 .. S.Building_Count - 1 loop
+         if S.Extra (B).State = B_Damaged and then S.Extra (B).Repair_Week >= 0
+           and then S.Extra (B).Repair_Week <= S.Week
+         then
+            S.Extra (B).State := B_Trading;
+            S.Extra (B).Repair_Week := -1;
+            S.Extra (B).Repair_Cost := 0;
+            S.City_Changed := True;
+         end if;
+      end loop;
+   end Finish_Repairs;
 
    procedure Settle
      (S    : in out Population_State;
@@ -548,25 +648,40 @@ package body Hood.Population.Week is
                Hood.Population.Orders.Fail_Unfinished (S, C);
             when Economy =>
                Pay_Wages (S);
+               for G in Gang_Id loop
+                  if not S.Gangs (G).Eliminated then
+                     Hood.Population.Law.Pay_Retainers (S, G);
+                  end if;
+               end loop;
+            when Law =>
+               Hood.Population.Law.Weekly_Law (S, C, Main);
+            when Fbi =>
+               Hood.Population.Fbi.Weekly (S, C, Main);
+            when Command =>
+               Hood.Population.Law.Rebuild_Command (S, C);
             when Succession =>
-               Check_Succession (S);
+               Check_Succession (S, C);
             when End_Conditions =>
                for G in Gang_Id loop
-                  if S.Gangs (G).Player
-                    and then S.People (S.Gangs (G).Boss).Status = Dead
-                  then
+                  if S.Gangs (G).Player and then Boss_Gone (S, G) then
                      S.Game_Over := True;
                   end if;
                end loop;
             when Next_Week =>
                S.Week := S.Week + 1;
+               Finish_Repairs (S, C);
                Hood.Population.Setup.Top_Up (S, C, Main);
+               Hood.Population.Law.Replace_Police_Chief (S, C, Main);
+               Hood.Population.Law.Weekly_Protection_Fear (S);
                S.Minute := 0;
                for G in Gang_Id loop
                   S.Gangs (G).Last_Purchases := S.Gangs (G).Purchases;
                   S.Gangs (G).Last_Protection := S.Gangs (G).Protection;
                   S.Gangs (G).Purchases := 0;
                   S.Gangs (G).Protection := 0;
+                  S.Gangs (G).Other_Income := 0;
+                  S.Gangs (G).Bribes := 0;
+                  S.Gangs (G).Hires := 0;
                end loop;
                Hood.Population.Orders.Rollover (S, C);
             when others =>
@@ -581,9 +696,13 @@ package body Hood.Population.Week is
       C    : in out Hood.City.City_State;
       Main : in out Hood.Random.Mulberry) is
    begin
-      while S.Minute < Minutes_Per_Week loop
+      while S.Minute < Minutes_Per_Week and then not S.Game_Over loop
          Tick (S, C, Main);
       end loop;
+      if S.Game_Over then
+         S.Phase := Planning;  --  sim.ts finishGame: no settlement
+         return;
+      end if;
       Settle (S, C, Main);
    end Finish;
 

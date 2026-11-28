@@ -59,11 +59,15 @@ package body Hood.World is
       if not Ready (W) or else W.People.Phase /= Hood.Population.Week_Running then
          return;
       end if;
-      while Ran < Minutes and then W.People.Minute < Hood.Population.Minutes_Per_Week loop
+      while Ran < Minutes and then W.People.Minute < Hood.Population.Minutes_Per_Week
+        and then not W.People.Game_Over
+      loop
          Hood.Population.Week.Tick (W.People, W.City, W.Main);
          Ran := Ran + 1;
       end loop;
-      if W.People.Minute = Hood.Population.Minutes_Per_Week then
+      if W.People.Game_Over then
+         W.People.Phase := Hood.Population.Planning;  --  the game ends at once
+      elsif W.People.Minute = Hood.Population.Minutes_Per_Week then
          Hood.Population.Week.Settle (W.People, W.City, W.Main);
       end if;
       Sync (W);

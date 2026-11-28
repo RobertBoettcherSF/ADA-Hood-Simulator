@@ -68,6 +68,21 @@ package Hood.Population.Law with Preelaborate is
    procedure Weekly_Protection_Fear (S : in out Population_State);
    procedure Rebuild_Command (S : in out Population_State; C : Hood.City.City_State);
    function Police_Chief (S : Population_State) return Integer_32;
+
+   --  The lawyer's errands (specialistJobs.ts): bribe an official, or put
+   --  a policeman on the payroll. One errand per target, in the order given.
+   type Queue_Result is (Q_Ok, Q_No_Lawyer, Q_Not_Eligible, Q_Price, Q_Full, Q_Already);
+   function Eligible (S : Population_State; G : Gang_Id; Kind : Job_Kind; P : Integer_32) return Boolean;
+   function Lawyer_Free (S : Population_State; G : Gang_Id) return Integer_32;
+   --  availableSpecialist: the gang's lawyer if active and free, or No_Id.
+   procedure Queue_Job
+     (S : in out Population_State; G : Gang_Id; Kind : Job_Kind; Target : Integer_32; Result : out Queue_Result);
+   procedure Cancel_Jobs (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id);
+   function In_Meeting (S : Population_State; P : Integer_32) return Boolean;
+   --  specialistParticipants and visit targets: the ambient walk leaves them.
+   procedure Tick_Jobs
+     (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry);
+   procedure Settle_Jobs (S : in out Population_State; C : Hood.City.City_State);
    --  The chief in post: the last one created.
 
 end Hood.Population.Law;
