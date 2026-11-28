@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from 'react';
 import { City } from '../city';
 import { StreetScene } from '../street/scene';
 import type { Vehicles } from '../people';
+import type { Effect } from '../law';
 
 interface Props {
   city: City; selected: number; onSelect: (lot: number) => void; turnSignal: number; visible: boolean; label: string;
@@ -10,9 +11,10 @@ interface Props {
   focus: { x: number; y: number; n: number } | null;
   markers: { x: number; y: number; colour: string }[];
   vehicles: Vehicles | null;
+  effects?: Effect[];
 }
 
-export function StreetView({ city, selected, onSelect, turnSignal, visible, label, people, gangColours, person, onPerson, focus, markers, vehicles }: Props) {
+export function StreetView({ city, selected, onSelect, turnSignal, visible, label, people, gangColours, person, onPerson, focus, markers, vehicles, effects }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<StreetScene | null>(null);
 
@@ -31,6 +33,7 @@ export function StreetView({ city, selected, onSelect, turnSignal, visible, labe
   useEffect(() => { if (vehicles) scene.current?.setVehicles(vehicles.cars, vehicles.fleet, vehicles.trams, gangColours); }, [vehicles, gangColours, city]);
   useEffect(() => { if (focus) scene.current?.lookAt(focus.x, focus.y); }, [focus]);
   useEffect(() => { scene.current?.setMarkers(markers); }, [markers, city]);
+  useEffect(() => { if (effects?.length) scene.current?.addEffects(effects); }, [effects]);
   useEffect(() => { if (visible) scene.current?.update(); }, [visible]);
 
   // Dragging pans; a press that does not move selects. Two pointers pinch.

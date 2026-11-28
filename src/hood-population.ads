@@ -346,6 +346,7 @@ package Hood.Population with Preelaborate is
       F_Raid_Botched,      --  A building
       F_No_Explosives,
       F_Target_Dead,       --  A victim
+      F_Never_Found,       --  A victim (sim.ts:486-488)
       --  Item 7 messages
       M_Brought_In,        --  A victim
       M_Killed_Assault,    --  A victim

@@ -22,6 +22,10 @@ package Hood.Floats with Pure is
    function Ceil (V : Long_Float) return Long_Float;
    function Round (V : Long_Float) return Long_Float;
    --  Math.round: the nearest whole number, halves upward.
+   function Truncate (V : Long_Float) return Long_Float is
+     (if V < 0.0 then -Floor (-V) else Floor (V));
+   --  Math.trunc (Long_Float'Truncation calls a runtime routine the
+   --  WebAssembly build does not link).
    function Floor_Int (V : Long_Float) return Integer_32;
    function Round_Int (V : Long_Float) return Integer_32;
    function Sign (V : Long_Float) return Long_Float is

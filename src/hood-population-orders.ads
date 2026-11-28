@@ -23,41 +23,41 @@ package Hood.Population.Orders with Preelaborate is
       First      : Skill;
       Second     : Skill;
       Two        : Boolean;      --  Second counts
-      Third      : Skill := Intelligence;
-      Three      : Boolean := False;  --  item 7: Third counts
-      Group      : Integer_32 := 0;   --  item 7: 0 peaceful, 1 minor, 2 violent
-      Severity   : Integer_32 := 0;   --  item 7: constants.ts severity
+      Third      : Skill;        --  item 7
+      Three      : Boolean;      --  item 7: Third counts
+      Group      : Integer_32;   --  item 7: 0 peaceful, 1 minor, 2 violent
+      Severity   : Integer_32;   --  item 7: constants.ts severity
    end record;
 
    Defs : constant array (Order_Kind) of Def_Rec :=
-     [O_Buy           => (2, 250, On_Building, False, False, False, Business, Organization, True, others => <>),
-      O_Set_Up        => (2, 500, On_Building, False, False, False, Business, Organization, True, others => <>),
-      O_Run           => (2, 150, On_Building, False, False, False, Business, Organization, True, others => <>),
-      O_Collect       => (10, 33, On_Area, False, True, False, Intimidation, Intimidation, False, others => <>),
-      O_Adjust        => (1, 20, On_Area, False, False, False, Intimidation, Intimidation, False, others => <>),
-      O_Donate        => (4, 33, On_Building, False, False, False, Intelligence, Intelligence, False, others => <>),
-      O_Clean_Up      => (4, 40, On_Area, False, False, False, Organization, Organization, False, others => <>),
-      O_Clear_Streets => (4, 20, On_Area, False, False, False, Intimidation, Intimidation, False, others => <>),
-      O_Guard         => (4, 0, On_Building, True, False, True, Firearms, Firearms, False, others => <>),
-      O_Patrol        => (4, 0, On_Area, True, True, True, Firearms, Intimidation, True, others => <>),
-      O_Explore       => (10, 17, On_Area, False, False, False, Stealth, Intelligence, True, others => <>),
-      O_Recruit       => (10, 33, On_Area, False, False, False, Intelligence, Intelligence, False, others => <>),
-      O_Go_To         => (4, 0, On_Point, True, False, False, Stealth, Stealth, False, others => <>),
+     [O_Buy           => (2, 250, On_Building, False, False, False, Business, Organization, True, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Set_Up        => (2, 500, On_Building, False, False, False, Business, Organization, True, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Run           => (2, 150, On_Building, False, False, False, Business, Organization, True, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Collect       => (10, 33, On_Area, False, True, False, Intimidation, Intimidation, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Adjust        => (1, 20, On_Area, False, False, False, Intimidation, Intimidation, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Donate        => (4, 33, On_Building, False, False, False, Intelligence, Intelligence, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Clean_Up      => (4, 40, On_Area, False, False, False, Organization, Organization, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Clear_Streets => (4, 20, On_Area, False, False, False, Intimidation, Intimidation, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Guard         => (4, 0, On_Building, True, False, True, Firearms, Firearms, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Patrol        => (4, 0, On_Area, True, True, True, Firearms, Intimidation, True, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Explore       => (10, 17, On_Area, False, False, False, Stealth, Intelligence, True, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Recruit       => (10, 33, On_Area, False, False, False, Intelligence, Intelligence, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
+      O_Go_To         => (4, 0, On_Point, True, False, False, Stealth, Stealth, False, Third => Intelligence, Three => False, Group => 0, Severity => 0),
       --  Item 7 (constants.ts:363-490)
       O_Bribe      => (4, 100, On_Person, False, False, True, Intelligence, Intelligence, False,
-                       Group => 1, Severity => 1, others => <>),
+                       Third => Intelligence, Three => False, Group => 1, Severity => 1),
       O_Intimidate => (10, 67, On_Area, False, False, True, Intimidation, Intimidation, False,
-                       Group => 1, Severity => 2, others => <>),
+                       Third => Intelligence, Three => False, Group => 1, Severity => 2),
       O_Extort     => (10, 33, On_Area, False, False, True, Intimidation, Intimidation, False,
-                       Group => 1, Severity => 2, others => <>),
+                       Third => Intelligence, Three => False, Group => 1, Severity => 2),
       O_Raid       => (4, 100, On_Building, False, False, True, Stealth, Firearms, True,
-                       Group => 1, Severity => 5, others => <>),
+                       Third => Intelligence, Three => False, Group => 1, Severity => 5),
       O_Kidnap     => (4, 500, On_Person, False, False, True, Stealth, Fists, True,
                        Third => Intimidation, Three => True, Group => 1, Severity => 6),
       O_Smash_Up   => (4, 67, On_Building, False, False, True, Intelligence, Stealth, True,
                        Third => Fists, Three => True, Group => 2, Severity => 4),
       O_Assault    => (4, 400, On_Person, False, False, True, Intelligence, Fists, True,
-                       Group => 2, Severity => 5, others => <>),
+                       Third => Intelligence, Three => False, Group => 2, Severity => 5),
       O_Torch      => (4, 67, On_Building, False, False, True, Arson, Stealth, True,
                        Third => Intelligence, Three => True, Group => 2, Severity => 7),
       O_Bomb       => (4, 67, On_Building, False, False, True, Explosives, Stealth, True,
@@ -65,7 +65,7 @@ package Hood.Population.Orders with Preelaborate is
       O_Kill       => (4, 550, On_Person, False, False, True, Firearms, Stealth, True,
                        Third => Intimidation, Three => True, Group => 2, Severity => 10),
       O_Ambush     => (4, 0, On_Area, True, False, True, Firearms, Stealth, True,
-                       Group => 2, Severity => 8, others => <>)];
+                       Third => Intelligence, Three => False, Group => 2, Severity => 8)];
 
    Cleanup_Cost : constant := 50;     --  execution.ts CLEANUP_COST_PER_SITE
    Centre_Lot   : constant := 4;
@@ -87,8 +87,8 @@ package Hood.Population.Orders with Preelaborate is
       Business : Integer_32;   --  type id or -1
       Front    : Integer_32;   --  building or -1
       Repeat   : Boolean;
-      Person   : Integer_32 := No_Id;  --  item 7: a person target
-      Is_Public : Boolean := False;    --  item 7: a public crime
+      Person   : Integer_32;   --  item 7: a person target, or No_Id
+      Is_Public : Boolean;      --  item 7: a public crime
    end record;
 
    No_Input : constant Order_Input :=

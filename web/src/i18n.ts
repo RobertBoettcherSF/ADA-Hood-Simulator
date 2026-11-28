@@ -135,9 +135,39 @@ const en = {
   sk_driving: "Driving",
   sk_stealth: "Stealth",
 };
-export type Key = keyof typeof en;
+// Item 7 (Robert 2026-11-28): new page text is English only. The keys stay,
+// so German, Spanish and French can be added later; a key a language lacks
+// falls back to English.
+const en7 = {
+  p_law: 'Lawyer', law_title: 'Lawyer', law_none: 'You have no lawyer. Recruit one (Recruit, "as lawyer").',
+  law_lawyer: 'Your lawyer: {name}', law_busy: 'busy', law_free: 'free', law_jobs: 'Errands', law_no_jobs: 'No errands.',
+  law_job_0: 'Bribe officials', law_job_1: 'Employ police', law_job_line: '{job}: {targets}{working}', law_working: ' (at work)',
+  law_cancel: 'Cancel the errands', law_bribe: 'Bribe', law_employ: 'Employ', law_officials: 'Officials your lawyer could bribe',
+  law_police: 'Police your lawyer could employ', law_nobody: 'Nobody.', law_cases: 'Court cases', law_no_cases: 'No cases.',
+  law_case: '{who}: {crime} · {status}{weeks}', law_weeks: ' · trial in {n} weeks', law_judge_bribed: ' · judge bribed',
+  law_wanted: 'Wanted', law_no_wanted: 'Nobody of yours is wanted.', law_wanted_line: 'wanted {n}{warrant}',
+  law_warrant: ' · FBI warrant', law_fbi: 'FBI zeal: {n}', law_fbi_none: 'The FBI has not taken an interest.',
+  law_bribed_by_you: 'bribed by you', law_employed_by_you: 'on your payroll',
+  cs_awaiting: 'awaiting trial', cs_onTrial: 'on trial', cs_dismissed: 'dismissed', cs_acquitted: 'acquitted', cs_convicted: 'convicted',
+  ps_active: 'Active', ps_arrested: 'Arrested', ps_onTrial: 'On trial', ps_jailed: 'In jail', ps_kidnapped: 'Kidnapped',
+  ps_beaten: 'Beaten', ps_dead: 'Dead',
+  pc_status: 'Status', pc_weapon: 'Weapon', pc_unarmed: 'Unarmed', pc_health: 'Health', pc_wanted: 'Wanted', pc_jail: 'Jail',
+  pc_jail_weeks: '{n} weeks', pc_bribed: 'Bribed by', pc_employed: 'On the payroll of', pc_street: 'Street order', pc_retainer: 'Retainer', pc_captured: 'Held by',
+  so_none: 'None', so_kill: 'Kill', so_assault: 'Assault', so_tail: 'Tail', so_goTo: 'Go to',
+  so_title: 'Street order', so_add: 'Add to the street order', so_drop: 'Drop from the street order', so_picked: 'Street order: {n} picked',
+  so_kill_btn: 'Kill', so_assault_btn: 'Assault', so_tail_btn: 'Tail', so_go_btn: 'Go to the selected building', so_clear: 'Clear',
+  o_arms: 'Weapons: {list}', o_arms_none: 'Weapons: none', o_buy_weapon: '{name} {cost}',
+  o_buy_weapon_confirm: 'Buy a {name} for {cost} for {team}? Cash: {cash}.', g_arms: 'Office weapons: {list}',
+  w_0: 'Pistol', w_1: 'Shotgun', w_2: 'Rifle', w_3: 'Tommy Gun', w_4: 'Twin Pistols', w_5: 'Explosives',
+  job_pick_person: 'Click a person in the street, then Add.', job_person: 'Target: {name}', job_add_person: 'Add the selected person',
+  job_lawyer: 'Sign on a lawyer instead of hoods', job_public: 'In public (louder, more fear)',
+  d_smoke: 'Smoke test (one JSON)', d_smoke_note: 'Runs the step-7 smoke scenario on a fresh Standard game (seed 1932) and downloads one JSON file. The current game is replaced.',
+  d_smoke_done: 'Smoke JSON downloaded ({ms} ms).',
+};
+export type Key = keyof typeof en | keyof typeof en7;
+type BaseKey = keyof typeof en;
 
-const de: Record<Key, string> = {
+const de: Record<BaseKey, string> = {
   title: 'Hood Simulator', subtitle: 'Saint Volstead, 1932', loading: 'Ada-Kern wird geladen …',
   core_missing: 'Ada-Kern nicht geladen: {error}',
   plan: 'Stadtplan', street: 'Straße', new_game: 'Neues Spiel', debug: 'Debug', feedback: 'Rückmeldung (F9)',
@@ -266,7 +296,7 @@ const de: Record<Key, string> = {
   sk_stealth: "Heimlichkeit",
 };
 
-const es: Record<Key, string> = {
+const es: Record<BaseKey, string> = {
   title: 'Hood Simulator', subtitle: 'Saint Volstead, 1932', loading: 'Cargando el núcleo Ada…',
   core_missing: 'El núcleo Ada no se cargó: {error}',
   plan: 'Plano', street: 'Calle', new_game: 'Partida nueva', debug: 'Depurar', feedback: 'Comentarios (F9)',
@@ -395,7 +425,7 @@ const es: Record<Key, string> = {
   sk_stealth: "Sigilo",
 };
 
-const fr: Record<Key, string> = {
+const fr: Record<BaseKey, string> = {
   title: 'Hood Simulator', subtitle: 'Saint Volstead, 1932', loading: 'Chargement du noyau Ada…',
   core_missing: "Le noyau Ada n'a pas été chargé : {error}",
   plan: 'Plan de la ville', street: 'Rue', new_game: 'Nouvelle partie', debug: 'Débogage', feedback: 'Retour (F9)',
@@ -524,8 +554,9 @@ const fr: Record<Key, string> = {
   sk_stealth: "Discrétion",
 };
 
-const STRINGS: Record<Lang, Record<Key, string>> = { 'en-GB': en, de, es, fr };
+const STRINGS: Record<Lang, Partial<Record<Key, string>>> = { 'en-GB': { ...en, ...en7 }, de, es, fr };
+const ENGLISH: Record<Key, string> = { ...en, ...en7 };
 
 export function translate(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
-  return STRINGS[lang][key].replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? ''));
+  return (STRINGS[lang][key] ?? ENGLISH[key] ?? key).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? ''));
 }

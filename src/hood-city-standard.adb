@@ -603,8 +603,8 @@ package body Hood.City.Standard is
                   --  hypot < 55, i.e. dx*dx + dy*dy < 55*55.
                   declare
                      Blocks : constant Integer_32 :=
-                       Integer_32 (Long_Float'Truncation
-                         (Long_Float'Truncation (Hood.Floats.Hypot (Long_Float (Dx), Long_Float (Dy)) * 96.0) / 480.0));
+                       Integer_32 (Hood.Floats.Truncate
+                         (Hood.Floats.Truncate (Hood.Floats.Hypot (Long_Float (Dx), Long_Float (Dy)) * 96.0) / 480.0));
                   begin
                      if Dx * Dx + Dy * Dy < Band_Reach * Band_Reach then
                         Kind := R;

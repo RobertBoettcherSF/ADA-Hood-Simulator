@@ -44,16 +44,17 @@ export function BuildingCard({ city, lot, t, onClose, gangs }: { city: City; lot
 }
 
 const LATER: [Key, number][] = [
-  ['p_police', 7], ['p_money', 8], ['p_rivals', 9], ['p_reports', 10], ['p_auto', 11],
+  ['p_money', 8], ['p_rivals', 9], ['p_reports', 10], ['p_auto', 11],
 ];
 
-export function Journal({ t, gangsOpen, onGangs, ordersOpen, onOrders }: {
-  t: T; gangsOpen: boolean; onGangs: () => void; ordersOpen: boolean; onOrders: () => void;
+export function Journal({ t, gangsOpen, onGangs, ordersOpen, onOrders, lawOpen, onLaw }: {
+  t: T; gangsOpen: boolean; onGangs: () => void; ordersOpen: boolean; onOrders: () => void; lawOpen: boolean; onLaw: () => void;
 }) {
   return (
     <nav className="journal" aria-label="Journal">
       <button className="live" aria-pressed={gangsOpen} onClick={onGangs}><span>{t('p_gangs')}</span></button>
       <button className="live" aria-pressed={ordersOpen} onClick={onOrders}><span>{t('p_orders')}</span></button>
+      <button className="live" aria-pressed={lawOpen} onClick={onLaw}><span>{t('p_police')}</span></button>
       {LATER.map(([k, n]) => (
         <button key={k} disabled title={t('later_title', { n })}>
           <span>{t(k)}</span><small>{t('later', { n })}</small>
@@ -111,7 +112,14 @@ export function WeekClock({ t, clock, speed, onSpeed, onLaunch, onFinish, paused
 
 const stars = (halves: number) => '★'.repeat(Math.floor(halves / 2)) + (halves % 2 ? '½' : '');
 
-export function PersonCard({ person, gangs, t, onClose }: { person: Person; gangs: Gang[]; t: T; onClose: () => void }) {
+export interface PersonExtra {
+  status: string; weapon: number; hp: number; wanted: number; bribedBy: number; employedBy: number; jailWeeks: number;
+  street: number; warrant: boolean;
+}
+
+export function PersonCard({ person, gangs, t, onClose, extra, children }: {
+  person: Person; gangs: Gang[]; t: T; onClose: () => void; extra?: PersonExtra; children?: React.ReactNode;
+}) {
   const gang = person.gang > 0 ? gangs[person.gang - 1] : null;
   const row = (k: Key, v: string | number) => <div><dt>{t(k)}</dt><dd>{v}</dd></div>;
   const where = person.walking ? t('pc_walking') : person.building >= 0 ? t('pc_inside') : t('pc_standing');
@@ -132,7 +140,16 @@ export function PersonCard({ person, gangs, t, onClose }: { person: Person; gang
         {gang && person.role !== 'boss' && row('pc_demand', `$${person.demand}`)}
         {gang && row('pc_loyalty', `${person.loyalty.toFixed(2)} %`)}
         {gang && row('pc_attitude', `${person.hostility} / ${person.fear}`)}
+        {extra && row('pc_status', t(`ps_${extra.status}` as Key))}
+        {extra && extra.status !== 'dead' && row('pc_health', `${extra.hp}`)}
+        {extra && gang && row('pc_weapon', extra.weapon >= 0 ? t(`w_${extra.weapon}` as Key) : t('pc_unarmed'))}
+        {extra && (extra.wanted > 0 || extra.warrant) && row('pc_wanted', `${extra.wanted}${extra.warrant ? ' · FBI' : ''}`)}
+        {extra && extra.status === 'jailed' && row('pc_jail', t('pc_jail_weeks', { n: extra.jailWeeks }))}
+        {extra && extra.bribedBy > 0 && row('pc_bribed', t('g_name', { name: gangs[extra.bribedBy - 1]?.name ?? extra.bribedBy }))}
+        {extra && extra.employedBy > 0 && row('pc_employed', t('g_name', { name: gangs[extra.employedBy - 1]?.name ?? extra.employedBy }))}
+        {extra && extra.street > 0 && row('pc_street', t(`so_${['none', 'kill', 'assault', 'tail', 'goTo'][extra.street]}` as Key))}
       </dl>
+      {children}
       <h4>{t('pc_skills')}</h4>
       <dl className="skills">
         {SKILLS.map((k, i) => <div key={k}><dt>{t(`sk_${k}` as Key)}</dt><dd>{stars(person.skills[i])}</dd></div>)}
@@ -165,6 +182,7 @@ export function GangPanel({ gangs, t, names, onPerson, onClose }: {
             <div><dt>{t('g_wages')}</dt><dd>${g.wages.toLocaleString()}</dd></div>
           </dl>
           <p className="sum">{t('g_kit', { p: g.pistols, c: g.coupes, cp: g.crewPistols, cc: g.crewCoupes })}</p>
+          {g.arms && <p className="sum">{t('g_arms', { list: g.arms.map((n, k) => n ? `${n} × ${t(`w_${k}` as Key)}` : '').filter(Boolean).join(', ') || '—' })}</p>}
           <p className="sum">{t('g_protects', { n: g.protectedCount })}</p>
           {!g.player && player >= 0 && <p className="sum">{t('g_offers', { s: t(`st_${g.offered[player]}` as Key) })}</p>}
         </section>

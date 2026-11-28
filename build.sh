@@ -15,7 +15,7 @@
 set -e
 cd "$(dirname "$0")"
 
-VERSION=0.6.0   # proposed
+VERSION=0.7.0   # proposed
 
 A=${ADAWEBPACK:-$HOME/toolchains/adawebpack-24}
 T=$A/usr

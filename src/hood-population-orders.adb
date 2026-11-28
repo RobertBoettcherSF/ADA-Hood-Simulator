@@ -2898,6 +2898,8 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                                    then Line (F_Never_Started, Line_Kind'Pos (O.Waiting_For.Kind),
                                               O.Waiting_For.A, O.Waiting_For.B, O.Waiting_For.C)
                                    else Line (F_Never_Started_Default));
+                     elsif O.Kind = O_Kill and then O.Hunting then
+                        O.Fail := Line (F_Never_Found, O.Target_Person);
                      else
                         O.Fail := Line (F_Not_Enough_Time);
                      end if;

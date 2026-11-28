@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { CELL, City, blockRect } from '../city';
 import { CameraState, DISTANCE, ZOOM_START, clampTarget, clampZoom, dragged, towardsCamera, viewHeight } from './camera';
+import { policeLivery } from '../law';
 
 export const CLASS_COLOURS = ['#5d5240', '#c49a6c', '#9b5a48', '#5f8fa8', '#7c7a74', '#e0d9c6', '#a08cc0', '#7a3b3b'];
 export const USE_COLOURS = ['#8a8478', '#4f6e3a', '#9b9688', '#a99f8a', '#47474a', '#2e4f66'];
@@ -28,6 +29,13 @@ const TRUCK_COLOUR = '#5b4a35', TRAM_COLOUR = '#9b5143';
 export const ROLE_COLOURS = ['#f1d58f', '#f1d58f', '#f1d58f', '#d8d0b8', '#d8d0b8', '#b9ab8f', '#8c6a46', '#1f3f8f',
   '#c0392b', '#14286a', '#111111', '#111111', '#6b3f8f', '#6b3f8f', '#6b3f8f', '#e5c84a', '#f4f0e6', '#6f8f6a'];
 
+/** Item 7: police car bodies (proposed paint) and the effect flashes: colour, radius (m), how long (ms). */
+const POLICE_COLOUR = '#121a2c', PADDY_COLOUR = '#1d1d1d';
+const EFFECT_LOOK: Record<string, [string, number, number]> = {
+  shot: ['#ffe08a', 0.6, 500], hit: ['#d13b2e', 0.9, 900], death: ['#7a1010', 1.4, 2500], fire: ['#ff7a1a', 9, 6000],
+  explosion: ['#fff1b0', 14, 2500], throw: ['#c9c2b4', 0.8, 900], blow: ['#f4f0e6', 0.6, 500],
+};
+
 export class StreetScene {
   readonly renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
@@ -48,6 +56,7 @@ export class StreetScene {
   private raycaster = new THREE.Raycaster();
   view: CameraState = { x: 0, z: 0, zoom: ZOOM_START, turned: false };
   private frame = 0;
+  private flashes = new THREE.Group();
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -165,15 +174,17 @@ export class StreetScene {
     this.personOfInstance.length = 0;
     for (let i = 0; i < count; i++) {
       const o = i * 5;
-      if (layer[o + 4] !== 0) continue;   // indoors (1) or in a car (2)
+      const at = layer[o + 4];
+      if (at !== 0 && at !== 4) continue;   // indoors (1), in a car (2), out of sight (3); 4 lies beaten in the street
       m.makeTranslation(layer[o] / 256, 0, layer[o + 1] / 256);
+      if (at === 4) m.scale(new THREE.Vector3(1.6, 0.2, 1.6));
       this.walkers.setMatrixAt(n, m);
       const gang = layer[o + 3];
       this.walkers.setColorAt(n++, colour.set(gang > 0 ? GANG_COLOURS[(this.gangColour[gang] ?? 0) % 4] : ROLE_COLOURS[layer[o + 2]] ?? '#ffffff'));
       this.personOfInstance.push(i);
       if (i === selected) { this.ring.position.set(layer[o] / 256, SLAB + 0.05, layer[o + 1] / 256); }
     }
-    this.ring.visible = selected >= 0 && selected < count && layer[selected * 5 + 4] === 0;
+    this.ring.visible = selected >= 0 && selected < count && (layer[selected * 5 + 4] === 0 || layer[selected * 5 + 4] === 4);
     this.walkers.count = n;
     this.walkers.instanceMatrix.needsUpdate = true;
     if (this.walkers.instanceColor) this.walkers.instanceColor.needsUpdate = true;
@@ -209,8 +220,9 @@ export class StreetScene {
     this.cars = this.boxes(this.cars, nc);
     for (let i = 0; i < nc; i++) {
       const o = i * 6, truck = cars[o + 3] === 1;
+      const livery = policeLivery(i, truck);
       place(this.cars, i, cars[o] / 256, cars[o + 1] / 256, heading(cars[o + 2]), truck ? TRUCK_SIZE : CAR_SIZE,
-        truck ? TRUCK_COLOUR : CAR_COLOURS[cars[o + 4] % CAR_COLOURS.length]);
+        truck ? TRUCK_COLOUR : livery === 'police' ? POLICE_COLOUR : livery === 'paddy' ? PADDY_COLOUR : CAR_COLOURS[cars[o + 4] % CAR_COLOURS.length]);
     }
     this.cars.count = nc;
     const nf = fleet.length / 7;
@@ -233,6 +245,22 @@ export class StreetScene {
     for (const mesh of [this.cars, this.fleet, this.trams]) {
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    }
+    this.render();
+  }
+
+  /** Item 7: a short flash for each new effect (shots, blows, deaths, fires, blasts, throws). */
+  addEffects(effects: { kind: string; x: number; y: number }[]) {
+    if (!this.flashes.parent) this.group.add(this.flashes);
+    for (const e of effects.slice(-48)) {
+      const [colour, r, ms] = EFFECT_LOOK[e.kind] ?? EFFECT_LOOK.shot;
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8),
+        new THREE.MeshBasicMaterial({ color: colour, transparent: true, opacity: 0.75 }));
+      mesh.position.set(e.x, SLAB + 1.2 + r * 0.3, e.y);
+      this.flashes.add(mesh);
+      setTimeout(() => {
+        this.flashes.remove(mesh); mesh.geometry.dispose(); (mesh.material as THREE.Material).dispose(); this.render();
+      }, ms);
     }
     this.render();
   }

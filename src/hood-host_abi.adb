@@ -250,6 +250,8 @@ package body Hood.Host_ABI is
          when F_O_Results   => return O.Result_Count;
          when F_O_Cost      =>
             return (if O.Gang = 0 then 0 else Hood.Population.Orders.Order_Cost (World.People, World.City, O));
+         when F_O_Person_Target => return O.Target_Person;
+         when F_O_Public    => return B2I (O.Is_Public);
          when F_O_Fail .. F_O_Fail + 4       => return Line_Field (O.Fail, Field - F_O_Fail);
          when F_O_Waiting .. F_O_Waiting + 4 => return Line_Field (O.Waiting_For, Field - F_O_Waiting);
          when F_O_Miss .. F_O_Miss + 4       => return Line_Field (O.Last_Miss, Field - F_O_Miss);
@@ -605,8 +607,8 @@ package body Hood.Host_ABI is
                   when F_P_Name_Length => return Hood.Population.Full_Name_Length (P);
                   when F_P_Order       => return P.Order;
                   when F_P_Weapon      => return Hood.Population.Fights.Weapon_Of (Index);
-                  when F_P_HP          => return Integer_32 (Long_Float'Rounding (P.HP));
-                  when F_P_Wanted      => return Integer_32 (Long_Float'Rounding (P.Wanted));
+                  when F_P_HP          => return Hood.Floats.Round_Int (P.HP);
+                  when F_P_Wanted      => return Hood.Floats.Round_Int (P.Wanted);
                   when F_P_Bribed_By   => return Integer_32 (P.Bribed_By);
                   when F_P_Employed_By => return Integer_32 (P.Employed_By);
                   when F_P_Jail_Weeks  => return P.Jail_Weeks;
@@ -626,7 +628,7 @@ package body Hood.Host_ABI is
                   when F_P_Skill .. F_P_Skill + 10 =>
                      return Integer_32 (P.Skills (Hood.Tables.Skill'Val (Field - F_P_Skill)));
                   when F_P_Opinion + 1 .. F_P_Opinion + 4 =>
-                     return Integer_32 (Long_Float'Rounding (P.Opinion (Field - F_P_Opinion)));
+                     return Hood.Floats.Round_Int (P.Opinion (Field - F_P_Opinion));
                   when others          => return 0;
                end case;
             end;
@@ -681,10 +683,12 @@ package body Hood.Host_ABI is
                   when F_G_Wages       => return G.Wages;
                   when F_G_Eliminated  => return B2I (G.Eliminated);
                   when F_G_Heritage    => return Integer_32 (G.Heritage);
-                  when F_G_Evidence    => return Integer_32 (Long_Float'Rounding (G.Evidence));
-                  when F_G_Suspicion   => return Integer_32 (Long_Float'Rounding (G.Suspicion));
+                  when F_G_Evidence    => return Hood.Floats.Round_Int (G.Evidence);
+                  when F_G_Suspicion   => return Hood.Floats.Round_Int (G.Suspicion);
                   when F_G_Fbi         => return G.Fbi_Total;
                   when F_G_Lawyer      => return G.Lawyer;
+                  when F_G_Lawyer_Free =>
+                     return B2I (G.Lawyer /= -1 and then Hood.Population.Law.Lawyer_Free (World.People, Index) /= -1);
                   when F_G_Bribes      => return G.Bribes;
                   when F_G_Prisoners   => return G.Prisoner_Count;
                   when F_G_Payroll     => return G.Payroll_Count;
@@ -813,7 +817,7 @@ package body Hood.Host_ABI is
                   when F_K_Weeks        => return K.Weeks_To_Trial;
                   when F_K_Status       => return Hood.Population.Case_Status'Pos (K.Status);
                   when F_K_Judge_Bribed => return B2I (K.Judge_Bribed);
-                  when F_K_Strength     => return Integer_32 (Long_Float'Rounding (K.Strength * 100.0));
+                  when F_K_Strength     => return Hood.Floats.Round_Int (K.Strength * 100.0);
                   when F_K_Witness + 1 .. F_K_Witness + 4 => return K.Witnesses (Integer (Field - F_K_Witness));
                   when F_K_Juror + 1 .. F_K_Juror + 6     => return K.Jurors (Integer (Field - F_K_Juror));
                   when others           => return 0;

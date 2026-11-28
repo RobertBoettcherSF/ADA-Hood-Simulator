@@ -15,8 +15,11 @@ import { COUNT } from '../core';
 import { StreetView } from './StreetView';
 import { Flag } from './Flags';
 import { CrewsPanel, JobCard, OrdersView, readOrdersView } from './Orders';
+import { LawPanel } from './Law';
+import { Effect, readEffects, readExtra } from '../law';
+import { runSmoke } from '../smoke';
 import { StartMenu } from './StartMenu';
-import { CREW_FIELD, Draft, ORDER_TABLE, Order, Reply, buildingName, buildingOfLot, cityVersion, crewName, newDraft,
+import { CMD, CREW_FIELD, Draft, ORDER_DEFS, ORDER_TABLE, Order, Reply, buildingName, buildingOfLot, cityVersion, command, crewName, newDraft,
   placeName, playerGang, readMessages, readStreets } from '../orders';
 import { TextContext, replyText } from '../orderText';
 import { CheckResult, runOrderCheck } from '../orderCheck';
@@ -71,6 +74,12 @@ export function App() {
   const [job, setJob] = useState<Draft | null>(null);
   const [toast, setToast] = useState('');
   const [orderCheck, setOrderCheck] = useState<CheckResult | null>(null);
+  // Item 7: the Lawyer panel, the men picked for a street order, the effects.
+  const [lawOpen, setLawOpen] = useState(false);
+  const [streetMen, setStreetMen] = useState<number[]>([]);
+  const [effects, setEffects] = useState<Effect[]>([]);
+  const effectSeq = useRef(0);
+  const [smokeNote, setSmokeNote] = useState('');
   const cityVer = useRef(-1);
   const t = useCallback((k: Key, v?: Record<string, string | number>) => translate(lang, k, v), [lang]);
 
@@ -84,6 +93,9 @@ export function App() {
     countProtected(c, c.hs_count(COUNT.lots) * 2, g);
     setGangs(g);
     setClock(readClock(c));
+    const fx = readEffects(c, effectSeq.current);
+    effectSeq.current = fx.seq;
+    if (fx.effects.length) setEffects(fx.effects);
     const me = playerGang(c);
     setOrdersView(me > 0 ? readOrdersView(c, me, g[me - 1]?.pool ?? [], readMessages(c)) : null);
     // A bought or opened business changes the city: read its lots again.
@@ -99,6 +111,7 @@ export function App() {
     const [w, h] = SIZES[size];
     const t0 = performance.now();
     c.hs_new_game(seed, seed, w, h);
+    effectSeq.current = 0; setEffects([]); setStreetMen([]);
     const next = readCity(c, seed);
     setCity(next); setLot(-1); setPerson(-1); setStateHash(c.hs_state_hash());
     cityVer.current = cityVersion(c); setJob(null); setToast(''); setStarted(true);
@@ -211,6 +224,7 @@ export function App() {
         if (!d) return d;
         const l = city.lots[id];
         if (!l) return d;
+        if (ORDER_DEFS[d.kind].target === 'person') return d;
         if (d.kind === 'goTo') return { ...d, point: { x: Math.round((l.x + l.w / 2) * 256), y: Math.round((l.y + l.h / 2) * 256) } };
         const b = buildingOfLot(core, city, id);
         if (b < 0) return d;
@@ -264,6 +278,38 @@ export function App() {
     logAction('command', { reply: r.kind, a: r.a, b: r.b });
     if (core) refreshPeople(core);
   };
+  // Item 7: a street order for the men picked (api.ts issueStreetOrder);
+  // kind 1 kill, 2 assault, 3 tail, 4 go to the selected building.
+  const street = (kind: number, target: number) => {
+    if (!core || !city) return;
+    command(core, CMD.streetMan, -1, 0);
+    for (const p of streetMen) command(core, CMD.streetMan, p, 0);
+    if (kind === 4) {
+      const l = city.lots[lot];
+      if (!l) return;
+      command(core, CMD.streetPoint, Math.round((l.x + l.w / 2) * 256), Math.round((l.y + l.h / 2) * 256));
+    }
+    const r = command(core, CMD.streetOrder, kind, target);
+    changed(r);
+    if (r.ok) setStreetMen([]);
+  };
+  // Item 7: the smoke scenario, downloaded as one JSON file.
+  const runSmokeJson = () => {
+    if (!core || !city) return;
+    const seed = city.seed, size = sizeOf(city);
+    logAction('smoke_test');
+    const t0 = performance.now();
+    const r = runSmoke(core);
+    const blob = new Blob([JSON.stringify({ stamp: STAMP, ...r }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ada-hood-smoke7.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setSmokeNote(t('d_smoke_done', { ms: Math.round(performance.now() - t0) }));
+    logEvent('smoke_test', { passed: r.passed, failed: r.failed, week_ms: r.weekMs });
+    start(core, seed, size);
+  };
   const runCheck = () => {
     if (!core || !city) return;
     const seed = city.seed, size = sizeOf(city);
@@ -305,7 +351,8 @@ export function App() {
   return (
     <div className="game-shell">
       {city && <StreetView city={city} selected={lot} onSelect={select} turnSignal={turn} visible={view === 'street'} label={t('street')}
-        people={walkers} gangColours={gangColours} person={person} onPerson={showPerson} focus={focus} markers={markers} vehicles={vehicles} />}
+        people={walkers} gangColours={gangColours} person={person} onPerson={showPerson} focus={focus} markers={markers} vehicles={vehicles}
+        effects={effects} />}
       {city && view === 'plan' && <CityPlan city={city} selected={lot} onSelect={select} label={t('plan')} markers={markers} />}
 
       <header className="map-buttons">
@@ -334,15 +381,44 @@ export function App() {
       </header>
 
       <Journal t={t} gangsOpen={gangsOpen} onGangs={() => { setGangsOpen(!gangsOpen); setOrdersOpen(false); logAction('gangs', !gangsOpen); }}
-        ordersOpen={ordersOpen} onOrders={() => { setOrdersOpen(!ordersOpen); setGangsOpen(false); logAction('orders', !ordersOpen); }} />
+        ordersOpen={ordersOpen} onOrders={() => { setOrdersOpen(!ordersOpen); setGangsOpen(false); logAction('orders', !ordersOpen); }}
+        lawOpen={lawOpen} onLaw={() => { setLawOpen(!lawOpen); logAction('law', !lawOpen); }} />
       {city && !selectedPerson && !job && <BuildingCard city={city} lot={lot} t={t} gangs={gangs} onClose={() => setLot(-1)} />}
       {job && core && city && ordersView && (
         <JobCard t={t} x={x} core={core} crews={ordersView.crews} draft={job} setDraft={setJob}
           selectedBuilding={lot >= 0 ? buildingOfLot(core, city, lot) : -1} selectedBlock={city.lots[lot]?.block ?? -1}
+          selectedPerson={person}
           onIssued={r => { changed(r); setJob(null); }} onClose={() => setJob(null)} />
       )}
       {toast && <p className="toast" role="status" onClick={() => setToast('')}>{toast}</p>}
-      {selectedPerson && <PersonCard person={selectedPerson} gangs={gangs} t={t} onClose={() => setPerson(-1)} />}
+      {selectedPerson && core && (() => {
+        const e = readExtra(core, person);
+        const mine = selectedPerson.gang === playerGang(core);
+        const picked = streetMen.includes(person);
+        return (
+          <PersonCard person={selectedPerson} gangs={gangs} t={t} onClose={() => setPerson(-1)} extra={e}>
+            {clock?.running && <div className="row so">
+              {mine && e.status === 'active' && <button className="mini wide"
+                onClick={() => setStreetMen(m => (picked ? m.filter(p => p !== person) : [...m, person]))}>{t(picked ? 'so_drop' : 'so_add')}</button>}
+              {streetMen.length > 0 && <>
+                <span className="sum">{t('so_picked', { n: streetMen.length })}</span>
+                {!picked && e.status !== 'dead' && <>
+                  <button className="mini wide" onClick={() => street(1, person)}>{t('so_kill_btn')}</button>
+                  <button className="mini wide" onClick={() => street(2, person)}>{t('so_assault_btn')}</button>
+                  <button className="mini wide" onClick={() => street(3, person)}>{t('so_tail_btn')}</button>
+                </>}
+                <button className="mini wide" onClick={() => setStreetMen([])}>{t('so_clear')}</button>
+              </>}
+            </div>}
+          </PersonCard>
+        );
+      })()}
+      {!selectedPerson && clock?.running && streetMen.length > 0 && lot >= 0 && (
+        <p className="toast street-go"><button className="mini wide" onClick={() => street(4, -1)}>{t('so_go_btn')}</button>
+          {' '}{t('so_picked', { n: streetMen.length })}</p>
+      )}
+      {lawOpen && core && playerGang(core) > 0 && <LawPanel t={t} x={x} core={core} gang={playerGang(core)} tick={tickNo}
+        onPerson={goToPerson} onChanged={changed} onClose={() => setLawOpen(false)} />}
       <WeekClock t={t} clock={clock} speed={speed} paused={paused}
         onSpeed={s => { setSpeed(s); store('ahs.speed', String(s)); logAction('speed', s); }}
         onPause={() => { setPaused(!paused); logAction('pause', !paused); }} onLaunch={launch} onFinish={finish} />
@@ -358,7 +434,7 @@ export function App() {
 
       {debug && <DebugDrawer t={t} stamp={STAMP} buildId={core?.hs_build_id() ?? null} stateHash={stateHash} step2={step2} city={city} core={core}
         onClose={() => setDebug(false)} onSound={() => { logAction('test_sound'); chime(sound); }} onCrash={crash}
-        orderCheck={orderCheck} onOrderCheck={runCheck} />}
+        orderCheck={orderCheck} onOrderCheck={runCheck} onSmoke={runSmokeJson} smokeNote={smokeNote} />}
 
       {menu && (
         <StartMenu t={t} canContinue={started && !!city} ready={!!core}

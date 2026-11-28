@@ -1,3 +1,4 @@
+with Hood.Floats;
 with Hood.Population.Crews;
 with Hood.Population.Week;
 with Hood.Population.Walk;
@@ -495,7 +496,7 @@ package body Hood.Population.Commands is
       end if;
       if Kind = SO_Go_To then
          if X < 0.0 or else Y_M < 0.0
-           or else Block_At (C, Integer_32 (Long_Float'Floor (X / 54.0)), Integer_32 (Long_Float'Floor (Y_M / 54.0))) = No_Id
+           or else Block_At (C, Hood.Floats.Floor_Int (X / 54.0), Hood.Floats.Floor_Int (Y_M / 54.0)) = No_Id
          then
             R := Y (Y_Inside_City);
             return;

@@ -14,7 +14,7 @@ export const CREW_FIELD = { id: 0, gang: 1, lieutenant: 2, count: 3, pistols: 4,
 export const ORDER_FIELD = { id: 0, gang: 1, crew: 2, kind: 3, state: 4, manpower: 5, repeat: 6, amount: 7, level: 8,
   business: 9, front: 10, px: 11, py: 12, hasPoint: 13, targets: 14, blocks: 15, assigned: 16, cursor: 17, completed: 18,
   estimate: 19, worked: 20, started: 21, finished: 22, crewSize: 23, results: 24, cost: 25, fail: 30, waiting: 35,
-  miss: 40, hasTime: 45, staffing: 46, target: 100, block: 200, person: 220, result: 300 } as const;
+  personTarget: 26, isPublic: 27, miss: 40, hasTime: 45, staffing: 46, target: 100, block: 200, person: 220, result: 300 } as const;
 export const ADD = { building: 1, block: 2, point: 3, amount: 4, level: 5, business: 6, front: 7, repeat: 8, person: 9, isPublic: 10 } as const;
 export const CMD = { cancel: 1, setPay: 2, sack: 3, promote: 4, demote: 5, moveToCrew: 6, moveToPool: 7, repeat: 8, buyVehicle: 9,
   buyWeapon: 10, streetMan: 11, streetPoint: 12, streetOrder: 13, lawyerJob: 14, cancelLawyer: 15 } as const;
@@ -25,6 +25,8 @@ export const WEAPONS = [{ kind: 0, key: 'pistol', cost: 100 },
 /** Item 6: the cars a crew can be given (cost in dollars, seats); kinds 0 speedster, 1 coupe, 2 truck. */
 export const VEHICLES = [{ kind: 0, cost: 5000, seats: 2 }, { kind: 1, cost: 3000, seats: 4 }, { kind: 2, cost: 3000, seats: 10 }] as const;
 export const PERSON_ORDER_FIELD = 17;
+/** Recruit's business field: Role'Pos (R_Lawyer) signs on a lawyer instead of hoods (item 7). */
+export const RECRUIT_LAWYER = 4;
 export const CREW_ARMS = 13;
 export const B_CLASS = 3, B_REMOVED = 6;
 export const BLOCK_MODULE = 13;
@@ -71,7 +73,7 @@ export const LINE_KINDS = ['L_None',
   'L_Took_Money', 'L_Refused_Money', 'L_Seen_Sense', 'L_Not_Moved', 'L_Pays_Already', 'L_Not_Extortable', 'L_Now_Pays', 'L_Refused_Protection',
   'L_Raided', 'L_Took_Prisoner', 'L_Got_Away', 'L_Wrecked', 'L_No_Way_In', 'L_Beaten_Dead', 'L_Beaten', 'L_Not_There',
   'L_Torched', 'L_Would_Not_Take', 'L_Rubble', 'L_Bomb_Early', 'L_Fists', 'L_Dead', 'L_Survived', 'L_Ambushed',
-  'L_Lawyer_Signed', 'F_No_Target', 'F_Bribe_Money', 'F_Rivals_Only', 'F_Nothing_To_Take', 'F_Raid_Botched', 'F_No_Explosives', 'F_Target_Dead',
+  'L_Lawyer_Signed', 'F_No_Target', 'F_Bribe_Money', 'F_Rivals_Only', 'F_Nothing_To_Take', 'F_Raid_Botched', 'F_No_Explosives', 'F_Target_Dead', 'F_Never_Found',
   'M_Brought_In', 'M_Killed_Assault', 'M_Killed', 'M_Own_Bomb', 'M_Found', 'M_Told_Where', 'M_Heard_Way', 'M_Fbi_Warrant',
   'M_Fbi_Arrested', 'M_Fbi_Came', 'M_Arrested_By', 'M_Resisted', 'M_Broke_Away', 'M_Picked_Up', 'M_Owner_Refuses', 'M_Owner_Squealed',
   'M_Squealed_Hoods', 'M_Stand_Trial', 'M_Case_Dismissed', 'M_Convicted', 'M_Acquitted', 'M_Fbi_Found_Op', 'M_Fbi_Raided_Office', 'M_Fbi_Closed',
@@ -106,7 +108,7 @@ export interface Order {
   slot: number; id: number; crew: number; kind: OrderKind; state: typeof ORDER_STATES[number]; manpower: number;
   repeat: boolean; amount: number; level: number; business: number; front: number; point: { x: number; y: number } | null;
   targets: number[]; blocks: number[]; assigned: number[]; completed: number; estimate: number; worked: number;
-  started: number; finished: number; cost: number; fail: Line; waiting: Line; results: Line[];
+  started: number; finished: number; cost: number; fail: Line; waiting: Line; results: Line[]; person: number;
 }
 
 const line = (f: (k: number) => number, base: number): Line => ({
@@ -146,7 +148,7 @@ function readOrderFrom(core: Exports, table: number, index: number): Order {
     targets: list(ORDER_FIELD.target, f(ORDER_FIELD.targets)), blocks: list(ORDER_FIELD.block, f(ORDER_FIELD.blocks)),
     assigned: list(ORDER_FIELD.person, f(ORDER_FIELD.assigned)), completed: f(ORDER_FIELD.completed),
     estimate: f(ORDER_FIELD.estimate), worked: f(ORDER_FIELD.worked), started: f(ORDER_FIELD.started),
-    finished: f(ORDER_FIELD.finished), cost: f(ORDER_FIELD.cost),
+    finished: f(ORDER_FIELD.finished), cost: f(ORDER_FIELD.cost), person: f(ORDER_FIELD.personTarget),
     fail: line(f, ORDER_FIELD.fail), waiting: line(f, ORDER_FIELD.waiting),
     results: Array.from({ length: f(ORDER_FIELD.results) }, (_, k) => line(f, ORDER_FIELD.result + 5 * k)),
   };

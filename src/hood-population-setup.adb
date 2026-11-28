@@ -815,6 +815,34 @@ package body Hood.Population.Setup is
       end loop;
       S.Last_Count := 0;
       S.Message_Count := 0;
+      --  Item 7: the law, the street and the effects start empty. The
+      --  WebAssembly build runs no elaboration code, so a record default
+      --  is never applied to the world object: every field is set here.
+      S.Fbi_Zeal := -1;
+      S.Crackdown_Due := False;
+      S.Crime_Seq := 0;
+      S.Crime_Count := 0;
+      S.Court_Seq := 0;
+      for K in S.Cases'Range loop
+         S.Cases (K) := (others => <>);
+      end loop;
+      S.Log_Count := 0;
+      S.Last_Log_Count := 0;
+      for K in S.Jobs'Range loop
+         S.Jobs (K) := (others => <>);
+      end loop;
+      for K in S.Incidents'Range loop
+         S.Incidents (K) := (others => <>);
+      end loop;
+      S.Effect_Seq := 0;
+      for K in S.Effects'Range loop
+         S.Effects (K) := (others => <>);
+      end loop;
+      S.Message_Seq := 0;
+      for K in S.Heat'Range loop
+         S.Heat (K) := 0.0;
+         S.Land (K) := (if K < C.Block_Count then Long_Float (C.Blocks (K).Land_Value) else 0.0);
+      end loop;
       S.City_Changed := False;
       Count_Trading (S, C);
       Streets := 0;

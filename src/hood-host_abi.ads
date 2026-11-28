@@ -201,9 +201,10 @@ package Hood.Host_ABI is
    F_G_Speedsters : constant := 36;  F_G_Trucks : constant := 37;  --  item 6: in the gang's garage
    --  Item 7
    F_G_Evidence : constant := 38;  F_G_Suspicion : constant := 39;  F_G_Fbi : constant := 40;
-   F_G_Lawyer : constant := 41;  F_G_Bribes : constant := 42;  F_G_Prisoners : constant := 43;
+   F_G_Bribes : constant := 42;  F_G_Prisoners : constant := 43;
    F_G_Payroll : constant := 44;  F_G_Hires : constant := 45;  F_G_Other_Income : constant := 46;
    F_G_Arms : constant := 50;  --  + Weapon_Kind'Pos, in the office
+   F_G_Lawyer : constant := 56;  F_G_Lawyer_Free : constant := 57;  --  1 when he can take an errand
    F_Pr_Owner_Gang : constant := 0;  F_Pr_Owner_Person : constant := 1;
    F_Pr_Manager : constant := 2;  F_Pr_Protect_Gang : constant := 3;
    F_Pr_Protect_Weekly : constant := 4;  F_Pr_Front_Of : constant := 5;
@@ -228,6 +229,7 @@ package Hood.Host_ABI is
    F_O_Completed : constant := 18;  F_O_Estimate : constant := 19;  F_O_Worked : constant := 20;
    F_O_Started : constant := 21;  F_O_Finished : constant := 22;  F_O_Crew_Size : constant := 23;
    F_O_Results : constant := 24;  F_O_Cost : constant := 25;
+   F_O_Person_Target : constant := 26;  F_O_Public : constant := 27;  --  item 7
    F_O_Fail : constant := 30;     --  + 0 kind, 1 .. 4 numbers
    F_O_Waiting : constant := 35;  --  + 0 .. 4
    F_O_Miss : constant := 40;     --  + 0 .. 4
@@ -250,8 +252,8 @@ package Hood.Host_ABI is
    F_J_Used : constant := 0;  F_J_Gang : constant := 1;  F_J_Kind : constant := 2;
    F_J_Person : constant := 3;  F_J_Count : constant := 4;  F_J_Cursor : constant := 5;
    F_J_Phase : constant := 6;  F_J_Work_Left : constant := 7;
-   F_J_Target : constant := 20;   --  + 1 .. 16
-   F_J_Amount : constant := 40;   --  + 1 .. 16
+   F_J_Target : constant := 10;   --  + 1 .. 16
+   F_J_Amount : constant := 30;   --  + 1 .. 16
    --  Effect fields (Table_Effect)
    F_E_Kind : constant := 0;  F_E_Minute : constant := 1;  F_E_From : constant := 2;
    F_E_To : constant := 3;  F_E_X : constant := 4;  F_E_Y : constant := 5;  F_E_A : constant := 6;

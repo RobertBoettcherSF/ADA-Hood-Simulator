@@ -7,7 +7,7 @@ import { Exports, GANG_FIELD, MINUTES_PER_WEEK, PERSON_FIELD, TABLE } from '../c
 import { Key } from '../i18n';
 import {
   CMD, Crew, Draft, Line, Order, OrderKind, ORDER_DEFS, ORDER_KINDS, Preview, command, crewName, issueDraft,
-  newDraft, previewDraft, readCrews, readLastWeek, readOrder, Reply, VEHICLES, playerGang,
+  newDraft, previewDraft, readCrews, readLastWeek, readOrder, Reply, VEHICLES, WEAPONS, RECRUIT_LAWYER, playerGang,
 } from '../orders';
 import { TextContext, hm, lineText, money, orderName, replyText, vehicleName } from '../orderText';
 import { TYPE_CLASSES, TYPE_COSTS, TYPE_NAMES } from '../tables';
@@ -32,7 +32,8 @@ interface CrewsProps {
 }
 
 function OrderLine({ t, x, o, onCancel, onShow }: { t: T; x: TextContext; o: Order; onCancel?: () => void; onShow: () => void }) {
-  const where = o.targets.length === 1 ? x.place(o.targets[0])
+  const where = ORDER_DEFS[o.kind]?.target === 'person' && o.person >= 0 ? x.person(o.person)
+    : o.targets.length === 1 ? x.place(o.targets[0])
     : o.point ? t('o_point') : t('o_sites', { n: o.targets.length });
   const at = o.finished >= 0 ? clockText(t, o.finished) : null;
   return (
@@ -87,6 +88,17 @@ export function CrewsPanel({ t, x, core, view, running, onPerson, onNewOrder, on
                     act(CMD.buyVehicle, v.kind, c.slot);
                 }}>{t('o_buy', { name: vehicleName(x.lang, v.kind), cost: money(x.lang, v.cost) })}</button>)}
             </div>
+            <p className="sum">{c.arms.some(n => n > 0)
+              ? t('o_arms', { list: c.arms.map((n, k) => n ? `${n} × ${t(`w_${k}` as Key)}` : '').filter(Boolean).join(', ') })
+              : t('o_arms_none')}</p>
+            <div className="row cars">
+              {WEAPONS.map(w => <button key={w.kind} className="mini wide"
+                onClick={() => {
+                  const cash = core.hs_get(TABLE.gang, playerGang(core), GANG_FIELD.cash);
+                  if (window.confirm(t('o_buy_weapon_confirm', { name: t(`w_${w.kind}` as Key), cost: money(x.lang, w.cost), team: crewName(c), cash: money(x.lang, cash) })))
+                    act(CMD.buyWeapon, w.kind, c.slot);
+                }}>{t('o_buy_weapon', { name: t(`w_${w.kind}` as Key), cost: money(x.lang, w.cost) })}</button>)}
+            </div>
             <ul className="men">{c.members.length ? c.members.map(p => man(p, c)) : <li>{t('o_none')}</li>}</ul>
             <h4>{t('o_orders')}</h4>
             <ul className="orders">
@@ -133,10 +145,10 @@ const BUSINESSES = TYPE_NAMES.map((n, i) => ({ id: i, name: n, cost: TYPE_COSTS[
 
 interface JobProps {
   t: T; x: TextContext; core: Exports; crews: Crew[]; draft: Draft; setDraft: (d: Draft) => void; selectedBuilding: number;
-  selectedBlock: number; onIssued: (r: Reply) => void; onClose: () => void;
+  selectedBlock: number; selectedPerson: number; onIssued: (r: Reply) => void; onClose: () => void;
 }
 
-export function JobCard({ t, x, core, crews, draft, setDraft, selectedBuilding, selectedBlock, onIssued, onClose }: JobProps) {
+export function JobCard({ t, x, core, crews, draft, setDraft, selectedBuilding, selectedBlock, selectedPerson, onIssued, onClose }: JobProps) {
   const def = ORDER_DEFS[draft.kind];
   const [reply, setReply] = React.useState<Reply | null>(null);
   // tickNo-free: the preview is read again on every render (cheap, no draws).
@@ -144,7 +156,7 @@ export function JobCard({ t, x, core, crews, draft, setDraft, selectedBuilding, 
   const set = (p: Partial<Draft>) => { setReply(null); setDraft({ ...draft, ...p }); };
   const kind = (k: OrderKind) => set({ ...newDraft(draft.crew, k), manpower: Math.min(draft.manpower, ORDER_DEFS[k].max) });
   const lt = crews.find(c => c.slot === draft.crew);
-  const pick = def.target === 'point' ? t('job_pick_point') : def.target === 'area' ? t('job_pick_area') : t('job_pick_building');
+  const pick = def.target === 'person' ? t('job_pick_person') : def.target === 'point' ? t('job_pick_point') : def.target === 'area' ? t('job_pick_area') : t('job_pick_building');
   const give = () => {
     const r = issueDraft(core, draft);
     setReply(r);
@@ -188,21 +200,29 @@ export function JobCard({ t, x, core, crews, draft, setDraft, selectedBuilding, 
           <div className="pickrow">{t('job_front')}: {draft.front >= 0 ? x.place(draft.front) : '—'}
             <button className="mini wide" disabled={selectedBuilding < 0} onClick={() => set({ front: selectedBuilding })}>{t('job_front_pick')}</button></div>
         </>}
+        {draft.kind === 'recruit' && <label className="check"><input type="checkbox" checked={draft.business === RECRUIT_LAWYER}
+          onChange={e => set({ business: e.target.checked ? RECRUIT_LAWYER : -1 })} /> {t('job_lawyer')}</label>}
+        {(draft.kind === 'smashUp' || draft.kind === 'torch' || draft.kind === 'bomb') && <label className="check"><input type="checkbox"
+          checked={draft.isPublic} onChange={e => set({ isPublic: e.target.checked })} /> {t('job_public')}</label>}
         <label className="check"><input type="checkbox" checked={draft.repeat} onChange={e => set({ repeat: e.target.checked })} /> {t('job_repeat')}</label>
       </div>
       <p className="hint">{pick}</p>
       <div className="pickrow">
-        {def.target !== 'point' && <button className="mini wide" disabled={selectedBuilding < 0 || draft.buildings.includes(selectedBuilding)}
+        {def.target === 'person' && <button className="mini wide" disabled={selectedPerson < 0 || draft.person === selectedPerson}
+          onClick={() => set({ person: selectedPerson })}>{t('job_add_person')}</button>}
+        {def.target !== 'point' && def.target !== 'person' && <button className="mini wide" disabled={selectedBuilding < 0 || draft.buildings.includes(selectedBuilding)}
           onClick={() => set({ buildings: def.target === 'building' ? [selectedBuilding] : [...draft.buildings, selectedBuilding] })}>{t('job_add')}</button>}
         {def.target === 'area' && <button className="mini wide" disabled={selectedBlock < 0 || draft.blocks.includes(selectedBlock)}
           onClick={() => set({ blocks: [...draft.blocks, selectedBlock] })}>{t('job_block')}</button>}
-        <button className="mini wide" onClick={() => set({ buildings: [], blocks: [], point: null })}>{t('job_clear')}</button>
+        <button className="mini wide" onClick={() => set({ buildings: [], blocks: [], point: null, person: -1 })}>{t('job_clear')}</button>
       </div>
       <ul className="targets">
         {draft.buildings.map(b => <li key={`b${b}`}>{x.place(b)} <button className="mini" aria-label={t('job_remove')}
           onClick={() => set({ buildings: draft.buildings.filter(v => v !== b) })}>×</button></li>)}
         {draft.blocks.map(b => <li key={`k${b}`}>{t('o_block', { n: b })} <button className="mini" aria-label={t('job_remove')}
           onClick={() => set({ blocks: draft.blocks.filter(v => v !== b) })}>×</button></li>)}
+        {draft.person >= 0 && <li>{t('job_person', { name: x.person(draft.person) })} <button className="mini" aria-label={t('job_remove')}
+          onClick={() => set({ person: -1 })}>×</button></li>}
         {draft.point && <li>{t('o_point')} ({Math.round(draft.point.x / 256)}, {Math.round(draft.point.y / 256)} m)</li>}
       </ul>
       {preview && (

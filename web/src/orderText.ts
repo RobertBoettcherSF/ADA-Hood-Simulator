@@ -76,6 +76,7 @@ const EN7: Dict = {
   F_No_Target: 'No target was chosen.', F_Bribe_Money: 'You could not cover the bribe.', F_Rivals_Only: 'Only a rival gang’s man can be taken.',
   F_Nothing_To_Take: '{placeA} is shut; there was nothing worth taking.', F_Raid_Botched: 'The raid on {placeA} was botched.',
   F_No_Explosives: 'No explosives to hand.', F_Target_Dead: '{pa} is already dead.',
+  F_Never_Found: 'Searched all week but never found {pa}.',
   M_Brought_In: '{pa} has been brought to your office.', M_Killed_Assault: '{pa} was killed during an assault.',
   M_Killed: '{pa} has been killed.', M_Own_Bomb: '{pa} was killed by his own explosives.',
   M_Found: '{pa} has found {pb}.', M_Told_Where: '{pa} was told where to find {pb}.', M_Heard_Way: '{pa} heard which way {pb} went.',

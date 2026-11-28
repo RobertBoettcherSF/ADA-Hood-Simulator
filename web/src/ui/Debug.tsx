@@ -31,10 +31,10 @@ const Cell = ({ v, expect }: { v: number; expect: number }) => <td className={v 
 interface Props {
   t: T; stamp: string; buildId: number | null; stateHash: number | null; step2: Step2 | null; city: City | null; core: Exports | null;
   onClose: () => void; onSound: () => void; onCrash: () => void;
-  orderCheck: CheckResult | null; onOrderCheck: () => void;
+  orderCheck: CheckResult | null; onOrderCheck: () => void; onSmoke: () => void; smokeNote: string;
 }
 
-export function DebugDrawer({ t, stamp, buildId, stateHash, step2, city, core, onClose, onSound, onCrash, orderCheck, onOrderCheck }: Props) {
+export function DebugDrawer({ t, stamp, buildId, stateHash, step2, city, core, onClose, onSound, onCrash, orderCheck, onOrderCheck, onSmoke, smokeNote }: Props) {
   const pref = city ? PEOPLE_REFS.find(r => r.w === city.w && r.h === city.h && r.seed === city.seed) ?? null : null;
   const joined = (lo: number, hi: number) => core ? u32(core.hs_count(lo) | (core.hs_count(hi) << 16)) : 0;
   const peopleRows: [string, number, number | null][] = core && city ? [
@@ -72,6 +72,9 @@ export function DebugDrawer({ t, stamp, buildId, stateHash, step2, city, core, o
         <h3>{t('d_step5')}</h3>
         <p className="sum">{t('d_order_note')}</p>
         <div className="row"><button className="main" disabled={!core || !city} onClick={onOrderCheck}>{t('d_order_check')}</button></div>
+        <p className="sum">{t('d_smoke_note')}</p>
+        <div className="row"><button className="main" disabled={!core || !city} onClick={onSmoke}>{t('d_smoke')}</button></div>
+        {smokeNote && <p className="sum">{smokeNote}</p>}
         {orderCheck && <>
           <p className="sum">{t('d_order_sum', { n: orderCheck.passed, m: orderCheck.rows.length, ms: orderCheck.weekMs.join(', ') })}</p>
           <div className="scroll"><table className="checks">
