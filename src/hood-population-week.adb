@@ -646,6 +646,20 @@ package body Hood.Population.Week is
          case Stage is
             when Orders_And_Jobs =>
                Hood.Population.Orders.Fail_Unfinished (S, C);
+               --  item 7: sim.ts:502-507, then the lawyer's errands and
+               --  the burning escapes (sim.ts:395)
+               for P in Integer_32 range 0 .. S.Count - 1 loop
+                  S.People (P).SO := SO_None;
+                  if S.People (P).Status = Beaten then
+                     S.People (P).Status := Active;
+                  end if;
+                  S.People (P).Beaten_Until := -1;
+                  if S.People (P).Status /= Dead then
+                     S.People (P).HP := Long_Float'Min (100.0, S.People (P).HP + 35.0);
+                  end if;
+               end loop;
+               Hood.Population.Law.Settle_Jobs (S, C);
+               Hood.Population.Damage.Settle_Escapes (S, C, Main);
             when Economy =>
                Pay_Wages (S);
                for G in Gang_Id loop
