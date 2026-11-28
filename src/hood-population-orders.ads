@@ -166,6 +166,8 @@ package Hood.Population.Orders with Preelaborate is
    function Guarding (S : Population_State; C : Hood.City.City_State; P, B : Integer_32) return Boolean;
    --  Item 7: P stands guard at B (1.2.91 guardIds): on a guard order at
    --  work there, or at the front hiding it, within 5 m of the door.
+   procedure Complete_Ambush (S : in out Population_State; C : Hood.City.City_State; Actor, Victim : Integer_32);
+   --  execution.ts completeAmbush: the victim fell to an ambusher.
    procedure Stop_Guards (S : in out Population_State; C : Hood.City.City_State; B : Integer_32);
    --  execution.ts stopBusinessGuards: guard orders on B are finished.
 

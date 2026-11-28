@@ -47,5 +47,11 @@ package Hood.Population.Fights with Preelaborate is
 
    procedure Capture_Exclusions (S : Population_State);
    --  capturePeaceFireExclusions, taken before the orders move.
+   procedure Capture_Before (S : Population_State);
+   --  sightingCells: where the rival men stood before this minute.
+   procedure Tick_Sightings
+     (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry);
+   function Armed_Pool_Defenders (S : Population_State; C : Hood.City.City_State; B : Integer_32) return Integer_32;
+   --  officeDefence.ts: pool hoods inside the office the gang has guns for.
 
 end Hood.Population.Fights;

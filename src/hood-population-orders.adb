@@ -1089,6 +1089,17 @@ package body Hood.Population.Orders is
       O.Assigned := [others => No_Id];
    end Finish;
 
+   procedure Complete_Ambush (S : in out Population_State; C : Hood.City.City_State; Actor, Victim : Integer_32) is
+      Id : constant Integer_32 := S.People (Actor).Order;
+   begin
+      if Id = No_Id or else S.Orders (Id).Kind /= O_Ambush or else S.Orders (Id).State /= Executing then
+         return;
+      end if;
+      S.Orders (Id).Completed := S.Orders (Id).Completed + 1;
+      Say (S.Orders (Id), Line (L_Ambushed, Victim));
+      Finish (S, C, Id, No_Line);
+   end Complete_Ambush;
+
    ---------------------------------------------------------------------
    --  Hand-out (assignOrder, beginWeekOrders)
    ---------------------------------------------------------------------

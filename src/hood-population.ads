@@ -386,6 +386,10 @@ package Hood.Population with Preelaborate is
       M_Died_Escaping,     --  A person, B building
       M_Weapons_Bought,    --  A weapon, B count
       M_Beaten_Up,         --  A victim, B attacker
+      M_Job_Done,          --  A job kind, B target
+      M_Job_Failed,        --  A job kind, B target
+      M_Missed,            --  A attacker, B target, C 0 fired, 1 swung
+      M_Blow_Landed,       --  A attacker, B target, C posture after
       --  Item 7 week-log lines
       G_Arrested_For,      --  A person, B crime kind
       G_Squealed,          --  A owner, B gang
