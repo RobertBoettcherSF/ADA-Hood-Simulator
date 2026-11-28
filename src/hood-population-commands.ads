@@ -60,7 +60,9 @@ package Hood.Population.Commands with Preelaborate is
       Y_Not_Eligible,
       Y_Job_Price,
       Y_Job_Full,
-      Y_Job_Already);
+      Y_Job_Already,
+      Y_Rivals_Only,       --  kidnap: only a rival gang's man
+      Y_Buy_Explosives);   --  bomb: none in the office or the crew
 
    subtype Accepted_Reply is Reply_Kind range Y_Accepted .. Y_Done;
 

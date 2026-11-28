@@ -119,6 +119,11 @@ package Hood.Host_ABI is
    Count_Cars_Halted : constant := 111;
    Count_Kerb        : constant := 112; --  walkers waiting at a kerb
    Count_Boardings   : constant := 113; --  gang-car boardings so far (a check)
+   --  Item 7
+   Count_Cases       : constant := 114; --  court cases on the books
+   Count_Effect_Seq  : constant := 115; --  effects ever made (Table_Effect index = seq mod 256)
+   Count_Fbi_Zeal    : constant := 116; --  -1 before the bureau takes an interest
+   Count_Crimes      : constant := 117; --  crimes on file
 
    function City_Count (What : Integer_32) return Integer_32
      with Export, Convention => C, External_Name => "hs_count";
@@ -140,6 +145,10 @@ package Hood.Host_ABI is
    Table_Last     : constant := 13; --  index 0 .. last week's count - 1
    Table_Message  : constant := 14; --  index 1 .. messages: fields 0 kind, 1 .. 4 numbers
    Table_Preview  : constant := 15; --  index 0: the staged order (hs_order_preview)
+   --  Item 7
+   Table_Case     : constant := 16; --  index 1 .. 128
+   Table_Job      : constant := 17; --  index 1 .. 8: the lawyers' errands
+   Table_Effect   : constant := 18; --  index 0 .. 255, a ring
    --  (Table_Crew and the gang's team fields read the gang's first crew.)
 
    --  Block fields
@@ -168,6 +177,12 @@ package Hood.Host_ABI is
    F_P_Y : constant := 11;  F_P_Walking : constant := 12;  F_P_Status : constant := 13;
    F_P_Hostility : constant := 14;  F_P_Fear : constant := 15;
    F_P_Name_Length : constant := 16;  F_P_Order : constant := 17;
+   F_P_Weapon : constant := 18;   --  item 7: Firearm'Pos this minute, or -1
+   F_P_HP : constant := 19;
+   F_P_Wanted : constant := 60;  F_P_Bribed_By : constant := 61;  F_P_Employed_By : constant := 62;
+   F_P_Jail_Weeks : constant := 63;  F_P_Street : constant := 64;  F_P_Retainer : constant := 65;
+   F_P_Can_Bribe : constant := 66;  F_P_Can_Employ : constant := 67;  --  for the player's lawyer
+   F_P_Suspicion : constant := 68;  F_P_Warrant : constant := 69;  F_P_Captured_By : constant := 70;
    F_P_Skill : constant := 20;    --  + Skill'Pos, half stars
    F_P_Opinion : constant := 40;  --  + gang 1 .. 4
    F_G_Colour : constant := 0;  F_G_Surname : constant := 1;  F_G_Player : constant := 2;
@@ -184,6 +199,11 @@ package Hood.Host_ABI is
    F_G_Protection : constant := 32;  F_G_Last_Purchases : constant := 33;
    F_G_Last_Protection : constant := 34;  F_G_Committed : constant := 35;
    F_G_Speedsters : constant := 36;  F_G_Trucks : constant := 37;  --  item 6: in the gang's garage
+   --  Item 7
+   F_G_Evidence : constant := 38;  F_G_Suspicion : constant := 39;  F_G_Fbi : constant := 40;
+   F_G_Lawyer : constant := 41;  F_G_Bribes : constant := 42;  F_G_Prisoners : constant := 43;
+   F_G_Payroll : constant := 44;  F_G_Hires : constant := 45;  F_G_Other_Income : constant := 46;
+   F_G_Arms : constant := 50;  --  + Weapon_Kind'Pos, in the office
    F_Pr_Owner_Gang : constant := 0;  F_Pr_Owner_Person : constant := 1;
    F_Pr_Manager : constant := 2;  F_Pr_Protect_Gang : constant := 3;
    F_Pr_Protect_Weekly : constant := 4;  F_Pr_Front_Of : constant := 5;
@@ -195,6 +215,7 @@ package Hood.Host_ABI is
    F_C_Order_Count : constant := 6;  F_C_Time_Used : constant := 7;
    F_C_Name_First : constant := 8;  F_C_Men : constant := 9;  F_C_Members : constant := 10;
    F_C_Speedsters : constant := 11;  F_C_Trucks : constant := 12;  --  item 6
+   F_C_Arms : constant := 70;  --  item 7: + Weapon_Kind'Pos
    F_C_Member : constant := 20;  --  + 1 .. 9
    F_C_Order : constant := 40;   --  + 1 .. 24, order slots
    --  Order fields
@@ -216,6 +237,24 @@ package Hood.Host_ABI is
    F_O_Block : constant := 200;   --  + 0 .. 15
    F_O_Person : constant := 220;  --  + 0 .. 9
    F_O_Result : constant := 300;  --  + 5 (k - 1) + 0 .. 4
+
+   --  Item 7: case fields (Table_Case)
+   F_K_Used : constant := 0;  F_K_Id : constant := 1;  F_K_Defendant : constant := 2;
+   F_K_Gang : constant := 3;  F_K_Crime : constant := 4;  F_K_Judge : constant := 5;
+   F_K_Da : constant := 6;  F_K_Witnesses : constant := 7;  F_K_Jurors : constant := 8;
+   F_K_Weeks : constant := 9;  F_K_Status : constant := 10;  F_K_Judge_Bribed : constant := 11;
+   F_K_Strength : constant := 12;  --  per cent
+   F_K_Witness : constant := 20;  --  + 1 .. 4
+   F_K_Juror : constant := 30;    --  + 1 .. 6
+   --  Job fields (Table_Job)
+   F_J_Used : constant := 0;  F_J_Gang : constant := 1;  F_J_Kind : constant := 2;
+   F_J_Person : constant := 3;  F_J_Count : constant := 4;  F_J_Cursor : constant := 5;
+   F_J_Phase : constant := 6;  F_J_Work_Left : constant := 7;
+   F_J_Target : constant := 20;   --  + 1 .. 16
+   F_J_Amount : constant := 40;   --  + 1 .. 16
+   --  Effect fields (Table_Effect)
+   F_E_Kind : constant := 0;  F_E_Minute : constant := 1;  F_E_From : constant := 2;
+   F_E_To : constant := 3;  F_E_X : constant := 4;  F_E_Y : constant := 5;  F_E_A : constant := 6;
 
    function City_Get (Table, Index, Field : Integer_32) return Integer_32
      with Export, Convention => C, External_Name => "hs_get";
@@ -278,6 +317,7 @@ package Hood.Host_ABI is
    Add_Building : constant := 1;  Add_Block : constant := 2;  Add_Point : constant := 3;
    Add_Amount : constant := 4;  Add_Level : constant := 5;  Add_Business : constant := 6;
    Add_Front : constant := 7;  Add_Repeat : constant := 8;
+   Add_Person : constant := 9;  Add_Public : constant := 10;  --  item 7: target person; a public crime
    procedure Order_Add (What, A, B : Integer_32)
      with Export, Convention => C, External_Name => "hs_order_add";
    function Order_Preview return Integer_32
@@ -289,6 +329,13 @@ package Hood.Host_ABI is
    Cmd_Promote : constant := 4;  Cmd_Demote : constant := 5;  Cmd_Move_To_Crew : constant := 6;
    Cmd_Move_To_Pool : constant := 7;  Cmd_Repeat : constant := 8;
    Cmd_Buy_Vehicle : constant := 9;  --  A kind (0 speedster, 1 coupe, 2 truck), B crew slot or -1
+   --  Item 7
+   Cmd_Buy_Weapon : constant := 10;    --  A Weapon_Kind'Pos, B crew slot or -1
+   Cmd_Street_Man : constant := 11;    --  A person to add (-1 clears the list)
+   Cmd_Street_Point : constant := 12;  --  A, B: the point in 1/256 m
+   Cmd_Street_Order : constant := 13;  --  A Street_Kind'Pos (1 .. 4), B target person
+   Cmd_Lawyer_Job : constant := 14;    --  A Job_Kind'Pos, B target person
+   Cmd_Cancel_Lawyer : constant := 15;
    function Command (Cmd, A, B : Integer_32) return Integer_32
      with Export, Convention => C, External_Name => "hs_command";
    --  Cancel (order slot), Set_Pay (person, pay), Sack (person), Promote

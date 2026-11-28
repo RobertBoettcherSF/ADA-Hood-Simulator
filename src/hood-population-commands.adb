@@ -83,6 +83,12 @@ package body Hood.Population.Commands is
          R := Y (Y_Donation_Zero);
          return;
       end if;
+      if Input.Kind = O_Bomb
+        and then S.Crews (Cs).Arms (W_Explosives) = 0 and then S.Gangs (G).Arms (W_Explosives) = 0
+      then
+         R := Y (Y_Buy_Explosives);
+         return;
+      end if;
       if Input.Kind = O_Clear_Streets and then not Streets_Clearable (S, G) then
          R := Y (Y_Streets);  --  the mayor or the police chief must be bribed
          return;
@@ -117,6 +123,20 @@ package body Hood.Population.Commands is
                return;
             end if;
          end loop;
+      end if;
+      if D.Target = On_Person then
+         if Input.Person not in 0 .. S.Count - 1
+           or else S.People (Input.Person).Status in Dead | Jailed | Kidnapped
+         then
+            R := Y (Y_Choose_Target);
+            return;
+         end if;
+         if Input.Kind = O_Kidnap
+           and then (S.People (Input.Person).Gang = 0 or else S.People (Input.Person).Gang = G)
+         then
+            R := Y (Y_Rivals_Only);
+            return;
+         end if;
       end if;
       if D.Target = On_Point
         and then (not Input.Has_Point or else Input.PX < 0 or else Input.PY < 0

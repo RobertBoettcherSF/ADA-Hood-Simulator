@@ -10,6 +10,8 @@ with Hood.Population;
 with Hood.Population.Commands;
 with Hood.Population.Crews;
 with Hood.Population.Orders;
+with Hood.Population.Law;
+with Hood.Population.Fights;
 with Hood.Random;
 with Hood.Tables;
 with Hood.Trig;
@@ -439,6 +441,17 @@ package body Hood.Host_ABI is
                N := N + B2I (World.People.People (I).Halted and then not World.People.People (I).In_Vehicle);
             end loop;
          when Count_Boardings => return Hood.Population.Transport.Sync_Count;
+         when Count_Cases =>
+            return N : Integer_32 := 0 do
+               for K in World.People.Cases'Range loop
+                  if World.People.Cases (K).Used then
+                     N := N + 1;
+                  end if;
+               end loop;
+            end return;
+         when Count_Effect_Seq => return World.People.Effect_Seq;
+         when Count_Fbi_Zeal => return World.People.Fbi_Zeal;
+         when Count_Crimes => return World.People.Crime_Count;
          when Count_Walking =>
             for I in 0 .. World.People.Count - 1 loop
                N := N + B2I (World.People.People (I).Walking);
@@ -584,6 +597,25 @@ package body Hood.Host_ABI is
                      return (if G = 0 then -1 else Hood.Population.Fear_Of (P, G));
                   when F_P_Name_Length => return Hood.Population.Full_Name_Length (P);
                   when F_P_Order       => return P.Order;
+                  when F_P_Weapon      => return Hood.Population.Fights.Weapon_Of (Index);
+                  when F_P_HP          => return Integer_32 (Long_Float'Rounding (P.HP));
+                  when F_P_Wanted      => return Integer_32 (Long_Float'Rounding (P.Wanted));
+                  when F_P_Bribed_By   => return Integer_32 (P.Bribed_By);
+                  when F_P_Employed_By => return Integer_32 (P.Employed_By);
+                  when F_P_Jail_Weeks  => return P.Jail_Weeks;
+                  when F_P_Street      => return Hood.Population.Street_Kind'Pos (P.SO);
+                  when F_P_Retainer    => return P.Retainer;
+                  when F_P_Can_Bribe   =>
+                     return (if Player_Gang = 0 then 0
+                             else B2I (Hood.Population.Law.Eligible
+                                         (World.People, Player_Gang, Hood.Population.J_Bribe_Officials, Index)));
+                  when F_P_Can_Employ  =>
+                     return (if Player_Gang = 0 then 0
+                             else B2I (Hood.Population.Law.Eligible
+                                         (World.People, Player_Gang, Hood.Population.J_Employ_Police, Index)));
+                  when F_P_Suspicion   => return P.Suspicion;
+                  when F_P_Warrant     => return B2I (P.Warrant);
+                  when F_P_Captured_By => return Integer_32 (P.Captured_By);
                   when F_P_Skill .. F_P_Skill + 10 =>
                      return Integer_32 (P.Skills (Hood.Tables.Skill'Val (Field - F_P_Skill)));
                   when F_P_Opinion + 1 .. F_P_Opinion + 4 =>
@@ -642,6 +674,17 @@ package body Hood.Host_ABI is
                   when F_G_Wages       => return G.Wages;
                   when F_G_Eliminated  => return B2I (G.Eliminated);
                   when F_G_Heritage    => return Integer_32 (G.Heritage);
+                  when F_G_Evidence    => return Integer_32 (Long_Float'Rounding (G.Evidence));
+                  when F_G_Suspicion   => return Integer_32 (Long_Float'Rounding (G.Suspicion));
+                  when F_G_Fbi         => return G.Fbi_Total;
+                  when F_G_Lawyer      => return G.Lawyer;
+                  when F_G_Bribes      => return G.Bribes;
+                  when F_G_Prisoners   => return G.Prisoner_Count;
+                  when F_G_Payroll     => return G.Payroll_Count;
+                  when F_G_Hires       => return G.Hires;
+                  when F_G_Other_Income => return G.Other_Income;
+                  when F_G_Arms .. F_G_Arms + 5 =>
+                     return G.Arms (Hood.Population.Weapon_Kind'Val (Field - F_G_Arms));
                   when F_G_Offered + 1 .. F_G_Offered + 4 =>
                      return Hood.Population.Stance'Pos (G.Offered (Field - F_G_Offered));
                   when others          => return 0;
@@ -684,6 +727,8 @@ package body Hood.Host_ABI is
                   when F_C_Coupes      => return R.Coupes;
                   when F_C_Speedsters  => return R.Speedsters;
                   when F_C_Trucks      => return R.Trucks;
+                  when F_C_Arms .. F_C_Arms + 5 =>
+                     return R.Arms (Hood.Population.Weapon_Kind'Val (Field - F_C_Arms));
                   when F_C_Order_Count => return R.Order_Count;
                   when F_C_Time_Used   => return R.Time_Used;
                   when F_C_Name_First  => return R.Name_First;
@@ -741,6 +786,71 @@ package body Hood.Host_ABI is
                when F_HQ_FY       => return C.HQ (Index).FY;
                when others        => return 0;
             end case;
+         when Table_Case =>
+            if Index not in 1 .. Hood.Population.Max_Cases then
+               return 0;
+            end if;
+            declare
+               K : Hood.Population.Case_Rec renames World.People.Cases (Integer (Index));
+            begin
+               case Field is
+                  when F_K_Used         => return B2I (K.Used);
+                  when F_K_Id           => return K.Id;
+                  when F_K_Defendant    => return K.Defendant;
+                  when F_K_Gang         => return Integer_32 (K.Gang);
+                  when F_K_Crime        => return Hood.Population.Crime_Kind'Pos (K.Crime);
+                  when F_K_Judge        => return K.Judge;
+                  when F_K_Da           => return K.Da;
+                  when F_K_Witnesses    => return K.Witness_Count;
+                  when F_K_Jurors       => return K.Juror_Count;
+                  when F_K_Weeks        => return K.Weeks_To_Trial;
+                  when F_K_Status       => return Hood.Population.Case_Status'Pos (K.Status);
+                  when F_K_Judge_Bribed => return B2I (K.Judge_Bribed);
+                  when F_K_Strength     => return Integer_32 (Long_Float'Rounding (K.Strength * 100.0));
+                  when F_K_Witness + 1 .. F_K_Witness + 4 => return K.Witnesses (Integer (Field - F_K_Witness));
+                  when F_K_Juror + 1 .. F_K_Juror + 6     => return K.Jurors (Integer (Field - F_K_Juror));
+                  when others           => return 0;
+               end case;
+            end;
+         when Table_Job =>
+            if Index not in 1 .. Hood.Population.Max_Jobs then
+               return 0;
+            end if;
+            declare
+               J : Hood.Population.Job_Rec renames World.People.Jobs (Integer (Index));
+            begin
+               case Field is
+                  when F_J_Used      => return B2I (J.Used);
+                  when F_J_Gang      => return Integer_32 (J.Gang);
+                  when F_J_Kind      => return Hood.Population.Job_Kind'Pos (J.Kind);
+                  when F_J_Person    => return J.Person;
+                  when F_J_Count     => return J.Count;
+                  when F_J_Cursor    => return J.Cursor;
+                  when F_J_Phase     => return Hood.Population.Job_Phase'Pos (J.Phase);
+                  when F_J_Work_Left => return Hood.Floats.Round_Int (J.Work_Left);
+                  when F_J_Target + 1 .. F_J_Target + 16 => return J.Targets (Integer (Field - F_J_Target));
+                  when F_J_Amount + 1 .. F_J_Amount + 16 => return J.Amounts (Integer (Field - F_J_Amount));
+                  when others        => return 0;
+               end case;
+            end;
+         when Table_Effect =>
+            if Index not in 0 .. Hood.Population.Max_Effects - 1 then
+               return 0;
+            end if;
+            declare
+               E : Hood.Population.Effect_Rec renames World.People.Effects (Integer (Index));
+            begin
+               case Field is
+                  when F_E_Kind   => return Hood.Population.Effect_Kind'Pos (E.Kind);
+                  when F_E_Minute => return E.Minute;
+                  when F_E_From   => return E.From;
+                  when F_E_To     => return E.To;
+                  when F_E_X      => return Hood.Floats.Units_Of (E.X);
+                  when F_E_Y      => return Hood.Floats.Units_Of (E.Y);
+                  when F_E_A      => return E.A;
+                  when others     => return 0;
+               end case;
+            end;
          when others =>
             return 0;
       end case;
@@ -778,6 +888,8 @@ package body Hood.Host_ABI is
          when Add_Business => Staged.Business := A;
          when Add_Front    => Staged.Front := A;
          when Add_Repeat   => Staged.Repeat := A /= 0;
+         when Add_Person   => Staged.Person := A;
+         when Add_Public   => Staged.Is_Public := A /= 0;
          when others       => null;
       end case;
    end Order_Add;
@@ -825,6 +937,10 @@ package body Hood.Host_ABI is
       return Reply_Kind'Pos (Last_Reply.Kind);
    end Order_Issue;
 
+   Street_List : Hood.Population.Commands.Street_Men := [others => -1];
+   Street_N : Integer_32 := 0;
+   Street_X, Street_Y : Long_Float := 0.0;
+
    function Command (Cmd, A, B : Integer_32) return Integer_32 is
       use Hood.Population.Commands;
       G : constant Integer_32 := Player_Gang;
@@ -849,6 +965,43 @@ package body Hood.Host_ABI is
             else
                Buy_Vehicle (World.People, World.City, G, Hood.Population.Vehicle_Kind'Val (A), B, Last_Reply);
             end if;
+         when Cmd_Buy_Weapon =>
+            if A not in 0 .. 5 then
+               Last_Reply := (Y_None, 0, 0, 0, 0);
+            else
+               Buy_Weapon (World.People, G, Hood.Population.Weapon_Kind'Val (A), B, Last_Reply);
+            end if;
+         when Cmd_Street_Man =>
+            if A < 0 then
+               Street_N := 0;
+            elsif Street_N < Max_Street_Men then
+               Street_N := Street_N + 1;
+               Street_List (Street_N) := A;
+            end if;
+            Last_Reply := (Y_Done, Street_N, 0, 0, 0);
+         when Cmd_Street_Point =>
+            Street_X := Long_Float (A) / 256.0;
+            Street_Y := Long_Float (B) / 256.0;
+            Last_Reply := (Y_Done, 0, 0, 0, 0);
+         when Cmd_Street_Order =>
+            if A not in 1 .. 4 then
+               Last_Reply := (Y_None, 0, 0, 0, 0);
+            else
+               Street_Order (World.People, World.City, G, Street_List, Street_N,
+                             Hood.Population.Street_Kind'Val (A), B, Street_X, Street_Y, Last_Reply);
+               if Ok (Last_Reply) then
+                  Street_N := 0;
+               end if;
+            end if;
+         when Cmd_Lawyer_Job =>
+            if A not in 0 .. 1 then
+               Last_Reply := (Y_None, 0, 0, 0, 0);
+            else
+               Lawyer_Job (World.People, G, Hood.Population.Job_Kind'Val (A), B, Last_Reply);
+            end if;
+         when Cmd_Cancel_Lawyer =>
+            Hood.Population.Law.Cancel_Jobs (World.People, World.City, G);
+            Last_Reply := (Y_Cancelled, 0, 0, 0, 0);
          when Cmd_Repeat =>
             if A not in 0 .. World.People.Last_Count - 1 then
                Last_Reply := (Y_No_Order, 0, 0, 0, 0);
@@ -869,6 +1022,8 @@ package body Hood.Host_ABI is
                   Staged.Business := O.Business;
                   Staged.Front := O.Front;
                   Staged.Repeat := O.Repeat;
+                  Staged.Person := O.Target_Person;
+                  Staged.Is_Public := O.Is_Public;
                   return Order_Issue;
                end;
             end if;
