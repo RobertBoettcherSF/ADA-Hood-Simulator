@@ -862,7 +862,7 @@ package body Hood.Population.Setup is
             if S.Extra (K).Owner_Person /= No_Id then
                for G in Gang_Id loop
                   declare
-                     Code : constant Integer_32 := Integer_32 (C.Owner_Seed (K, Integer_32 (G)));
+                     Code : constant Integer_32 := Integer_32 (C.Owner_Seed (K, G));
                      P    : Person_Rec renames S.People (S.Extra (K).Owner_Person);
                      Band_Fear : constant array (Integer_32 range 0 .. 10) of Integer_32 :=
                        [100, 90, 90, 80, 80, 70, 70, 60, 60, 50, 50];

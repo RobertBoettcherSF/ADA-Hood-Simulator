@@ -163,6 +163,12 @@ package Hood.Population.Orders with Preelaborate is
    procedure Fail_Unfinished (S : in out Population_State; C : Hood.City.City_State);
    procedure Rollover (S : in out Population_State; C : Hood.City.City_State);
 
+   function Guarding (S : Population_State; C : Hood.City.City_State; P, B : Integer_32) return Boolean;
+   --  Item 7: P stands guard at B (1.2.91 guardIds): on a guard order at
+   --  work there, or at the front hiding it, within 5 m of the door.
+   procedure Stop_Guards (S : in out Population_State; C : Hood.City.City_State; B : Integer_32);
+   --  execution.ts stopBusinessGuards: guard orders on B are finished.
+
    procedure Report (S : in out Population_State; G : Gang_Ref; Line : Line_Rec);
    --  A message for the player's gang (report (), other gangs' are dropped).
 

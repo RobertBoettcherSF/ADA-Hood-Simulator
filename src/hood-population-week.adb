@@ -5,6 +5,10 @@ with Hood.Population.Orders;
 with Hood.Population.Setup;
 with Hood.Population.Traffic;
 with Hood.Population.Walk;
+with Hood.Population.Law;
+with Hood.Population.Fbi;
+with Hood.Population.Kit;
+with Hood.Tables;
 
 package body Hood.Population.Week is
 
@@ -170,6 +174,15 @@ package body Hood.Population.Week is
       if S.People (I).Status /= Active or else S.People (I).Order /= No_Id then
          return;  --  item 5: one on an order is moved by it
       end if;
+      --  Item 7: a street order, an FBI case, a fire escape, a shock or an
+      --  emergency call moves him instead (ambient.ts:36, 85-86).
+      if S.People (I).SO /= SO_None or else S.People (I).Job /= J_None
+        or else S.People (I).Escape /= No_Id or else S.People (I).Shock /= No_Id
+        or else S.People (I).Response /= No_Id
+        or else Hood.Population.Law.In_Meeting (S, I)
+      then
+         return;
+      end if;
       --  An idle hood or lieutenant waits inside an office of his gang
       --  whose door he stands within 24 m of; away from them he walks home.
       if S.People (I).Gang /= 0 and then not S.People (I).Walking
@@ -298,6 +311,8 @@ package body Hood.Population.Week is
       end loop;
       Hood.Population.Traffic.Tick (S, C);
       Hood.Population.Orders.Tick (S, C, Main);
+      Hood.Population.Fbi.Tick (S, C, Main);
+      Hood.Population.Law.Tick_Jobs (S, C, Main);
       Transport.Reconcile (S, C);
       if S.Week = 1 and then S.Minute = 1 then
          S.Rng_After_Minute_1 := Hood.Random.State (Main);
@@ -424,6 +439,7 @@ package body Hood.Population.Week is
             Paid := (if None then 0 elsif Half then (Owed + 1) / 2 else Owed);
             S.Gangs (G).Cash := S.Gangs (G).Cash - Paid;
             S.Gangs (G).Wages := Paid;
+            Hood.Population.Law.Pay_Retainers (S, G);  --  item 7: 0x75DA90, after wages
             for K in 1 .. Count loop
                declare
                   P : Person_Rec renames S.People (List (K));

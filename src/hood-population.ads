@@ -28,7 +28,7 @@ package Hood.Population with Preelaborate is
    Max_Targets      : constant := 64;   --  sites of one order
    Max_Order_Blocks : constant := 16;
    Max_Results      : constant := 64;   --  result lines of one order
-   Max_Messages     : constant := 256;  --  the player's messages of a week
+   Max_Messages     : constant := 400;  --  the player's messages of a week (events.ts:44)
 
    No_Id : constant := Hood.City.No_Id;
 
@@ -110,6 +110,7 @@ package Hood.Population with Preelaborate is
       Bribed_By : Gang_Ref := 0;
       Employed_By : Gang_Ref := 0;       --  a policeman on a gang's payroll
       Retainer : Integer_32 := 0;
+      Retainer_Short : Boolean := False;
       Quit_Payroll : Gang_Flags := No_Gangs;    --  payrollMark.ts: quit and will not go back
       Captured_By : Gang_Ref := 0;
       Died_Week : Integer_32 := -1;     --  or -1
@@ -174,6 +175,7 @@ package Hood.Population with Preelaborate is
       --  Item 5: this week's purchases and protection taken (finances
       --  opened at the week's end, 1.2.91 stage 16), and last week's.
       Purchases, Protection           : Integer_32;
+      Other_Income : Integer_32 := 0;   --  item 7: hauls and ransoms this week ('other')
       Last_Purchases, Last_Protection : Integer_32;
       --  Item 7
       Evidence : Long_Float := 0.0;   --  0 .. 100
@@ -402,7 +404,8 @@ package Hood.Population with Preelaborate is
       G_Died,              --  A person, B how (Death_Cause'Pos), C gang or 0
       G_New_Chief,         --  A person
       G_Bribed,            --  A official, B gang
-      G_Employed);         --  A officer, B gang
+      G_Employed,          --  A officer, B gang
+      G_New_Lieutenant);   --  A person, B gang
 
    type Line_Rec is record
       Kind       : Line_Kind;
@@ -559,6 +562,7 @@ package Hood.Population with Preelaborate is
       Weeks_To_Trial : Integer_32 := 0;
       Status    : Case_Status := Awaiting;
       Judge_Bribed : Boolean := False;
+      Knows_Witnesses, Knows_Jurors : Boolean := False;
       Knows_Witnesses, Knows_Jurors : Boolean := False;
       Strength  : Long_Float := 0.0;
    end record;

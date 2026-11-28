@@ -557,7 +557,7 @@ package body Hood.Population.Orders is
                Count := 1;
                Out_List (1) := Input.Picked (1);
             end if;
-         when On_Point =>
+         when On_Point | On_Person =>
             null;
          when On_Area =>
             for K in 1 .. Integer (Input.Picked_Count) loop
@@ -1008,7 +1008,8 @@ package body Hood.Population.Orders is
             Work_Left => 0, Estimate => 0, Worked => -1, Started => -1, Finished => -1,
             Crew_Size => -1, Fail | Last_Miss | Waiting_For => No_Line,
             Result_Count => 0, Results => [others => No_Line],
-            No_Car_Count => 0, No_Car => [others => No_Id]);
+            No_Car_Count => 0, No_Car => [others => No_Id],
+            Target_Person => Input.Person, Is_Public => Input.Is_Public, others => <>);
       if Input.Kind = O_Donate and then Input.Amount < 0 and then N > 0
         and then Type_Charity (C.Buildings (Ids (1)).Kind_Of)
       then
@@ -1139,6 +1140,11 @@ package body Hood.Population.Orders is
                Pavement (C.Blocks (Blk), O.Id + O.Cursor, X, Y);
                return (X, Y, True);
             end if;
+         when On_Person =>
+            if O.Target_Person = No_Id or else S.People (O.Target_Person).Status not in Active | Beaten then
+               return No_Pos;
+            end if;
+            return Person_Pos (S, O.Target_Person);
          when On_Building =>
             null;
       end case;
@@ -1699,6 +1705,8 @@ package body Hood.Population.Orders is
 
          when O_Guard | O_Patrol | O_Go_To =>
             null;
+         when O_Bribe .. O_Ambush =>
+            null;
       end case;
    end Resolve;
 
@@ -2077,5 +2085,33 @@ package body Hood.Population.Orders is
          end if;
       end loop;
    end Rollover;
+
+   function Guarding (S : Population_State; C : Hood.City.City_State; P, B : Integer_32) return Boolean is
+      Id : constant Integer_32 := S.People (P).Order;
+      T  : Integer_32;
+   begin
+      if Id = No_Id or else S.Orders (Id).Kind /= O_Guard or else S.Orders (Id).State /= Executing
+        or else S.Orders (Id).Target_Count = 0
+      then
+         return False;
+      end if;
+      T := S.Orders (Id).Targets (1);
+      if T /= B and then not (Live (C, T) and then S.Extra (T).Hides = B) then
+         return False;
+      end if;
+      return Dist (Person_Pos (S, P), Door_Of (S, C, T)) <= 5.0;
+   end Guarding;
+
+   procedure Stop_Guards (S : in out Population_State; C : Hood.City.City_State; B : Integer_32) is
+   begin
+      for Id in S.Orders'Range loop
+         if S.Orders (Id).Gang /= 0 and then S.Orders (Id).Kind = O_Guard
+           and then S.Orders (Id).State not in Done | Failed | Cancelled
+           and then S.Orders (Id).Target_Count > 0 and then S.Orders (Id).Targets (1) = B
+         then
+            Finish (S, C, Id, Line (F_Site_Gone));
+         end if;
+      end loop;
+   end Stop_Guards;
 
 end Hood.Population.Orders;
