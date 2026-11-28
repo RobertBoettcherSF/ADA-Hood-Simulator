@@ -356,8 +356,8 @@ package body Hood.Population.Week is
       end if;
       P.Gang := 0;
       P.Loyalty := 50 * Loyalty_Per_Percent;
-      P.Hostility := -1;
-      P.Fear := -1;
+      P.Hostility := [others => -1];
+      P.Fear := [others => -1];
       P.Opinion (G) := Integer_8 (Integer_32'Min (-30, Integer_32 (P.Opinion (G)) - 30));
       if P.Kind = R_Lieutenant then
          P.Kind := R_Hood;
@@ -386,7 +386,7 @@ package body Hood.Population.Week is
 
    procedure Shift_Hostility (P : in out Person_Rec; G : Gang_Id; By : Integer_32) is
    begin
-      P.Hostility := Integer_16 (Integer_32'Max (0, Integer_32'Min (255, Hostility_Of (P, G) + By)));
+      P.Hostility (G) := Integer_16 (Integer_32'Max (0, Integer_32'Min (255, Hostility_Of (P, G) + By)));
    end Shift_Hostility;
 
    ---------------------------------------------------------------------

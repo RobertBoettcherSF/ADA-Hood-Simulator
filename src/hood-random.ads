@@ -50,6 +50,14 @@ package Hood.Random with Pure is
    --  next() < p unless Num * 2**32 / Den lies within about 2**-21 of a
    --  whole number; each ported probability is checked for that.
 
+   --  Item 7: draws with a floating-point probability or range, as
+   --  rng.ts computes them (next () is U / 2**32, exact in a double).
+   procedure Next_Float (G : in out Mulberry; Value : out Long_Float);
+   procedure Chance_F (G : in out Mulberry; P : Long_Float; Result : out Boolean);
+   --  rng.ts:43-45: next () < P.
+   procedure Range_F (G : in out Mulberry; Min, Max : Long_Float; Value : out Long_Float);
+   --  rng.ts:31-33: Min + next () x (Max - Min).
+
    Max_Weights : constant := 1_024;
    Max_Weight  : constant := 2_048;
    --  Keep the total below Max_Span (proposed limits).

@@ -42,11 +42,32 @@ package Hood.Population with Preelaborate is
    Loyalty_Start       : constant := 70 * Loyalty_Per_Percent;  --  citygen.ts:118
    Loyalty_Byte        : constant := 100;  --  units in one 1.2.91 loyalty byte
 
-   type Status_Kind is (Active, Dead);
-   --  Later steps add jailed, beaten, captured and the rest.
+   --  Item 7: a person's state (1.2.91 Person.status, types.ts).
+   type Status_Kind is (Active, Arrested, On_Trial, Jailed, Kidnapped, Beaten, Dead);
 
    type Skill_Set is array (Skill) of Integer_8;  --  half stars, 1 .. 10
    type Opinion_Set is array (Gang_Id) of Integer_8;
+   --  Item 7: hostility and fear per gang (attitudes.ts:65-86), each a
+   --  byte; -1 holds the creation roll (Rolled_Hostility, Rolled_Fear).
+   type Attitude_Set is array (Gang_Id) of Integer_16;
+   type Gang_Flags is array (Gang_Id) of Boolean;
+   No_Gangs : constant Gang_Flags := [others => False];
+
+   --  Item 7: weapons (constants.ts:61-113 WEAPONS).
+   type Weapon_Kind is (W_Pistol, W_Shotgun, W_Rifle, W_Tommy, W_Twin_Pistols, W_Explosives);
+   subtype Firearm is Weapon_Kind range W_Pistol .. W_Twin_Pistols;
+   type Weapon_Stock is array (Weapon_Kind) of Integer_32;
+   No_Weapons : constant Weapon_Stock := [others => 0];
+   Weapon_Cost  : constant array (Weapon_Kind) of Integer_32 := [100, 750, 750, 2_000, 3_000, 500];
+   Weapon_Reach : constant array (Firearm) of Long_Float := [22.0, 22.0, 46.0, 38.0, 40.0];
+   Weapon_Damage : constant array (Firearm) of Long_Float := [26.0, 60.0, 42.0, 52.0, 58.0];
+   Weapon_Accuracy : constant array (Firearm) of Long_Float := [0.5, 0.62, 0.7, 0.66, 0.78];
+   --  weapons.ts:9 UNARMED: close combat, 2 m, 10 damage, 0.65.
+
+   --  Item 7: orders given in the street during the week (street.ts).
+   type Street_Kind is (SO_None, SO_Kill, SO_Assault, SO_Tail, SO_Go_To);
+   type Posture_Kind is (Standing, Kneeling, Down);
+   type Fbi_Job_Kind is (J_None, J_Search, J_Raid, J_Arrest);
 
    type Person_Rec is record
       Id        : Integer_32;       --  1.2.91's number for the person
@@ -61,8 +82,8 @@ package Hood.Population with Preelaborate is
       Pay       : Integer_32;
       Demand    : Integer_32;
       Loyalty   : Integer_32;       --  Loyalty_Per_Percent units
-      Hostility : Integer_16;       --  toward his own gang; -1 = as rolled
-      Fear      : Integer_16;
+      Hostility : Attitude_Set := [others => -1];  --  item 7: per gang; -1 = as rolled
+      Fear      : Attitude_Set := [others => -1];
       Opinion   : Opinion_Set;
       First     : Integer_16;       --  Name_Id
       Last      : Integer_16;
@@ -77,6 +98,41 @@ package Hood.Population with Preelaborate is
       Order     : Integer_32;       --  item 5: the order slot he works, or No_Id
       In_Vehicle : Boolean;         --  item 6: riding in a gang car
       Vehicle   : Integer_32;       --  item 6: the fleet slot he rides in, or No_Id
+      --  Item 7
+      HP : Long_Float := 100.0;     --  100 at creation
+      Wanted : Long_Float := 0.0;     --  0 .. 100
+      Suspicion : Integer_32 := 0;     --  FBI crimeSuspicion (+0x7C)
+      Warrant : Boolean := False;        --  fbiWarrant
+      Jail_Weeks : Integer_32 := 0;
+      Beaten_Until : Integer_32 := -1;    --  absolute minute, or -1
+      Fire_Until : Integer_32 := -1;     --  under fire until (absolute minute), or -1
+      Fire_By : Integer_32 := -1;     --  who shot at him (person index), or No_Id
+      Bribed_By : Gang_Ref := 0;
+      Employed_By : Gang_Ref := 0;       --  a policeman on a gang's payroll
+      Retainer : Integer_32 := 0;
+      Quit_Payroll : Gang_Flags := No_Gangs;    --  payrollMark.ts: quit and will not go back
+      Captured_By : Gang_Ref := 0;
+      Died_Week : Integer_32 := -1;     --  or -1
+      CC_On : Boolean := False;        --  in a close-combat exchange
+      CC_Posture : Posture_Kind := Standing;
+      CC_Turns : Integer_32 := 0;     --  turns lost
+      CC_Stamina : Integer_32 := -1;     --  -1: not yet hit (15)
+      CC_Blow : Boolean := False;        --  a last blow is kept
+      CC_Minute, CC_Week : Integer_32 := -1;
+      SO : Street_Kind := SO_None;
+      SO_Target : Integer_32 := -1;     --  person index, or No_Id
+      SO_X, SO_Y : Long_Float := 0.0;
+      SO_Has_Pos : Boolean := False;
+      SO_Bureau : Boolean := False;        --  bureauResponseApplied
+      Agent_Zeal : Integer_32 := -1;     --  fbiAgentZeal, -1 not rolled
+      Job : Fbi_Job_Kind := J_None;   --  fbiAssignment
+      Job_Building : Integer_32 := -1;
+      Job_Week : Integer_32 := -1;
+      Job_Point : Integer_32 := -1;
+      Job_Work : Long_Float := 0.0;     --  minutes left
+      Escape : Integer_32 := -1;     --  incident slots (Hood.Population.Damage), or No_Id
+      Shock : Integer_32 := -1;
+      Response : Integer_32 := -1;
    end record;
 
    type Person_Array is array (Integer_32 range 0 .. Max_People - 1) of Person_Rec;
@@ -86,6 +142,9 @@ package Hood.Population with Preelaborate is
    type Member_List is array (1 .. Max_Pool) of Integer_32;
    type Site_List is array (1 .. Max_Sites) of Integer_32;
    type Crew_Slots is array (1 .. Max_Gang_Crews) of Integer_32;
+   Max_Known : constant := 512;  --  item 7: rival men a gang has identified (proposed)
+   type Known_List is array (1 .. Max_Known) of Integer_32;
+   type Gang_Values is array (Gang_Id) of Integer_32;
 
    type Gang_Rec is record
       Colour      : Integer_32;   --  0 red, 1 green, 2 blue, 3 orange
@@ -102,7 +161,7 @@ package Hood.Population with Preelaborate is
       Crews       : Crew_Slots;   --  crew slots (S.Crews), oldest first
       Pool_Count  : Integer_32;
       Pool        : Member_List;
-      Pistols     : Integer_32;   --  in the office
+      Arms        : Weapon_Stock; --  item 7: in the office (was pistols only)
       Coupes      : Integer_32;
       Speedsters  : Integer_32;   --  item 6
       Trucks      : Integer_32;
@@ -116,9 +175,27 @@ package Hood.Population with Preelaborate is
       --  opened at the week's end, 1.2.91 stage 16), and last week's.
       Purchases, Protection           : Integer_32;
       Last_Purchases, Last_Protection : Integer_32;
+      --  Item 7
+      Evidence : Long_Float := 0.0;   --  0 .. 100
+      Suspicion : Long_Float := 0.0;   --  0 .. 100
+      Fbi_Total : Integer_32 := 0;   --  0 .. 255
+      Fbi_Week_Rise : Integer_32 := 0;
+      Fbi_Raid_Week : Integer_32 := -1;   --  the boss's case: the raid week, or -1
+      Ai_Hostility : Gang_Values := [others => -1];  --  aiHostility, -1 unset
+      Lawyer : Integer_32 := -1;   --  person index, or No_Id
+      Bribes : Integer_32 := 0;   --  paid this week
+      Prisoner_Count : Integer_32 := 0;
+      Prisoners : Member_List := [others => -1];
+      Known_Men_Count : Integer_32 := 0;
+      Known_Men : Known_List := [others => -1];   --  knownPeople (person indexes)
+      Payroll_Count : Integer_32 := 0;
+      Payroll : Member_List := [others => -1];  --  employedPoliceIds (person indexes)
    end record;
 
    type Gang_Array is array (Gang_Id) of Gang_Rec;
+
+   --  Item 7: a building's state (types.ts:404).
+   type Building_State is (B_Trading, B_Ceased, B_Damaged, B_Destroyed, B_Empty);
 
    --  What step 4 adds to a building.
    type Building_Extra is record
@@ -132,6 +209,18 @@ package Hood.Population with Preelaborate is
       Is_HQ         : Boolean;
       Protect_Base  : Integer_32;  --  item 5: the going rate
       Collected_Week : Integer_32; --  item 5: the week it last paid, or 0
+      --  Item 7
+      State : Building_State := B_Trading;
+      Repair_Cost : Integer_32 := 0;
+      Fire_Week : Integer_32 := -1;  --  or -1
+      Repair_Week : Integer_32 := -1;  --  repairCompleteWeek, or -1
+      Fire_Injured, Fire_Dead : Integer_32 := 0;
+      Grievance : Long_Float := 0.0;
+      Refusing : Boolean := False;
+      Police_Guard : Boolean := False;     --  guardIds holds -1: a police watch
+      Discovered : Boolean := False;     --  by the FBI
+      Fbi_Raid_Week, Fbi_Closed_Week, Fbi_Searched_Week, Fbi_Found_Week : Integer_32 := -1;  --  or -1
+      Extort_Refused : Gang_Flags := No_Gangs;
    end record;
 
    type Extra_Array is array (Integer_32 range 0 .. Hood.City.Max_Buildings - 1) of Building_Extra;
@@ -153,7 +242,7 @@ package Hood.Population with Preelaborate is
       Name_First  : Integer_32;   --  "First's Crew": the lieutenant's first name then
       Count       : Integer_32;
       Members     : Crew_Member_List;
-      Pistols     : Integer_32;
+      Arms        : Weapon_Stock; --  item 7 (was pistols only)
       Coupes      : Integer_32;
       Speedsters  : Integer_32;   --  item 6: bought for the crew
       Trucks      : Integer_32;

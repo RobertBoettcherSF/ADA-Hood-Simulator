@@ -197,6 +197,9 @@ package body Hood.Population.Setup is
       declare
          P : Person_Rec renames S.People (Index);
       begin
+         pragma Warnings (Off, "aggregate not fully initialized");
+         P := (others => <>);  --  item 7: every new field at its default
+         pragma Warnings (On, "aggregate not fully initialized");
          P.Id := S.Next_Id;
          S.Next_Id := S.Next_Id + 1;
          P.Kind := Kind;
@@ -217,8 +220,8 @@ package body Hood.Population.Setup is
          P.Pay := 0;
          P.Demand := 0;
          P.Loyalty := Loyalty_Start;
-         P.Hostility := -1;
-         P.Fear := -1;
+         P.Hostility := [others => -1];
+         P.Fear := [others => -1];
          P.Opinion := [others => 0];
          P.X := X;
          P.Y := Y;
@@ -457,8 +460,9 @@ package body Hood.Population.Setup is
             Purchases | Protection | Last_Purchases | Last_Protection => 0,
             Crews => [others => No_Id],
             Pool => [others => No_Id], Sites => [others => No_Id],
-            Pistols => 2, Coupes => 1, Speedsters | Trucks => 0,
-            Offered | Known => [others => Peace], Eliminated => False);
+            Arms => [W_Pistol => 2, others => 0], Coupes => 1, Speedsters | Trucks => 0,
+            Offered | Known => [others => Peace], Eliminated => False,
+            others => <>);
       end loop;
 
       --  The Standard city's fronts become their new trades first
@@ -580,7 +584,7 @@ package body Hood.Population.Setup is
             S.Extra (Office) := (Owner_Gang => G, Owner_Person | Manager | Hides => No_Id,
                                  Protect_Gang => 0, Protect_Weekly | Protect_Base => 0,
                                  Collected_Week => 0,
-                                 Front_Of => Front, Is_HQ => True);
+                                 Front_Of => Front, Is_HQ => True, others => <>);
             S.Building_Count := C.Building_Count;
             S.Extra (Front).Owner_Gang := G;
             S.Extra (Front).Hides := Office;
@@ -632,7 +636,7 @@ package body Hood.Population.Setup is
             Hood.Population.Crews.New_Crew (S, G, Hoods (2), Crew);
             S.People (Hoods (2)).Demand := Pay_Demand (S.People (Hoods (2)), R_Lieutenant);
             S.People (Hoods (2)).Pay := S.People (Hoods (2)).Demand;
-            S.Crews (Crew).Pistols := 1;
+            S.Crews (Crew).Arms (W_Pistol) := 1;
             S.Crews (Crew).Coupes := 1;
             Hood.Population.Crews.Add_Member (S, Crew, Hoods (3));
             for K in 4 .. 6 loop
@@ -791,7 +795,10 @@ package body Hood.Population.Setup is
          S.Extra (K) := (Owner_Gang | Protect_Gang => 0,
                          Protect_Weekly | Protect_Base | Collected_Week => 0,
                          Owner_Person | Manager | Front_Of | Hides => No_Id,
-                         Is_HQ => False);
+                         Is_HQ => False, others => <>);
+         if Class_Of (C, K) = Empty then
+            S.Extra (K).State := B_Empty;
+         end if;
       end loop;
       S.Building_Count := C.Building_Count;
       S.Fleet_Count := 0;

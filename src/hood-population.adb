@@ -79,11 +79,11 @@ package body Hood.Population is
    end Rolled_Fear;
 
    function Hostility_Of (P : Person_Rec; Gang : Gang_Id) return Integer_32 is
-     (if P.Gang = Gang and then P.Hostility >= 0 then Integer_32 (P.Hostility)
+     (if P.Hostility (Gang) >= 0 then Integer_32 (P.Hostility (Gang))
       else Rolled_Hostility (P.Id, P.Kind, Gang));
 
    function Fear_Of (P : Person_Rec; Gang : Gang_Id) return Integer_32 is
-     (if P.Gang = Gang and then P.Fear >= 0 then Integer_32 (P.Fear)
+     (if P.Fear (Gang) >= 0 then Integer_32 (P.Fear (Gang))
       else Rolled_Fear (P.Id, P.Kind, Gang));
 
    ---------------------------------------------------------------------

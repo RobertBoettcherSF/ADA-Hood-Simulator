@@ -605,7 +605,7 @@ package body Hood.Host_ABI is
                            when F_G_Team => World.People.Crews (First).Id,
                            when F_G_Lieutenant => World.People.Crews (First).Lieutenant,
                            when F_G_Crew_Count => World.People.Crews (First).Count,
-                           when F_G_Crew_Pistols => World.People.Crews (First).Pistols,
+                           when F_G_Crew_Pistols => World.People.Crews (First).Arms (Hood.Population.W_Pistol),
                            when others => World.People.Crews (First).Coupes));
             begin
                if Table = Table_Crew then
@@ -627,7 +627,7 @@ package body Hood.Host_ABI is
                   when F_G_Manager     => return G.Manager;
                   when F_G_Team | F_G_Lieutenant | F_G_Crew_Count => return Crew_Field (Field);
                   when F_G_Pool_Count  => return G.Pool_Count;
-                  when F_G_Pistols     => return G.Pistols;
+                  when F_G_Pistols     => return G.Arms (Hood.Population.W_Pistol);
                   when F_G_Coupes      => return G.Coupes;
                   when F_G_Speedsters  => return G.Speedsters;
                   when F_G_Trucks      => return G.Trucks;
@@ -680,7 +680,7 @@ package body Hood.Host_ABI is
                   when F_C_Gang        => return Integer_32 (R.Gang);
                   when F_C_Lieutenant  => return R.Lieutenant;
                   when F_C_Count       => return R.Count;
-                  when F_C_Pistols     => return R.Pistols;
+                  when F_C_Pistols     => return R.Arms (Hood.Population.W_Pistol);
                   when F_C_Coupes      => return R.Coupes;
                   when F_C_Speedsters  => return R.Speedsters;
                   when F_C_Trucks      => return R.Trucks;

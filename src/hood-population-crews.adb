@@ -94,8 +94,9 @@ package body Hood.Population.Crews is
       Leave_Everything (S, G, Lieutenant);
       S.Crews (Slot) := (Id => S.Next_Id, Gang => G, Lieutenant => Lieutenant,
                          Name_First => Integer_32 (S.People (Lieutenant).First),
-                         Count | Pistols | Coupes | Speedsters | Trucks | Order_Count | Time_Used => 0,
-                         Members => [others => No_Id], Orders => [others => No_Id]);
+                         Count | Coupes | Speedsters | Trucks | Order_Count | Time_Used => 0,
+                         Members => [others => No_Id], Orders => [others => No_Id],
+                         Arms => No_Weapons);
       S.Next_Id := S.Next_Id + 1;
       S.Gangs (G).Crew_Total := S.Gangs (G).Crew_Total + 1;
       S.Gangs (G).Crews (Integer (S.Gangs (G).Crew_Total)) := Slot;
@@ -114,7 +115,9 @@ package body Hood.Population.Crews is
       S.Gangs (G).Coupes := S.Gangs (G).Coupes + Crew.Coupes;
       S.Gangs (G).Speedsters := S.Gangs (G).Speedsters + Crew.Speedsters;
       S.Gangs (G).Trucks := S.Gangs (G).Trucks + Crew.Trucks;
-      S.Gangs (G).Pistols := S.Gangs (G).Pistols + Crew.Pistols;
+      for W in Weapon_Kind loop
+         S.Gangs (G).Arms (W) := S.Gangs (G).Arms (W) + Crew.Arms (W);
+      end loop;
       for K in 1 .. Integer (Crew.Order_Count) loop
          declare
             O : Order_Rec renames S.Orders (Crew.Orders (K));
