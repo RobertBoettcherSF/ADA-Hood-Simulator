@@ -571,7 +571,6 @@ package Hood.Population with Preelaborate is
       Status    : Case_Status := Awaiting;
       Judge_Bribed : Boolean := False;
       Knows_Witnesses, Knows_Jurors : Boolean := False;
-      Knows_Witnesses, Knows_Jurors : Boolean := False;
       Strength  : Long_Float := 0.0;
    end record;
    type Case_Array is array (1 .. Max_Cases) of Case_Rec;

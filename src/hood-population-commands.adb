@@ -80,8 +80,8 @@ package body Hood.Population.Commands is
          R := Y (Y_Donation_Zero);
          return;
       end if;
-      if Input.Kind = O_Clear_Streets then
-         R := Y (Y_Streets);  --  nobody is bribed before item 8
+      if Input.Kind = O_Clear_Streets and then not Streets_Clearable (S, G) then
+         R := Y (Y_Streets);  --  the mayor or the police chief must be bribed
          return;
       end if;
       if Input.Level < -1 or else Input.Level > 200 then
@@ -109,7 +109,7 @@ package body Hood.Population.Commands is
       end if;
       if D.Target = On_Area then
          for K in 1 .. Integer (Input.Picked_Count) loop
-            if not Valid_Area (S, C, G, Input.Kind, Input.Picked (K)) then
+            if not Valid_Area (S, C, G, Input.Kind, Input.Picked (K), Recruit_Role (Input)) then
                R := Y (Y_Site_Not_Valid);
                return;
             end if;

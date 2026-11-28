@@ -2,11 +2,19 @@ with Hood.Floats;
 with Hood.Population.Crews;
 with Hood.Population.Walk;
 with Hood.Population.Transport;
+with Hood.Population.Kit;
+with Hood.Population.Law;
+with Hood.Population.Fights;
+with Hood.Population.Damage;
 
 package body Hood.Population.Orders is
 
    use Hood.Population.Crews;
    use Hood.Floats;
+   package Kit renames Hood.Population.Kit;
+   package Law renames Hood.Population.Law;
+   package Fights renames Hood.Population.Fights;
+   package Damage renames Hood.Population.Damage;
 
    --  Item 6: places in metres as 1.2.91 holds them (doubles).
    type Pos is record
@@ -511,12 +519,26 @@ package body Hood.Population.Orders is
 
    function Valid_Area
      (S : Population_State; C : Hood.City.City_State; G : Gang_Id; Kind : Order_Kind;
-      B : Integer_32) return Boolean is
+      B : Integer_32; Recruit_As : Integer_32 := Role'Pos (R_Hood)) return Boolean is
    begin
-      if not Live (C, B) then
+      if not Live (C, B) or else S.Extra (B).State = B_Destroyed then
          return False;
       end if;
       case Kind is
+         when O_Extort =>
+            return Class_Of (C, B) /= Empty and then Purchasable (C, B)
+              and then S.Extra (B).Protect_Gang = 0 and then S.Extra (B).Owner_Gang = 0;
+         when O_Intimidate =>
+            --  A paying shopkeeper who refuses or resents us, or one who
+            --  turned the gang down (execution.ts:353-356).
+            if S.Extra (B).Protect_Gang = G then
+               return S.Extra (B).Refusing
+                 or else (S.Extra (B).Owner_Person /= No_Id
+                          and then S.People (S.Extra (B).Owner_Person).Status = Active
+                          and then Kit.Effective_Hostility (S.People (S.Extra (B).Owner_Person), G) >= 64);
+            end if;
+            return S.Extra (B).Extort_Refused (G) and then Class_Of (C, B) /= Empty and then Purchasable (C, B)
+              and then S.Extra (B).Protect_Gang = 0 and then S.Extra (B).Owner_Gang = 0;
          when O_Collect =>
             return S.Extra (B).Protect_Gang = G and then S.Extra (B).Collected_Week /= S.Week;
          when O_Adjust =>
@@ -524,7 +546,7 @@ package body Hood.Population.Orders is
          when O_Explore =>
             return Class_Of (C, B) /= Empty;
          when O_Recruit =>
-            return Type_Recruit_As (C.Buildings (B).Kind_Of) = Role'Pos (R_Hood);
+            return Type_Recruit_As (C.Buildings (B).Kind_Of) = Recruit_As;
          when others =>
             return True;
       end case;
@@ -571,7 +593,7 @@ package body Hood.Population.Orders is
                for L in C.Blocks (Blk).First_Lot .. C.Blocks (Blk).First_Lot + C.Blocks (Blk).Lots - 1 loop
                   B := C.Lots (L).Building;
                   if B /= No_Id and then Count < Max_Targets and then not Seen (B)
-                    and then Valid_Area (S, C, G, Input.Kind, B)
+                    and then Valid_Area (S, C, G, Input.Kind, B, Recruit_Role (Input))
                   then
                      Count := Count + 1;
                      Out_List (Integer (Count)) := B;
@@ -1134,11 +1156,251 @@ package body Hood.Population.Orders is
    end Standing_Block_Count;
 
    --  targetPos: where the men must stand for the current target.
+   ---------------------------------------------------------------------
+   --  Hunting a man nobody has placed (systems/originalHunt.ts)
+   ---------------------------------------------------------------------
+
+   Hunt_Near_Cells  : constant := 15;
+   Hunt_Press_Cells : constant := 20;
+   Hunt_Talks       : constant := 16;
+   Hunt_Places      : constant := 48;
+   Hunt_Cell        : constant Long_Float := 54.0 / 5.0;
+
+   function Hunt_Cells (M : Long_Float) return Integer_32 is (Floor_Int (M / Hunt_Cell));
+
+   function Whereabouts_Unknown (S : Population_State; G : Gang_Id; T : Integer_32) return Boolean is
+     (S.People (T).Gang /= G and then S.People (T).Gang /= 0
+      and then not (for some K in 1 .. Integer (S.Gangs (G).Known_Men_Count) => S.Gangs (G).Known_Men (K) = T));
+
+   function Is_Hall (S : Population_State; C : Hood.City.City_State; B : Integer_32) return Boolean is
+     (Live (C, B) and then S.Extra (B).State = B_Trading
+      and then C.Buildings (B).Kind_Of in Hood.Tables.T_Pool_Hall | Hood.Tables.T_Gym);
+
+   function Towards (From, To : Pos; Metres : Long_Float) return Pos is
+      D : constant Long_Float := Dist (From, To);
+   begin
+      if D <= Metres or else D = 0.0 then
+         return (To.X, To.Y, True);
+      end if;
+      return (From.X + (To.X - From.X) * Metres / D, From.Y + (To.Y - From.Y) * Metres / D, True);
+   end Towards;
+
+   function Nearest_Hall (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; At_P : Pos)
+     return Integer_32
+   is
+      Best : Integer_32;
+      Best_Ring : Integer_32;
+      Best_D : Long_Float;
+   begin
+      for Pass in 1 .. 2 loop
+         Best := No_Id;
+         Best_Ring := Integer_32'Last;
+         Best_D := Long_Float'Last;
+         for B in Integer_32 range 0 .. C.Building_Count - 1 loop
+            if Is_Hall (S, C, B)
+              and then not (for some K in 1 .. Integer (O.Visited_Count) => O.Visited (K) = B)
+            then
+               declare
+                  CP : constant Pos := Centre (C, B);
+                  Ring : constant Integer_32 :=
+                    Integer_32'Max (abs (Hunt_Cells (CP.X) - Hunt_Cells (At_P.X)),
+                                    abs (Hunt_Cells (CP.Y) - Hunt_Cells (At_P.Y)));
+                  D : constant Long_Float := Dist (CP, At_P);
+               begin
+                  if Ring < Best_Ring or else (Ring = Best_Ring and then D < Best_D) then
+                     Best := B;
+                     Best_Ring := Ring;
+                     Best_D := D;
+                  end if;
+               end;
+            end if;
+         end loop;
+         if Best /= No_Id then
+            if O.Visited_Count < Max_Halls then
+               O.Visited_Count := O.Visited_Count + 1;
+               O.Visited (Integer (O.Visited_Count)) := Best;
+            end if;
+            return Best;
+         end if;
+         if O.Visited_Count = 0 then
+            return No_Id;
+         end if;
+         O.Visited_Count := 0;
+      end loop;
+      return No_Id;
+   end Nearest_Hall;
+   --  originalHunt.ts nearestHall (0x60B950).
+
+   function Hunt_Byte63 (Half_Stars : Integer_8) return Integer_32 is
+     (Round_Int (Long_Float'Max (0.0, Long_Float'Min (5.0, Long_Float (Half_Stars) / 2.0)) / 5.0 * 63.0));
+   function Hunt_Byte255 (Half_Stars : Integer_8) return Integer_32 is
+     (Round_Int (Long_Float'Max (0.0, Long_Float'Min (5.0, Long_Float (Half_Stars) / 2.0)) / 5.0 * 255.0));
+
+   procedure Hunt_Guide
+     (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; From : Pos;
+      Lead, Target : Integer_32; Hall : out Integer_32; P : out Pos)
+   is
+      Point : Pos := From;
+   begin
+      if Target /= No_Id then
+         declare
+            TP : constant Pos := Person_Pos (S, Target);
+            N  : constant Integer_32 := Hunt_Cells (Dist (From, TP));
+            Step : Integer_32;
+         begin
+            if N < Hunt_Near_Cells then
+               Hall := No_Id;
+               P := TP;
+               return;
+            end if;
+            Step := (Hunt_Byte255 (S.People (Lead).Skills (Intelligence)) * N) / 256;
+            Point := Towards (From, TP, Long_Float (Step) * Hunt_Cell);
+         end;
+      end if;
+      Hall := Nearest_Hall (S, C, O, Point);
+      P := (if Hall /= No_Id then Door_Of (S, C, Hall) else Point);
+   end Hunt_Guide;
+   --  originalHunt.ts huntGuide (0x4E2130).
+
+   function Ask_At_Hall
+     (S : Population_State; Hall : Integer_32; Crew : Assigned_List; N : Integer_32;
+      Target : Integer_32; G : Gang_Id) return Integer_32
+   is
+      Intim : Integer_32 := 0;
+      Stealth : Integer_32;
+      Answer : Integer_32 := 0;
+      TG : constant Gang_Ref := S.People (Target).Gang;
+      Score : Integer_32;
+      function Eff (P : Integer_32; Of_G : Gang_Id) return Integer_32 is
+        ((Hostility_Of (S.People (P), Of_G) - Fear_Of (S.People (P), Of_G) + 256) / 2);
+   begin
+      if TG = 0 then
+         return 0;
+      end if;
+      for K in 1 .. Integer (N) loop
+         if Crew (K) /= No_Id then
+            Intim := Integer_32'Max (Intim, Hunt_Byte63 (S.People (Crew (K)).Skills (Intimidation)));
+         end if;
+      end loop;
+      Stealth := Hunt_Byte63 (S.People (Target).Skills (Hood.Tables.Stealth)) / 4;
+      for P in Integer_32 range 0 .. S.Count - 1 loop
+         if S.People (P).Status = Active and then S.People (P).Kind = R_Hood
+           and then S.People (P).Gang = 0 and then S.People (P).Building = Hall
+         then
+            Score := (Eff (P, TG) - Eff (P, G)) / 8 - Stealth + Intim;
+            if Score > Hunt_Talks then
+               if Score >= Hunt_Places then
+                  return 2;
+               end if;
+               Answer := 1;
+            end if;
+         end if;
+      end loop;
+      return Answer;
+   end Ask_At_Hall;
+   --  originalHunt.ts askAtHall (0x4E1F00); Ada division truncates as Math.trunc.
+
+   procedure Set_Leg (O : in out Order_Rec; Hall : Integer_32; P : Pos; Leg : Integer_32) is
+   begin
+      if Hall /= No_Id then
+         O.Hunt_Hall := Hall;
+         O.Has_Tip := False;
+         O.Hunt_Leg := 0;
+      else
+         O.Has_Tip := True;
+         O.Tip_X := P.X;
+         O.Tip_Y := P.Y;
+         O.Hunt_Leg := Leg;
+         O.Hunt_Hall := No_Id;
+      end if;
+   end Set_Leg;
+
+   procedure Search_On
+     (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; Lead, Target : Integer_32)
+   is
+      H : Integer_32;
+      P : Pos;
+   begin
+      Hunt_Guide (S, C, O, Person_Pos (S, Lead), Lead, Target, H, P);
+      Set_Leg (O, H, P, 1);
+   end Search_On;
+
+   procedure Start_Hunt
+     (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; Lead, Target : Integer_32) is
+   begin
+      O.Hunt_Hall := No_Id;
+      O.Has_Tip := False;
+      O.Hunt_Leg := 0;
+      O.Visited_Count := 0;
+      Search_On (S, C, O, Lead, Target);
+   end Start_Hunt;
+   --  originalHunt.ts startOriginalHunt.
+
+   function Hunt_Arrived
+     (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; Crew : Assigned_List; N : Integer_32;
+      Target : Integer_32) return Line_Rec
+   is
+      Lead : constant Integer_32 := Crew (1);
+      Hall, H2 : Integer_32;
+      Answer : Integer_32;
+      P : Pos;
+      TP : constant Pos := Person_Pos (S, Target);
+   begin
+      if O.Hunt_Hall /= No_Id then
+         Hall := O.Hunt_Hall;
+         O.Hunt_Hall := No_Id;
+         Answer := (if Live (C, Hall) then Ask_At_Hall (S, Hall, Crew, N, Target, O.Gang) else 0);
+         if Answer = 2 then
+            Set_Leg (O, No_Id, TP, 2);
+            return Line (M_Told_Where, Lead, Target);
+         elsif Answer = 1 then
+            Hunt_Guide (S, C, O, Person_Pos (S, Lead), Lead, Target, H2, P);
+            if H2 = No_Id then
+               Set_Leg (O, No_Id, TP, 2);
+            else
+               Set_Leg (O, H2, P, 2);
+            end if;
+            return Line (M_Heard_Way, Lead, Target);
+         end if;
+         Hunt_Guide (S, C, O, Person_Pos (S, Lead), Lead, No_Id, H2, P);
+         if H2 /= No_Id then
+            Set_Leg (O, H2, P, 1);
+         else
+            Search_On (S, C, O, Lead, Target);
+         end if;
+         return No_Line;
+      end if;
+      if O.Hunt_Leg = 2 then
+         P := Towards (Person_Pos (S, Lead), TP, Long_Float (Hunt_Press_Cells) * Hunt_Cell);
+         O.Has_Tip := True;
+         O.Tip_X := P.X;
+         O.Tip_Y := P.Y;
+         O.Hunt_Leg := 3;
+         return No_Line;
+      end if;
+      Search_On (S, C, O, Lead, Target);
+      return No_Line;
+   end Hunt_Arrived;
+
+   function Hunt_Pos (S : Population_State; C : Hood.City.City_State; O : Order_Rec) return Pos is
+   begin
+      if O.Has_Tip then
+         return (O.Tip_X, O.Tip_Y, True);
+      end if;
+      if O.Hunt_Hall /= No_Id and then Live (C, O.Hunt_Hall) then
+         return Door_Of (S, C, O.Hunt_Hall);
+      end if;
+      return No_Pos;
+   end Hunt_Pos;
+
    function Target_Pos (S : Population_State; C : Hood.City.City_State; O : Order_Rec) return Pos is
       Blk : Integer_32;
       N   : Integer_32;
       X, Y : Long_Float;
    begin
+      if O.Hunting then
+         return Hunt_Pos (S, C, O);
+      end if;
       case Defs (O.Kind).Target is
          when On_Point =>
             return (if O.Has_Point then Point_Of (O) else No_Pos);
@@ -1267,6 +1529,18 @@ package body Hood.Population.Orders is
       for K in 1 .. Integer (St.Count) loop
          S.People (St.Chosen (K)).Order := Id;
       end loop;
+      --  The hunt is planned again as the crew sets out (execution.ts:678-690).
+      if Defs (O.Kind).Target = On_Person and then O.Target_Person /= No_Id then
+         O.Hunting := Whereabouts_Unknown (S, O.Gang, O.Target_Person);
+         if O.Hunting and then St.Count > 0 then
+            Start_Hunt (S, C, O, St.Chosen (1), O.Target_Person);
+         else
+            O.Hunt_Hall := No_Id;
+            O.Hunt_Leg := 0;
+            O.Has_Tip := False;
+            O.Visited_Count := 0;
+         end if;
+      end if;
       O.State := Travelling;
       O.Cursor := 0;
       O.Completed := 0;
@@ -1459,6 +1733,489 @@ package body Hood.Population.Orders is
    end Take_On_Hood;
 
    --  Returns the miss (L_None when the target counts as done).
+   ---------------------------------------------------------------------
+   --  Item 7: minor and violent crimes (execution.ts resolveTarget)
+   ---------------------------------------------------------------------
+
+   type Skill_List is array (Positive range <>) of Skill;
+
+   --  actorSkill over a skill list, in stars; Firearms read through the
+   --  kill's equipped rule when Equipped (the gun's skill, or fists x 0.6).
+   function Actor_Stars
+     (S : Population_State; Actors : Assigned_List; N : Integer_32; L : Skill_List; Equipped : Boolean := False)
+     return Long_Float
+   is
+      Best, Sum, T, V : Long_Float := 0.0;
+   begin
+      if N = 0 then
+         return 1.0;
+      end if;
+      for K in 1 .. Integer (N) loop
+         T := 0.0;
+         for Sk of L loop
+            if Equipped and then Sk = Firearms then
+               V := (if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon
+                     then Kit.Stars (S.People (Actors (K)), Firearms)
+                     else Kit.Stars (S.People (Actors (K)), Fists) * 0.6);
+            else
+               V := Kit.Stars (S.People (Actors (K)), Sk);
+            end if;
+            T := T + V;
+         end loop;
+         T := T / Long_Float (L'Length);
+         Sum := Sum + T;
+         if T > Best then
+            Best := T;
+         end if;
+      end loop;
+      return Best * 0.7 + (Sum / Long_Float (N)) * 0.3;
+   end Actor_Stars;
+
+   procedure Roll_F
+     (S : in out Population_State; Main : in out Hood.Random.Mulberry; Actors : Assigned_List; N : Integer_32;
+      L : Skill_List; Difficulty : Long_Float; Result : out Boolean; Equipped : Boolean := False)
+   is
+      F : constant Long_Float := Max (0.05, Min (1.0, (Actor_Stars (S, Actors, N, L, Equipped) - 0.25) / 4.75));
+         Chance : constant Long_Float := Max (0.03, Min (0.97, 0.18 + F * 0.85 - Difficulty * 0.75));
+   begin
+      Kit.Chance_F (S, Main, Chance, Result);
+   end Roll_F;
+   --  execution.ts roll / rollChance with starFactor.
+
+   function Standing_Guards (S : Population_State; C : Hood.City.City_State; B : Integer_32) return Integer_32 is
+      N : Integer_32 := (if S.Extra (B).Police_Guard then 1 else 0);
+   begin
+      for P in Integer_32 range 0 .. S.Count - 1 loop
+         if S.People (P).Status = Active and then S.People (P).Order /= No_Id and then Guarding (S, C, P, B) then
+            N := N + 1;
+         end if;
+      end loop;
+      return N;
+   end Standing_Guards;
+   --  execution.ts standingGuards (guardIds, a police watch counted as one).
+
+   procedure Sign_Up (S : in out Population_State; O : in out Order_Rec; G : Gang_Id; B : Integer_32) is
+      Base : constant Integer_32 := S.Extra (B).Protect_Base;
+   begin
+      S.Extra (B).Protect_Gang := G;
+      S.Extra (B).Protect_Weekly := Base;
+      S.Extra (B).Refusing := False;
+      S.Extra (B).Grievance := 0.0;
+      S.Extra (B).Extort_Refused := No_Gangs;
+      Say (O, Line (L_Now_Pays, B, Base));
+   end Sign_Up;
+
+   procedure Violent
+     (S : in out Population_State; C : in out Hood.City.City_State; Main : in out Hood.Random.Mulberry;
+      Slot, Id : Integer_32; Actors : Assigned_List; N : Integer_32; Missed : out Line_Rec)
+   is
+      O    : Order_Rec renames S.Orders (Id);
+      G    : constant Gang_Id := O.Gang;
+      Lead : constant Integer_32 := Actors (1);
+      B    : constant Integer_32 :=
+        (if O.Cursor < O.Target_Count then O.Targets (Integer (O.Cursor) + 1) else No_Id);
+      Has_B : constant Boolean := B /= No_Id and then Live (C, B);
+      V    : constant Integer_32 := O.Target_Person;
+      Here : constant Pos := (if Has_B then Centre (C, B) else Person_Pos (S, Lead));
+      Ok   : Boolean;
+      Cost : Integer_32;
+
+      procedure Miss (L : Line_Rec) is
+      begin
+         Say (O, L);
+         Missed := L;
+      end Miss;
+      function Opinion (P : Integer_32) return Long_Float is (S.People (P).Opinion (G));
+   begin
+      Missed := No_Line;
+      if O.Kind = O_Kill and then V /= No_Id and then S.People (V).Status = Dead then
+         Say (O, Line (F_Target_Dead, V));
+         return;
+      end if;
+      if Defs (O.Kind).Target = On_Person and then (V = No_Id or else not Kit.On_The_Street (S.People (V))) then
+         Finish (S, C, Id, Line (F_Target_Lost));
+         return;
+      end if;
+      if V /= No_Id then
+         for K in 1 .. Integer (N) loop
+            Fights.Keep_Contact_Distance (S, Actors (K), V);
+         end loop;
+      end if;
+
+      case O.Kind is
+         when O_Bribe =>
+            Cost := (if O.Amount >= 0 then O.Amount
+                     else Round_Int (300.0 + Kit.Stars (S.People (V), Intelligence) * 260.0));
+            if not Spend (S, G, Cost) then
+               Finish (S, C, Id, Line (F_Bribe_Money));
+               return;
+            end if;
+            S.Gangs (G).Bribes := S.Gangs (G).Bribes + Cost;
+            Roll_F (S, Main, Actors, N, [Intelligence], 0.2 + Max (0.0, -Opinion (V)) / 200.0, Ok);
+            if Ok then
+               S.People (V).Bribed_By := G;
+               Kit.Opinion_Shift_Channels (S.People (V), G, Min (100.0, Opinion (V) + 35.0) - Opinion (V), 0, 0);
+               Say (O, Line (L_Took_Money, V, Cost));
+            else
+               Kit.Opinion_Shift_Channels (S.People (V), G, -10.0, 0, 0);
+               Miss (Line (L_Refused_Money, V));
+            end if;
+
+         when O_Intimidate =>
+            declare
+               T : constant Integer_32 :=
+                 (if V /= No_Id then V elsif Has_B then S.Extra (B).Owner_Person else No_Id);
+               Prem : Integer_32;
+               PG   : Gang_Ref;
+            begin
+               if T = No_Id then
+                  return;
+               end if;
+               Roll_F (S, Main, Actors, N, [Intimidation], 0.25 + Max (0.0, -Opinion (T)) / 220.0, Ok);
+               Law.Record_Crime (S, C, Main, G, Lead, C_Intimidate, Here.X, Here.Y,
+                                 Building => (if Has_B then B else No_Id), Victim => T);
+               if Ok then
+                  if Has_B and then S.Extra (B).Protect_Gang = G then
+                     S.Extra (B).Refusing := False;
+                     S.Extra (B).Grievance := 0.0;
+                  end if;
+                  Prem := (if S.People (T).Building /= No_Id then S.People (T).Building
+                           elsif Has_B then B else No_Id);
+                  PG := (if Prem = No_Id then 0
+                         elsif S.Extra (Prem).Owner_Gang /= 0 then S.Extra (Prem).Owner_Gang
+                         else S.Extra (Prem).Protect_Gang);
+                  if S.People (T).Kind = R_Owner then
+                     if PG = 0 or else PG = G then
+                        Kit.Opinion_Shift_Channels (S.People (T), G, -6.0, -32, 32);
+                     else
+                        Kit.Opinion_Shift_Channels (S.People (T), G, -6.0, 0, 0);
+                     end if;
+                  elsif S.People (T).Kind in R_Citizen | R_Clergy | R_Reporter then
+                     Kit.Opinion_Shift_Channels (S.People (T), G, -6.0, 0, 10);
+                  else
+                     Kit.Opinion_Shift_Channels (S.People (T), G, -6.0, 0, 0);
+                  end if;
+                  Law.Forget_Witness (S, G, T);
+                  Say (O, Line (L_Seen_Sense, T));
+                  if Has_B and then S.Extra (B).Protect_Gang = 0 and then S.Extra (B).Owner_Gang = 0 then
+                     Sign_Up (S, O, G, B);
+                  end if;
+               else
+                  Kit.Opinion_Shift_Channels (S.People (T), G, -16.0, 0, 0);
+                  Miss (Line (L_Not_Moved, T));
+               end if;
+            end;
+
+         when O_Extort =>
+            if not Has_B then
+               return;
+            end if;
+            if S.Extra (B).Protect_Gang /= 0 then
+               Miss (Line (L_Pays_Already, B));
+               return;
+            end if;
+            if S.Extra (B).Owner_Gang /= 0 or else Class_Of (C, B) = Empty then
+               Miss (Line (L_Not_Extortable, B));
+               return;
+            end if;
+            declare
+               Owner : constant Integer_32 := S.Extra (B).Owner_Person;
+               Diff  : constant Long_Float :=
+                 0.12 + Min (0.5, Law.Distance_To_Territory (S, C, G, Here.X, Here.Y) / 900.0)
+                 + (if Owner /= No_Id then Max (0.0, -Opinion (Owner)) / 240.0 else 0.0);
+            begin
+               Roll_F (S, Main, Actors, N, [Intimidation], Diff, Ok);
+               Law.Record_Crime (S, C, Main, G, Lead, C_Extort, Here.X, Here.Y, Building => B, Victim => Owner);
+               if Ok then
+                  if Owner /= No_Id then
+                     Kit.Opinion_Shift_Channels (S.People (Owner), G, -8.0, -16, 16);
+                  end if;
+                  Sign_Up (S, O, G, B);
+               else
+                  if Owner /= No_Id then
+                     Law.Squeal_If_Above_200 (S, C, G, Owner, B);
+                  end if;
+                  S.Extra (B).Extort_Refused (G) := True;
+                  Miss (Line (L_Refused_Protection, B));
+               end if;
+            end;
+
+         when O_Raid =>
+            if not Has_B then
+               return;
+            end if;
+            if S.Extra (B).State = B_Destroyed then
+               Finish (S, C, Id, Line (F_Site_Gone));
+               return;
+            end if;
+            if S.Extra (B).State /= B_Trading then
+               Finish (S, C, Id, Line (F_Nothing_To_Take, B));
+               return;
+            end if;
+            Roll_F (S, Main, Actors, N, [Stealth, Firearms],
+                    0.28 + Long_Float (Standing_Guards (S, C, B)) * 0.12, Ok);
+            Law.Record_Crime (S, C, Main, G, Lead, C_Raid, Here.X, Here.Y, Building => B);
+            if Ok then
+               declare
+                  F : Long_Float;
+                  Haul : Integer_32;
+                  Blk : constant Integer_32 := C.Buildings (B).Block;
+               begin
+                  Kit.Range_F (S, Main, 0.6, 1.5, F);
+                  Haul := Round_Int ((Long_Float (Hood.Tables.Type_Profit (C.Buildings (B).Kind_Of)) * 1.6
+                                      + Long_Float (C.Blocks (Blk).Land_Value) * 12.0) * F);
+                  S.Gangs (G).Cash := S.Gangs (G).Cash + Haul;
+                  S.Gangs (G).Other_Income := S.Gangs (G).Other_Income + Haul;
+                  Say (O, Line (L_Raided, B, Haul));
+                  O.Completed := O.Completed + 1;
+                  Kit.Chance_F (S, Main, 0.4, Ok);
+                  if Ok then
+                     S.Extra (B).Police_Guard := True;
+                  end if;
+                  --  Truck cargo is not carried (proposed; DESIGN 6.6).
+               end;
+            else
+               Finish (S, C, Id, Line (F_Raid_Botched, B));
+               return;
+            end if;
+
+         when O_Kidnap =>
+            if S.People (V).Gang = 0 or else S.People (V).Gang = G then
+               Finish (S, C, Id, Line (F_Rivals_Only));
+               return;
+            end if;
+            Roll_F (S, Main, Actors, N, [Stealth, Fists, Intimidation], 0.35, Ok);
+            Transport.Alight (S, C, Lead);
+            Law.Record_Crime (S, C, Main, G, Lead, C_Kidnap, S.People (V).X, S.People (V).Y, Victim => V);
+            if Ok then
+               declare
+                  Pocket : Integer_32;
+                  Office : constant Integer_32 := S.Gangs (G).Office;
+                  Gr : Gang_Rec renames S.Gangs (G);
+               begin
+                  if S.People (V).Kind = R_Owner then
+                     Kit.Shift_Attitude (S.People (V), G, -32, 32);
+                  end if;
+                  S.People (V).Status := Kidnapped;
+                  S.People (V).Captured_By := G;
+                  S.People (V).Order := No_Id;
+                  S.People (V).SO := SO_None;
+                  S.People (V).In_Vehicle := False;
+                  Walk.Clear_Destination (S, V);
+                  if Office /= No_Id and then Live (C, Office) then
+                     S.People (V).X := Centre (C, Office).X;
+                     S.People (V).Y := Centre (C, Office).Y;
+                  end if;
+                  if Gr.Prisoner_Count < Max_Pool
+                    and then not (for some K in 1 .. Integer (Gr.Prisoner_Count) => Gr.Prisoners (K) = V)
+                  then
+                     Gr.Prisoner_Count := Gr.Prisoner_Count + 1;
+                     Gr.Prisoners (Integer (Gr.Prisoner_Count)) := V;
+                  end if;
+                  Kit.Int (S, Main, 120, 900, Pocket);
+                  Gr.Cash := Gr.Cash + Pocket;
+                  Gr.Other_Income := Gr.Other_Income + Pocket;
+                  Say (O, Line (L_Took_Prisoner, V, Pocket));
+                  Report (S, G, Line (M_Brought_In, V));
+               end;
+            else
+               Miss (Line (L_Got_Away, V));
+               Kit.Chance_F (S, Main, 0.35, Ok);
+               if Ok and then N > 0 then
+                  declare
+                     K : Integer_32;
+                     U : Integer_32;
+                  begin
+                     Kit.Pick (S, Main, N, K);
+                     U := Actors (Integer (K) + 1);
+                     S.People (U).HP := S.People (U).HP - 55.0;
+                     if S.People (U).HP <= 0.0 then
+                        Law.Kill_Person (S, C, U, D_Botched_Kidnap, 0);
+                     end if;
+                  end;
+               end if;
+            end if;
+
+         when O_Smash_Up =>
+            if not Has_B then
+               return;
+            end if;
+            if S.Extra (B).State = B_Destroyed then
+               Finish (S, C, Id, Line (F_Site_Gone));
+               return;
+            end if;
+            Roll_F (S, Main, Actors, N, [Intelligence, Stealth, Fists],
+                    0.2 + Long_Float (Standing_Guards (S, C, B)) * 0.15, Ok);
+            Law.Record_Crime (S, C, Main, G, Lead, C_Smash_Up, Here.X, Here.Y, Building => B,
+                              Is_Public => O.Is_Public);
+            if Ok then
+               Damage.Damage_Building (S, C, B, 0.4);
+               Law.Blast_Fear (S, C, G, B, 100);
+               Say (O, Line (L_Wrecked, B));
+               Law.Local_Opinion (S, Here.X, Here.Y, (if O.Is_Public then 60.0 else 30.0), G, -3.0);
+            else
+               Miss (Line (L_No_Way_In, B));
+            end if;
+
+         when O_Assault =>
+            Roll_F (S, Main, Actors, N, [Intelligence, Fists], 0.18, Ok);
+            Transport.Alight (S, C, Lead);
+            Kit.Effect (S, E_Blow, Lead, V, S.People (Lead).X, S.People (Lead).Y);
+            if Ok then
+               declare
+                  Knife_St : constant Long_Float := Actor_Stars (S, Actors, N, [Knives]);
+                  Fatal  : Boolean;
+               begin
+                  Kit.Chance_F (S, Main, Max (0.0, (Knife_St - 2.5) * 0.09), Fatal);
+                  Law.Record_Crime (S, C, Main, G, Lead, (if Fatal then C_Kill else C_Assault),
+                                    S.People (V).X, S.People (V).Y, Victim => V);
+                  if Fatal then
+                     Law.Kill_Person (S, C, V, D_Beaten_By, G);
+                     Law.Provoke (S, S.People (V).Gang, G, Law.Hostility_Kill - Law.Hostility_Attacked);
+                     Say (O, Line (L_Beaten_Dead, V));
+                     Report (S, G, Line (M_Killed_Assault, V));
+                  else
+                     S.People (V).HP := Max (5.0, S.People (V).HP - 45.0);
+                     Law.Knock_Down (S, V);
+                     Kit.Opinion_Shift_Channels (S.People (V), G, -25.0, -16, 32);
+                     if S.People (V).Kind = R_Owner and then S.People (V).Building /= No_Id
+                       and then S.Extra (S.People (V).Building).Protect_Gang = G
+                     then
+                        S.Extra (S.People (V).Building).Refusing := False;
+                        S.Extra (S.People (V).Building).Grievance := 0.0;
+                     end if;
+                     Say (O, Line (L_Beaten, V));
+                  end if;
+                  Law.Blast_At_Victim (S, C, G, V, 100);
+                  Law.Bureau_Violence (S, G, V);
+               end;
+            else
+               Miss (Line (L_Not_There, V));
+            end if;
+
+         when O_Torch =>
+            if not Has_B then
+               return;
+            end if;
+            if S.Extra (B).State = B_Destroyed then
+               Finish (S, C, Id, Line (F_Site_Gone));
+               return;
+            end if;
+            Transport.Alight (S, C, Lead);
+            Kit.Effect (S, E_Throw, Lead, No_Id, Here.X, Here.Y, 0);
+            Roll_F (S, Main, Actors, N, [Arson, Stealth, Intelligence],
+                    0.24 + Long_Float (Standing_Guards (S, C, B)) * 0.12, Ok);
+            Law.Record_Crime (S, C, Main, G, Lead, C_Torch, Here.X, Here.Y, Building => B,
+                              Is_Public => O.Is_Public);
+            if Ok then
+               Damage.Start_Emergency (S, C, Main, B, Fire => True, Culprit => Lead);
+               Law.Blast_Fear (S, C, G, B, 200);
+               Damage.Burn_Building (S, C, B);
+               Kit.Effect (S, E_Fire, No_Id, No_Id, Here.X, Here.Y, B);
+               Say (O, Line (L_Torched, B));
+               Law.Local_Opinion (S, Here.X, Here.Y, (if O.Is_Public then 70.0 else 36.0), G, -6.0);
+            else
+               Miss (Line (L_Would_Not_Take, B));
+               Law.Blast_Fear (S, C, G, B, 50);
+            end if;
+
+         when O_Bomb =>
+            if not Has_B then
+               return;
+            end if;
+            if S.Extra (B).State = B_Destroyed then
+               Finish (S, C, Id, Line (F_Site_Gone));
+               return;
+            end if;
+            if S.Crews (Slot).Arms (W_Explosives) > 0 then
+               S.Crews (Slot).Arms (W_Explosives) := S.Crews (Slot).Arms (W_Explosives) - 1;
+            elsif S.Gangs (G).Arms (W_Explosives) > 0 then
+               S.Gangs (G).Arms (W_Explosives) := S.Gangs (G).Arms (W_Explosives) - 1;
+            else
+               Finish (S, C, Id, Line (F_No_Explosives));
+               return;
+            end if;
+            Transport.Alight (S, C, Lead);
+            Kit.Effect (S, E_Throw, Lead, No_Id, Here.X, Here.Y, 1);
+            Roll_F (S, Main, Actors, N, [Explosives, Stealth, Intelligence], 0.3, Ok);
+            Law.Record_Crime (S, C, Main, G, Lead, C_Bomb, Here.X, Here.Y, Building => B,
+                              Is_Public => O.Is_Public);
+            if Ok then
+               Damage.Start_Emergency (S, C, Main, B, Fire => False, Culprit => Lead);
+               Law.Blast_Fear (S, C, G, B, 400);
+               Damage.Destroy_Building (S, C, B);
+               Kit.Effect (S, E_Explosion, No_Id, No_Id, Here.X, Here.Y, B);
+               Say (O, Line (L_Rubble, B));
+               Law.Local_Opinion (S, Here.X, Here.Y, (if O.Is_Public then 90.0 else 50.0), G, -12.0);
+               if O.Is_Public then
+                  for NB in Integer_32 range 0 .. C.Building_Count - 1 loop
+                     if NB /= B and then Live (C, NB) and then C.Buildings (NB).Block = C.Buildings (B).Block then
+                        Kit.Chance_F (S, Main, 0.3, Ok);
+                        if Ok then
+                           Damage.Damage_Building (S, C, NB, 0.6);
+                        end if;
+                     end if;
+                  end loop;
+               end if;
+            else
+               Miss (Line (L_Bomb_Early));
+               Law.Blast_Fear (S, C, G, B, 50);
+               Kit.Effect (S, E_Explosion, No_Id, No_Id, S.People (Lead).X, S.People (Lead).Y);
+               S.People (Lead).HP := S.People (Lead).HP - 80.0;
+               if S.People (Lead).HP <= 0.0 then
+                  Law.Kill_Person (S, C, Lead, D_Own_Bomb, 0);
+                  Report (S, G, Line (M_Own_Bomb, Lead));
+               end if;
+            end if;
+
+         when O_Kill =>
+            declare
+               Guard : constant Long_Float := (if S.People (V).Gang /= 0 then 0.18 else 0.0);
+               Armed : constant Boolean :=
+                 (for some K in 1 .. Integer (N) => Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon);
+               Shooter : Integer_32 := Lead;
+               Victim_Pos : constant Pos := Person_Pos (S, V);
+               Beating : Boolean;
+            begin
+               Roll_F (S, Main, Actors, N, [Firearms, Stealth, Intimidation], 0.24 + Guard, Ok, Equipped => True);
+               for K in reverse 1 .. Integer (N) loop
+                  
+if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
+                     Shooter := Actors (K);
+                  end if;
+               end loop;
+               if Fights.Weapon_Of (Shooter) = Fights.No_Weapon then
+                  Transport.Alight (S, C, Shooter);
+               end if;
+               Kit.Effect (S, E_Shot, Shooter, V, S.People (Shooter).X, S.People (Shooter).Y,
+                           Fights.Weapon_Of (Shooter) + 10);
+               Beating := Kit.Standard_Rules and then not Armed and then S.People (V).Kind /= R_Owner;
+               Law.Record_Crime (S, C, Main, G, Lead, (if Beating then C_Assault else C_Kill),
+                                 Victim_Pos.X, Victim_Pos.Y, Victim => V);
+               if Ok and then Beating then
+                  S.People (V).HP := Long_Float'Max (5.0, S.People (V).HP - 45.0);
+                  Law.Knock_Down (S, V);
+                  Kit.Opinion_Shift_Channels (S.People (V), G, -25.0, -16, 32);
+                  Say (O, Line (L_Fists, V));
+                  Law.Blast_At_Victim (S, C, G, V, 100);
+               elsif Ok then
+                  Law.Blast_At_Victim (S, C, G, V, 200);
+                  Law.Kill_Person (S, C, V, (if Armed then D_Shot_On_Orders else D_Close_Combat_On_Orders), G);
+                  Law.Provoke (S, S.People (V).Gang, G, Law.Hostility_Kill - Law.Hostility_Attacked);
+                  Say (O, Line (L_Dead, V));
+                  Report (S, G, Line (M_Killed, V));
+               else
+                  Miss (Line (L_Survived, V));
+                  S.People (V).HP := Long_Float'Max (10.0, S.People (V).HP - 30.0);
+               end if;
+               Law.Bureau_Violence (S, G, V);
+            end;
+
+         when others =>
+            null;
+      end case;
+   end Violent;
+
    procedure Resolve
      (S : in out Population_State; C : in out Hood.City.City_State; Main : in out Hood.Random.Mulberry;
       Slot, Id : Integer_32; Actors : Assigned_List; N : Integer_32; Missed : out Line_Rec)
@@ -1635,8 +2392,25 @@ package body Hood.Population.Orders is
             if not Has_B then
                return;
             end if;
-            --  Nobody is bribed before item 8.
-            Finish (S, C, Id, Line (F_Streets_Not_Bribed));
+            if not Streets_Clearable (S, G) then
+               Finish (S, C, Id, Line (F_Streets_Not_Bribed));
+               return;
+            end if;
+            declare
+               R : constant Integer_32 := Root_Block (C, C.Buildings (B).Block);
+               Here : constant Pos := Centre (C, B);
+            begin
+               C.Blocks (R).Squalor := Integer_32'Max (0, C.Blocks (R).Squalor - 3);
+               S.City_Changed := True;
+               for P in Integer_32 range 0 .. S.Count - 1 loop
+                  if S.People (P).Status /= Dead and then S.People (P).Kind in R_Citizen | R_Owner | R_Clergy
+                    and then (S.People (P).X - Here.X) ** 2 + (S.People (P).Y - Here.Y) ** 2 <= 40.0 * 40.0
+                  then
+                     Kit.Shift_Attitude (S.People (P), G, 4, 0);
+                  end if;
+               end loop;
+            end;
+            Say (O, Line (L_Cleared, B));
 
          when O_Explore =>
             if not Has_B then
@@ -1659,10 +2433,12 @@ package body Hood.Population.Orders is
                           S.Extra (B).Protect_Weekly));
 
          when O_Recruit =>
-            if not Has_B or else Type_Recruit_As (C.Buildings (B).Kind_Of) /= Role'Pos (R_Hood) then
-               return;  --  specialists are item 8
+            if not Has_B or else Type_Recruit_As (C.Buildings (B).Kind_Of) /= (if O.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer) else Role'Pos (R_Hood)) then
+               return;  --  accountants are item 8
             end if;
             declare
+               Recruit_Kind : constant Integer_32 :=
+                 (if O.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer) else Role'Pos (R_Hood));
                Cand  : Assigned_List := [others => No_Id];
                Cn    : Integer_32 := 0;
                Total : Integer_32 := 0;
@@ -1672,7 +2448,7 @@ package body Hood.Population.Orders is
                Joined : Boolean;
                function Seeking (P, At_B : Integer_32) return Boolean is
                  (S.People (P).Gang = 0 and then S.People (P).Status = Active
-                  and then S.People (P).Building = At_B and then S.People (P).Kind = R_Hood);
+                  and then S.People (P).Building = At_B and then Role'Pos (S.People (P).Kind) = Recruit_Kind);
             begin
                for P in Integer_32 range 0 .. S.Count - 1 loop
                   if Seeking (P, B) then
@@ -1686,7 +2462,7 @@ package body Hood.Population.Orders is
                if Total = 0 then
                   for Other in Integer_32 range 0 .. C.Building_Count - 1 loop
                      if Other /= B and then Live (C, Other)
-                       and then Type_Recruit_As (C.Buildings (Other).Kind_Of) = Role'Pos (R_Hood)
+                       and then Type_Recruit_As (C.Buildings (Other).Kind_Of) = Recruit_Kind
                      then
                         D := Dist (Centre (C, Other), Centre (C, B));
                         if Else_B = No_Id or else D < Else_D then
@@ -1708,16 +2484,31 @@ package body Hood.Population.Orders is
                if Found then
                   Int (S, Main, 1, Integer_32'Min (3, Total), Take);
                end if;
-               for K in 1 .. Integer (Take) loop
-                  Take_On_Hood (S, C, G, Slot, Cand (K), S.Gangs (G).Player, Joined);
-               end loop;
-               Say (O, Line (L_Signed_On, 0, Take));
+               if Recruit_Kind = Role'Pos (R_Lawyer) then
+                  --  The gang's lawyer: the first willing one signs on when
+                  --  the gang has none (the willing list and hire step of
+                  --  1.2.91 collapsed into one, proposed).
+                  if S.Gangs (G).Lawyer = No_Id or else S.People (S.Gangs (G).Lawyer).Status = Dead then
+                     S.Gangs (G).Lawyer := Cand (1);
+                     S.People (Cand (1)).Gang := G;
+                     S.People (Cand (1)).Building := No_Id;
+                     Say (O, Line (L_Lawyer_Signed, Cand (1)));
+                     Report (S, G, Line (L_Lawyer_Signed, Cand (1)));
+                  else
+                     Say (O, Line (L_Nobody_Willing));
+                  end if;
+               else
+                  for K in 1 .. Integer (Take) loop
+                     Take_On_Hood (S, C, G, Slot, Cand (K), S.Gangs (G).Player, Joined);
+                  end loop;
+                  Say (O, Line (L_Signed_On, 0, Take));
+               end if;
             end;
 
          when O_Guard | O_Patrol | O_Go_To =>
             null;
          when O_Bribe .. O_Ambush =>
-            null;
+            Violent (S, C, Main, Slot, Id, Actors, N, Missed);
       end case;
    end Resolve;
 
@@ -1761,7 +2552,38 @@ package body Hood.Population.Orders is
       X, Y : Long_Float;
    begin
       case O.Kind is
-         when O_Patrol =>
+         when O_Patrol | O_Ambush =>
+            if O.Kind = O_Ambush and then O.Target_Person /= No_Id then
+               declare
+                  T : constant Integer_32 := O.Target_Person;
+               begin
+                  if S.People (T).Status = Dead then
+                     O.Completed := O.Completed + 1;
+                     Say (O, Line (L_Ambushed, T));
+                     Finish (S, C, Id, No_Line);
+                     return;
+                  end if;
+                  if S.People (T).Status = Active and then S.People (T).Gang /= 0
+                    and then S.People (T).Gang /= O.Gang and then S.People (T).Escape = No_Id
+                  then
+                     for K in 1 .. Integer (N) loop
+                        if Dist (Person_Pos (S, Actors (K)), Person_Pos (S, T)) <= Fights.Reach (Actors (K)) then
+                           Clear_Dest (S, Actors (K));
+                        else
+                           if not S.People (Actors (K)).Walking then
+                              Set_Dest (S, C, Actors (K), Person_Pos (S, T));
+                           end if;
+                           Arrived := Step (S, C, Actors (K));
+                        end if;
+                     end loop;
+                     return;
+                  end if;
+                  O.Target_Person := No_Id;
+                  for K in 1 .. Integer (N) loop
+                     Clear_Dest (S, Actors (K));
+                  end loop;
+               end;
+            end if;
             for K in 1 .. Integer (N) loop
                if not S.People (Actors (K)).Walking then
                   O.Cursor := O.Cursor + 1;
@@ -1777,7 +2599,9 @@ package body Hood.Population.Orders is
             end loop;
             --  Visible protection reassures the neighbourhood (heat and
             --  opinion are items 7-8; the draw is kept).
-            Chance (S, Main, 4, 1_000, Hit);
+            if O.Kind = O_Patrol then
+               Chance (S, Main, 4, 1_000, Hit);
+            end if;
          when O_Guard =>
             declare
                B : constant Integer_32 := (if O.Target_Count > 0 then O.Targets (1) else No_Id);
@@ -1811,6 +2635,58 @@ package body Hood.Population.Orders is
             null;
       end case;
    end Standing;
+
+   --  The gang learns where a rival man is (knownPeople).
+   procedure Know (S : in out Population_State; G : Gang_Id; T : Integer_32) is
+      Gr : Gang_Rec renames S.Gangs (G);
+   begin
+      if not (for some K in 1 .. Integer (Gr.Known_Men_Count) => Gr.Known_Men (K) = T)
+        and then Gr.Known_Men_Count < Max_Known
+      then
+         Gr.Known_Men_Count := Gr.Known_Men_Count + 1;
+         Gr.Known_Men (Integer (Gr.Known_Men_Count)) := T;
+      end if;
+   end Know;
+
+   --  originalHuntFinds: who of the crew has him, or No_Id.
+   procedure Hunt_Finds
+     (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;
+      G : Gang_Id; Crew : Assigned_List; N : Integer_32; T : Integer_32; Found : out Integer_32)
+   is
+      Stealth_B, R : Integer_32;
+   begin
+      Found := No_Id;
+      if (for some K in 1 .. Integer (S.Gangs (G).Known_Men_Count) => S.Gangs (G).Known_Men (K) = T) then
+         Found := Crew (1);
+         return;
+      end if;
+      if S.People (T).Status not in Active | Beaten then
+         return;
+      end if;
+      if S.People (T).Building /= No_Id then
+         declare
+            Door : constant Pos := Door_Of (S, C, S.People (T).Building);
+         begin
+            for K in 1 .. Integer (N) loop
+               if Dist (Person_Pos (S, Crew (K)), Door) <= Hunt_Cell then
+                  Found := Crew (K);
+                  return;
+               end if;
+            end loop;
+         end;
+         return;
+      end if;
+      Stealth_B := Kit.Skill_Byte (Kit.Stars (S.People (T), Stealth));
+      for K in 1 .. Integer (N) loop
+         if Fights.Looks_This_Minute (S, Crew (K)) and then Fights.Spotter_Sees (S, C, Crew (K), T) then
+            Kit.Int (S, Main, 0, 62, R);
+            if Stealth_B < R + Kit.Int_Byte (Kit.Stars (S.People (Crew (K)), Intelligence)) then
+               Found := Crew (K);
+               return;
+            end if;
+         end if;
+      end loop;
+   end Hunt_Finds;
 
    procedure Tick
      (S    : in out Population_State;
@@ -1854,10 +2730,32 @@ package body Hood.Population.Orders is
                      O.Crew_Size := N;
                      if O.State = Travelling then
                         Tp := Target_Pos (S, C, O);
-                        if not Tp.Has then
+                        if not Tp.Has and then O.Kind = O_Kill and then O.Target_Person /= No_Id
+                          and then S.People (O.Target_Person).Status = Dead
+                        then
+                           Say (O, Line (F_Target_Dead, O.Target_Person));
+                           O.Completed := O.Completed + 1;
+                           Finish (S, C, Id, No_Line);
+                           Freed := True;
+                        elsif not Tp.Has then
                            Finish (S, C, Id, Line (F_Target_Lost));
                            Freed := True;
-                        else
+                 else
+                           if O.Hunting then
+                              declare
+                                 Who : Integer_32;
+                              begin
+                                 Hunt_Finds (S, C, Main, O.Gang, Actors, N, O.Target_Person, Who);
+                                 if Who /= No_Id then
+                                    Know (S, O.Gang, O.Target_Person);
+                                    O.Hunting := False;
+                                    O.Has_Tip := False;
+                                    O.Hunt_Hall := No_Id;
+                                    Report (S, O.Gang, Line (M_Found, Who, O.Target_Person));
+                                    Tp := Target_Pos (S, C, O);
+                                 end if;
+                              end;
+                           end if;
                            Arrived := 0;
                            for K in 1 .. Integer (N) loop
                               declare
@@ -1879,7 +2777,17 @@ package body Hood.Population.Orders is
                                  end if;
                               end;
                            end loop;
-                           if Arrived = N then
+                           if Arrived = N and then O.Hunting then
+                              --  Where the hunt sent them, and he is not there.
+                              declare
+                                 L : constant Line_Rec := Hunt_Arrived (S, C, O, Actors, N, O.Target_Person);
+                              begin
+                                 if L.Kind /= L_None then
+                                    Say (O, L);
+                                    Report (S, O.Gang, L);
+                                 end if;
+                              end;
+                           elsif Arrived = N then
                               if not D.Whole_Week then
                                  for K in 1 .. Integer (N) loop
                                     if not S.People (Actors (K)).In_Vehicle

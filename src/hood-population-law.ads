@@ -44,6 +44,16 @@ package Hood.Population.Law with Preelaborate is
      (S : in out Population_State; X, Y, Radius : Long_Float; G : Gang_Id; Delta_V : Long_Float);
    procedure Squeal_If_Above_200
      (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; Owner, B : Integer_32);
+   procedure Blast_Fear
+     (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; B : Integer_32; Damage : Integer_32);
+   --  attitudes.ts blastFear: fear round a building hit by the gang.
+   procedure Blast_At_Victim
+     (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; Victim : Integer_32; Damage : Integer_32);
+   --  attitudes.ts blastAtVictim: the same, round a person attacked.
+   procedure Bureau_Violence (S : in out Population_State; G : Gang_Id; Victim : Integer_32);
+   --  bureauViolence.ts respondToBureauViolence: an agent hurt brings the FBI down on the gang.
+   procedure Forget_Witness (S : in out Population_State; G : Gang_Id; P : Integer_32);
+   --  A frightened witness drops out of the gang's court cases.
    function Claims (S : Population_State; C : Hood.City.City_State; G : Gang_Id; Root : Integer_32) return Boolean;
    function Distance_To_Territory
      (S : Population_State; C : Hood.City.City_State; G : Gang_Id; X, Y : Long_Float) return Long_Float;

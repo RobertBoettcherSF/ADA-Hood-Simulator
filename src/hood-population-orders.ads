@@ -113,7 +113,17 @@ package Hood.Population.Orders with Preelaborate is
       B, Business, Front : Integer_32) return Boolean;
    function Valid_Area
      (S : Population_State; C : Hood.City.City_State; G : Gang_Id; Kind : Order_Kind;
-      B : Integer_32) return Boolean;
+      B : Integer_32; Recruit_As : Integer_32 := Role'Pos (R_Hood)) return Boolean;
+   function Streets_Clearable (S : Population_State; G : Gang_Id) return Boolean is
+     (for some P in 0 .. S.Count - 1 =>
+        S.People (P).Status /= Dead and then S.People (P).Kind in R_Mayor | R_Police_Chief
+        and then S.People (P).Bribed_By = G);
+   --  execution.ts streetsClearable.
+   function Recruit_Role (Input : Order_Input) return Integer_32 is
+     (if Input.Kind = O_Recruit and then Input.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer)
+      else Role'Pos (R_Hood));
+   --  A recruit order carries the kind it hires in Business: a lawyer, or
+   --  hoods (item 7; accountants are item 8).
    function Building_Value (S : Population_State; C : Hood.City.City_State; B : Integer_32) return Integer_32;
    function Donation_Amount (C : Hood.City.City_State; B : Integer_32) return Integer_32;
    function Order_Cost (S : Population_State; C : Hood.City.City_State; O : Order_Rec) return Integer_32;
