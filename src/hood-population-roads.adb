@@ -65,6 +65,13 @@ package body Hood.Population.Roads is
       return Best;
    end Anchor_Of;
 
+   procedure Road_Position (X, Y : Long_Float; RX, RY : out Long_Float) is
+      A : constant Anchor := Anchor_Of (X, Y);
+   begin
+      RX := A.PX;
+      RY := A.PY;
+   end Road_Position;
+
    function On_Road (C : Hood.City.City_State; X, Y : Long_Float) return Boolean is
       Margin : constant Long_Float := Lane_Offset + 0.35;
       GX : constant Integer_32 := Floor_Int (X / Cell);

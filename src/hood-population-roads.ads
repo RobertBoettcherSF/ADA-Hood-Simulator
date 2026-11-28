@@ -22,6 +22,9 @@ package Hood.Population.Roads with Preelaborate is
    --  and 5.5 m clear of the Taken spots.
 
    procedure Pavement_Beside (C : Hood.City.City_State; X, Y : in out Long_Float);
+
+   procedure Road_Position (X, Y : Long_Float; RX, RY : out Long_Float);
+   --  vehicleNavigation.ts roadPosition: the lane point nearest (X, Y).
    --  The footway beside the road at (X, Y).
 
    type Route_Rec is record
