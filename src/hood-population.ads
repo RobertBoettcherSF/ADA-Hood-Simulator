@@ -46,7 +46,7 @@ package Hood.Population with Preelaborate is
    type Status_Kind is (Active, Arrested, On_Trial, Jailed, Kidnapped, Beaten, Dead);
 
    type Skill_Set is array (Skill) of Integer_8;  --  half stars, 1 .. 10
-   type Opinion_Set is array (Gang_Id) of Integer_8;
+   type Opinion_Set is array (Gang_Id) of Long_Float;  --  item 7: a float, as 1.2.91
    --  Item 7: hostility and fear per gang (attitudes.ts:65-86), each a
    --  byte; -1 holds the creation roll (Rolled_Hostility, Rolled_Fear).
    type Attitude_Set is array (Gang_Id) of Integer_16;
@@ -221,6 +221,7 @@ package Hood.Population with Preelaborate is
       Discovered : Boolean := False;     --  by the FBI
       Fbi_Raid_Week, Fbi_Closed_Week, Fbi_Searched_Week, Fbi_Found_Week : Integer_32 := -1;  --  or -1
       Extort_Refused : Gang_Flags := No_Gangs;
+      Refused_Week : Integer_32 := -1;  --  a collection refused that week
    end record;
 
    type Extra_Array is array (Integer_32 range 0 .. Hood.City.Max_Buildings - 1) of Building_Extra;
@@ -260,7 +261,10 @@ package Hood.Population with Preelaborate is
 
    type Order_Kind is
      (O_Buy, O_Set_Up, O_Run, O_Collect, O_Adjust, O_Donate, O_Clean_Up,
-      O_Clear_Streets, O_Guard, O_Patrol, O_Explore, O_Recruit, O_Go_To);
+      O_Clear_Streets, O_Guard, O_Patrol, O_Explore, O_Recruit, O_Go_To,
+      --  Item 7: minor and violent crimes (constants.ts:363-490)
+      O_Bribe, O_Intimidate, O_Extort, O_Raid, O_Kidnap, O_Smash_Up,
+      O_Assault, O_Torch, O_Bomb, O_Kill, O_Ambush);
 
    type Order_State is
      (Queued, Travelling, Waiting, Executing, Done, Failed, Cancelled);
@@ -306,7 +310,99 @@ package Hood.Population with Preelaborate is
       M_Uncovered,         --  B hidden building
       M_Order_Failed,      --  A order kind, then the fail line in B .. D
       M_Order_Cut_Short,
-      M_Queued_Waiting);   --  A order kind, B reason line
+      M_Queued_Waiting,    --  A order kind, B reason line
+      --  Item 7 results (A, B: people, buildings, dollars as named)
+      L_Took_Money,        --  A victim, B amount
+      L_Refused_Money,     --  A victim
+      L_Seen_Sense,        --  A person
+      L_Not_Moved,         --  A person
+      L_Pays_Already,      --  A building
+      L_Not_Extortable,    --  A building
+      L_Now_Pays,          --  A building, B weekly
+      L_Refused_Protection,--  A building
+      L_Raided,            --  A building, B haul
+      L_Took_Prisoner,     --  A victim, B pocket money
+      L_Got_Away,          --  A victim
+      L_Wrecked,           --  A building
+      L_No_Way_In,         --  A building
+      L_Beaten_Dead,       --  A victim
+      L_Beaten,            --  A victim
+      L_Not_There,         --  A victim
+      L_Torched,           --  A building
+      L_Would_Not_Take,    --  A building
+      L_Rubble,            --  A building
+      L_Bomb_Early,
+      L_Fists,             --  A victim
+      L_Dead,              --  A victim
+      L_Survived,          --  A victim
+      L_Ambushed,          --  A victim
+      L_Lawyer_Signed,     --  A person
+      --  Item 7 fail reasons
+      F_No_Target, F_Bribe_Money, F_Rivals_Only,
+      F_Nothing_To_Take,   --  A building
+      F_Raid_Botched,      --  A building
+      F_No_Explosives,
+      F_Target_Dead,       --  A victim
+      --  Item 7 messages
+      M_Brought_In,        --  A victim
+      M_Killed_Assault,    --  A victim
+      M_Killed,            --  A victim
+      M_Own_Bomb,          --  A person
+      M_Found,             --  A hood, B target
+      M_Told_Where,        --  A hood, B target
+      M_Heard_Way,         --  A hood, B target
+      M_Fbi_Warrant,       --  A person
+      M_Fbi_Arrested,      --  A person, B crime kind
+      M_Fbi_Came,          --  A person, B 0 resisted, 1 got away
+      M_Arrested_By,       --  A person, B officer
+      M_Resisted,          --  A person
+      M_Broke_Away,        --  A person
+      M_Picked_Up,         --  A person
+      M_Owner_Refuses,     --  A owner
+      M_Owner_Squealed,    --  A owner
+      M_Squealed_Hoods,    --  A owner
+      M_Stand_Trial,       --  A person, B crime kind
+      M_Case_Dismissed,    --  A person
+      M_Convicted,         --  A person
+      M_Acquitted,         --  A person
+      M_Fbi_Found_Op,      --  A building
+      M_Fbi_Raided_Office, --  A arrests, B boss taken, C resisted, D got away
+      M_Fbi_Closed,        --  A building, B arrests
+      M_Crackdown,         --  A officers
+      M_Spotted,           --  A man, B spotter or -1, C building or -1
+      M_Fight_On,          --  A person
+      M_Shot_Dead,         --  A victim, B shooter
+      M_Wounded,           --  A victim, B shooter
+      M_Office_Raided,     --  A building
+      M_Bribe_Taken,       --  A official, B amount
+      M_Bribe_Refused,     --  A official
+      M_Employed,          --  A officer, B retainer
+      M_Employ_Refused,    --  A officer
+      M_Fire,              --  A building
+      M_Blast,             --  A building
+      M_Died_Escaping,     --  A person, B building
+      M_Weapons_Bought,    --  A weapon, B count
+      M_Beaten_Up,         --  A victim, B attacker
+      --  Item 7 week-log lines
+      G_Arrested_For,      --  A person, B crime kind
+      G_Squealed,          --  A owner, B gang
+      G_Dismissed,         --  A person
+      G_Convicted,         --  A person, B crime kind
+      G_Acquitted,         --  A person
+      G_Released,          --  A person
+      G_Fbi_Wants,         --  A person, B gang
+      G_Fbi_Arrested,      --  A person, B gang, C crime kind
+      G_Fbi_Came,          --  A person, B gang, C 0 resisted, 1 got away
+      G_Fbi_Case,          --  A gang
+      G_Fbi_Raid_Office,   --  A gang, B arrests, C boss taken
+      G_Fbi_Raided,        --  A building, B gang
+      G_Fbi_To_Raid,       --  A building, B gang
+      G_Crackdown,         --  A gang, B officers
+      G_Fbi_Located,       --  A gang, B week
+      G_Died,              --  A person, B how (Death_Cause'Pos), C gang or 0
+      G_New_Chief,         --  A person
+      G_Bribed,            --  A official, B gang
+      G_Employed);         --  A officer, B gang
 
    type Line_Rec is record
       Kind       : Line_Kind;
@@ -318,6 +414,9 @@ package Hood.Population with Preelaborate is
    type Block_List is array (1 .. Max_Order_Blocks) of Integer_32;
    type Assigned_List is array (1 .. 10) of Integer_32;
    type Line_List is array (1 .. Max_Results) of Line_Rec;
+
+   Max_Halls : constant := 48;
+   type Hall_List is array (1 .. Max_Halls) of Integer_32;
 
    type Order_Rec is record
       Id          : Integer_32;   --  1.2.91's number (the shared counter)
@@ -354,6 +453,17 @@ package Hood.Population with Preelaborate is
       Results     : Line_List;
       No_Car_Count : Integer_32;  --  item 6: men who gave up their seat
       No_Car      : Assigned_List;  --  (person indexes; transport.ts noCarIds)
+      --  Item 7
+      Target_Person : Integer_32 := No_Id;  --  person index
+      Is_Public   : Boolean := False;
+      Hunting     : Boolean := False;
+      Hunt_Hall   : Integer_32 := No_Id;    --  building index
+      Hunt_Leg    : Integer_32 := 0;        --  0 none, 1 near, 2 told, 3 press
+      Has_Tip     : Boolean := False;
+      Tip_X, Tip_Y : Long_Float := 0.0;
+      Visited_Count : Integer_32 := 0;
+      Visited     : Hall_List := [others => No_Id];
+      Target_Paid : Boolean := False;
    end record;
 
    type Order_Array is array (Integer_32 range 0 .. Max_Orders - 1) of Order_Rec;
@@ -394,6 +504,121 @@ package Hood.Population with Preelaborate is
 
    type Vehicle_Array is array (Integer_32 range 0 .. Max_Vehicles - 1) of Vehicle_Rec;
 
+   ---------------------------------------------------------------------
+   --  Item 7: crimes, court cases, the week's log, lawyers' jobs, the
+   --  emergencies' incidents and the page's effects
+   ---------------------------------------------------------------------
+
+   --  Why a man died (the week log's reason).
+   type Death_Cause is
+     (D_Beaten_By, D_Shot_On_Orders, D_Close_Combat_On_Orders, D_Own_Bomb,
+      D_Botched_Kidnap, D_Shot_In_Street, D_Fire, D_Explosion, D_Shot_By_Police,
+      D_Office_Defence, D_Ambushed);
+
+   type Crime_Kind is
+     (C_Bribe, C_Extort, C_Intimidate, C_Kidnap, C_Raid, C_Ambush, C_Assault,
+      C_Street_Assault, C_Bomb, C_Kill, C_Street_Kill, C_Smash_Up, C_Torch,
+      C_Shootout, C_Illegal_Business, C_Tax_Evasion, C_Racketeering);
+
+   Max_Crimes    : constant := 4_096;  --  DESIGN 2.3 events ring (proposed)
+   Max_Witnesses : constant := 8;
+   type Witness_List is array (1 .. Max_Witnesses) of Integer_32;
+
+   type Crime_Rec is record
+      Id        : Integer_32;
+      Week      : Integer_32;
+      Gang      : Gang_Ref;
+      Perp      : Integer_32;     --  person index
+      Kind      : Crime_Kind;
+      Building  : Integer_32;     --  or No_Id
+      Victim    : Integer_32;     --  or No_Id
+      Witness_Count : Integer_32;
+      Witnesses : Witness_List;
+      Risk      : Long_Float;     --  arrestRisk
+      Reported  : Boolean;
+      Charge    : Boolean;
+      Order     : Integer_32;     --  order slot, or No_Id
+   end record;
+   type Crime_Array is array (1 .. Max_Crimes) of Crime_Rec;
+
+   type Case_Status is (Awaiting, On_Trial_Now, Dismissed, Acquitted, Convicted);
+   Max_Cases : constant := 128;  --  proposed
+   type Juror_List is array (1 .. 6) of Integer_32;
+   type Case_Witnesses is array (1 .. 4) of Integer_32;
+   type Case_Rec is record
+      Used      : Boolean := False;
+      Id        : Integer_32 := 0;
+      Defendant : Integer_32 := No_Id;
+      Gang      : Gang_Ref := 0;
+      Crime     : Crime_Kind := C_Racketeering;
+      Judge, Da : Integer_32 := No_Id;
+      Witness_Count : Integer_32 := 0;
+      Witnesses : Case_Witnesses := [others => No_Id];
+      Juror_Count : Integer_32 := 0;
+      Jurors    : Juror_List := [others => No_Id];
+      Weeks_To_Trial : Integer_32 := 0;
+      Status    : Case_Status := Awaiting;
+      Judge_Bribed : Boolean := False;
+      Knows_Witnesses, Knows_Jurors : Boolean := False;
+      Strength  : Long_Float := 0.0;
+   end record;
+   type Case_Array is array (1 .. Max_Cases) of Case_Rec;
+
+   Max_Log : constant := 512;  --  DESIGN 2.3 week log (proposed)
+   type Log_Array is array (1 .. Max_Log) of Line_Rec;
+
+   --  A lawyer's errand (specialistJobs.ts): bribe officials or employ police.
+   type Job_Kind is (J_Bribe_Officials, J_Employ_Police);
+   type Job_Phase is (Jp_Travelling, Jp_Working);
+   Max_Job_Targets : constant := 16;
+   type Job_Targets is array (1 .. Max_Job_Targets) of Integer_32;
+   type Job_Rec is record
+      Used      : Boolean := False;
+      Gang      : Gang_Ref := 0;
+      Kind      : Job_Kind := J_Bribe_Officials;
+      Person    : Integer_32 := No_Id;   --  the lawyer
+      Count     : Integer_32 := 0;
+      Targets   : Job_Targets := [others => No_Id];
+      Amounts   : Job_Targets := [others => 0];
+      Cursor    : Integer_32 := 0;
+      Phase     : Job_Phase := Jp_Travelling;
+      Work_Left : Long_Float := 0.0;     --  minutes
+   end record;
+   Max_Jobs : constant := 16;  --  proposed
+   type Job_Array is array (1 .. Max_Jobs) of Job_Rec;
+
+   --  Emergencies (buildingEmergency.ts): who escapes, who reacts, who answers.
+   type Incident_Kind is (I_Escape, I_Shock, I_Response);
+   type Incident_Rec is record
+      Used     : Boolean := False;
+      Kind     : Incident_Kind := I_Escape;
+      Person   : Integer_32 := No_Id;
+      Building : Integer_32 := No_Id;
+      Fire     : Boolean := True;          --  fire, or an explosion
+      Fatal    : Boolean := False;
+      Start    : Integer_32 := 0;          --  absolute minute
+      Until_M  : Integer_32 := 0;          --  absolute minute
+      Week     : Integer_32 := 0;
+      X, Y     : Long_Float := 0.0;        --  where he is going
+      Role_Of  : Integer_32 := 0;          --  responder: 0 police, 1 fireman, 2 reporter
+   end record;
+   Max_Incidents : constant := 64;  --  proposed
+   type Incident_Array is array (1 .. Max_Incidents) of Incident_Rec;
+
+   --  What the page draws for a moment: shots, falls, fires, blasts, throws.
+   type Effect_Kind is (E_Shot, E_Hit, E_Death, E_Fire, E_Explosion, E_Throw, E_Blow);
+   type Effect_Rec is record
+      Kind   : Effect_Kind := E_Shot;
+      Minute : Integer_32 := 0;   --  absolute minute
+      From, To : Integer_32 := No_Id;  --  people
+      X, Y   : Long_Float := 0.0;
+      A      : Integer_32 := 0;   --  weapon, building, ...
+   end record;
+   Max_Effects : constant := 256;  --  a ring (proposed)
+   type Effect_Array is array (0 .. Max_Effects - 1) of Effect_Rec;
+
+   type Block_Floats is array (Integer_32 range 0 .. Hood.City.Max_Blocks - 1) of Long_Float;
+
    type Population_State is record
       Count     : Integer_32;
       Next_Id   : Integer_32;   --  1.2.91's shared counter
@@ -421,6 +646,25 @@ package Hood.Population with Preelaborate is
       --  Item 6
       Fleet_Count    : Integer_32;  --  slots in use or once used
       Fleet          : Vehicle_Array;
+      --  Item 7
+      Land           : Block_Floats;   --  land value, as 1.2.91's float
+      Heat           : Block_Floats;   --  crimeHeat
+      Fbi_Zeal       : Integer_32 := -1;
+      Crackdown_Due  : Boolean := False;
+      Crime_Seq      : Integer_32 := 0;
+      Crime_Count    : Integer_32 := 0;
+      Crimes         : Crime_Array;
+      Court_Seq      : Integer_32 := 0;
+      Cases          : Case_Array;
+      Log_Count      : Integer_32 := 0;
+      Log            : Log_Array;      --  this week's log
+      Last_Log_Count : Integer_32 := 0;
+      Last_Log       : Log_Array;      --  last week's, for the report
+      Jobs           : Job_Array;
+      Incidents      : Incident_Array;
+      Effect_Seq     : Integer_32 := 0;
+      Effects        : Effect_Array;
+      Message_Seq    : Integer_32 := 0;   --  messages ever posted
    end record;
 
    Status_Ok   : constant := 0;

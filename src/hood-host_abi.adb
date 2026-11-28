@@ -587,7 +587,7 @@ package body Hood.Host_ABI is
                   when F_P_Skill .. F_P_Skill + 10 =>
                      return Integer_32 (P.Skills (Hood.Tables.Skill'Val (Field - F_P_Skill)));
                   when F_P_Opinion + 1 .. F_P_Opinion + 4 =>
-                     return Integer_32 (P.Opinion (Field - F_P_Opinion));
+                     return Integer_32 (Long_Float'Rounding (P.Opinion (Field - F_P_Opinion)));
                   when others          => return 0;
                end case;
             end;

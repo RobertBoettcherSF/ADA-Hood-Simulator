@@ -358,7 +358,7 @@ package body Hood.Population.Week is
       P.Loyalty := 50 * Loyalty_Per_Percent;
       P.Hostility := [others => -1];
       P.Fear := [others => -1];
-      P.Opinion (G) := Integer_8 (Integer_32'Min (-30, Integer_32 (P.Opinion (G)) - 30));
+      P.Opinion (G) := Long_Float'Min (-30.0, P.Opinion (G) - 30.0);
       if P.Kind = R_Lieutenant then
          P.Kind := R_Hood;
       end if;

@@ -232,7 +232,7 @@ package body Hood.Population.Commands is
       end if;
       Hood.Population.Week.Defect (S, Person);
       S.People (Person).Opinion (G) :=
-        Integer_8 (Integer_32'Min (-40, Integer_32 (S.People (Person).Opinion (G)) - 40));
+        Long_Float'Min (-40.0, S.People (Person).Opinion (G) - 40.0);
       R := Y (Y_Back_On_Street, Person);
    end Sack;
 

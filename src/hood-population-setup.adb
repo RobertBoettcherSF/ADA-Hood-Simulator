@@ -222,7 +222,7 @@ package body Hood.Population.Setup is
          P.Loyalty := Loyalty_Start;
          P.Hostility := [others => -1];
          P.Fear := [others => -1];
-         P.Opinion := [others => 0];
+         P.Opinion := [others => 0.0];
          P.X := X;
          P.Y := Y;
          P.DX := X;
@@ -727,7 +727,7 @@ package body Hood.Population.Setup is
       --  Opinions of every gang, -6 .. 6, person by person.
       for P in Integer_32 range 0 .. S.Count - 1 loop
          for G in Gang_Id loop
-            S.People (P).Opinion (G) := Integer_8 (Int (Main, -6, 6));
+            S.People (P).Opinion (G) := Long_Float (Int (Main, -6, 6));
          end loop;
       end loop;
 
@@ -853,6 +853,31 @@ package body Hood.Population.Setup is
             end if;
          end if;
       end loop;
+
+      --  Item 7: the shopkeepers' attitudes the Standard HQ placement seeded
+      --  (attitudes.ts:106-121): within ten blocks hostility the roll and
+      --  fear the band's plus it; beyond, two more hostile per block.
+      if C.Standard then
+         for K in Integer_32 range 0 .. C.Building_Count - 1 loop
+            if S.Extra (K).Owner_Person /= No_Id then
+               for G in Gang_Id loop
+                  declare
+                     Code : constant Integer_32 := Integer_32 (C.Owner_Seed (K, Integer_32 (G)));
+                     P    : Person_Rec renames S.People (S.Extra (K).Owner_Person);
+                     Band_Fear : constant array (Integer_32 range 0 .. 10) of Integer_32 :=
+                       [100, 90, 90, 80, 80, 70, 70, 60, 60, 50, 50];
+                  begin
+                     if Code >= 10_000 then
+                        P.Hostility (G) := Integer_16 (Integer_32'Min (255, Hostility_Of (P, G) + Code - 10_000));
+                     elsif Code >= 0 then
+                        P.Hostility (G) := Integer_16 (Code mod 256);
+                        P.Fear (G) := Integer_16 (Integer_32'Min (255, Band_Fear (Code / 256) + Code mod 256));
+                     end if;
+                  end;
+               end loop;
+            end if;
+         end loop;
+      end if;
 
       --  Officials (citygen.ts:562-581).
       Civic_Spot;

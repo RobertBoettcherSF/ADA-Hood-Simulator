@@ -1,3 +1,4 @@
+with Hood.Floats;
 with Hood.City.Plan;
 
 package body Hood.City.Standard is
@@ -484,6 +485,10 @@ package body Hood.City.Standard is
       end loop;
    end Spiral;
 
+   --  attitudes.ts:92-93 OWNER_BANDS: hostility range and fear by blocks.
+   Owner_Band_Hostility : constant array (Integer_32 range 0 .. 10) of Integer_32 :=
+     [50, 60, 70, 80, 90, 100, 100, 110, 110, 120, 120];
+
    procedure Place_Headquarters (C : in out City_State; Seed : Unsigned_32) is
       G : Hood.Random.Plan_Lcg :=
         Hood.Random.Plan_Seeded (Hood.Random.Headquarters_Seed (Seed));
@@ -506,6 +511,7 @@ package body Hood.City.Standard is
       Placed, Hit, Done : Boolean;
       F : Integer_32;
    begin
+      C.Owner_Seed := [others => [others => -1]];
       Fill_Fine_Grid (C);
       for Gang in Integer_32 range 0 .. 3 loop
          --  Centroid of the quadrant's gyms, pool halls, docks and labour
@@ -595,9 +601,19 @@ package body Hood.City.Standard is
                   Dy := FY - C.HQ (Gang + 1).FY;
                   --  trunc (trunc (hypot * 96) / 480) <= 10 exactly when
                   --  hypot < 55, i.e. dx*dx + dy*dy < 55*55.
-                  if Dx * Dx + Dy * Dy < Band_Reach * Band_Reach then
-                     Kind := R;
-                  end if;
+                  declare
+                     Blocks : constant Integer_32 :=
+                       Integer_32 (Long_Float'Truncation
+                         (Long_Float'Truncation (Hood.Floats.Hypot (Long_Float (Dx), Long_Float (Dy)) * 96.0) / 480.0));
+                  begin
+                     if Dx * Dx + Dy * Dy < Band_Reach * Band_Reach then
+                        Kind := R;
+                        C.Owner_Seed (Fine_Building (F), Gang + 1) :=
+                          Integer_16 (Blocks * 256 + Kind mod Owner_Band_Hostility (Blocks));
+                     else
+                        C.Owner_Seed (Fine_Building (F), Gang + 1) := Integer_16 (10_000 + 2 * Blocks);
+                     end if;
+                  end;
                end if;
             end loop;
          end loop;

@@ -236,7 +236,7 @@ package body Hood.Population is
       for I in Integer_32 range 0 .. S.Count - 1 loop
          Add (H, S.People (I).Id);
          for G in Gang_Id loop
-            Add (H, Integer_32 (S.People (I).Opinion (G)));
+            Add (H, Integer_32 (Long_Float'Truncation (S.People (I).Opinion (G))));
          end loop;
       end loop;
       return H;

@@ -96,6 +96,11 @@ package Hood.City with Preelaborate is
    type Class_Counts is array (Hood.Tables.Building_Class) of Integer_32;
    type Avenue_Lines is array (Integer_32 range 0 .. 3) of Integer_32;
 
+   --  Item 7: a shopkeeper's attitudes to each gang as the Standard HQ
+   --  placement seeds them (attitudes.ts:106-121), by building: -1 none,
+   --  Band * 256 + hostility within ten blocks, 10_000 + 2 x blocks beyond.
+   type Owner_Seed_Table is array (Integer_32 range 0 .. Max_Buildings - 1, Integer_32 range 1 .. 4) of Integer_16;
+
    type City_State is record
       W, H            : Integer_32;
       Standard        : Boolean;
@@ -123,6 +128,7 @@ package Hood.City with Preelaborate is
       --  Item 6: 1.2.91's shared number counter after the city (lots and
       --  buildings take it in creation order).
       Next_Id         : Integer_32;
+      Owner_Seed      : Owner_Seed_Table;  --  item 7 (Standard only)
    end record;
 
    procedure Generate

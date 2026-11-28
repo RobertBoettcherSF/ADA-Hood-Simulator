@@ -168,9 +168,11 @@ package body Hood.Population.Orders is
    --  Half stars of a person over an order's skills.
    function Skill_Sum (P : Person_Rec; K : Order_Kind) return Integer_64 is
      (Integer_64 (P.Skills (Defs (K).First))
-      + (if Defs (K).Two then Integer_64 (P.Skills (Defs (K).Second)) else 0));
+      + (if Defs (K).Two then Integer_64 (P.Skills (Defs (K).Second)) else 0)
+      + (if Defs (K).Three then Integer_64 (P.Skills (Defs (K).Third)) else 0));
 
-   function Skill_Count (K : Order_Kind) return Integer_64 is (if Defs (K).Two then 2 else 1);
+   function Skill_Count (K : Order_Kind) return Integer_64 is
+     (if Defs (K).Three then 3 elsif Defs (K).Two then 2 else 1);
 
    --  starFactor (skillAvg (lieutenant, organization, intelligence)):
    --  stars (o + i) / 4, factor ((o + i) / 4 - 1/4) / 4.75 = (o + i - 1) / 19.
