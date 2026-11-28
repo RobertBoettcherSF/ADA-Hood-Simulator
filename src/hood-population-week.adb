@@ -9,8 +9,6 @@ with Hood.Population.Law;
 with Hood.Population.Fbi;
 with Hood.Population.Fights;
 with Hood.Population.Damage;
-with Hood.Population.Kit;
-with Hood.Tables;
 
 package body Hood.Population.Week is
 
