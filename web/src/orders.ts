@@ -15,21 +15,29 @@ export const ORDER_FIELD = { id: 0, gang: 1, crew: 2, kind: 3, state: 4, manpowe
   business: 9, front: 10, px: 11, py: 12, hasPoint: 13, targets: 14, blocks: 15, assigned: 16, cursor: 17, completed: 18,
   estimate: 19, worked: 20, started: 21, finished: 22, crewSize: 23, results: 24, cost: 25, fail: 30, waiting: 35,
   miss: 40, hasTime: 45, staffing: 46, target: 100, block: 200, person: 220, result: 300 } as const;
-export const ADD = { building: 1, block: 2, point: 3, amount: 4, level: 5, business: 6, front: 7, repeat: 8 } as const;
-export const CMD = { cancel: 1, setPay: 2, sack: 3, promote: 4, demote: 5, moveToCrew: 6, moveToPool: 7, repeat: 8, buyVehicle: 9 } as const;
+export const ADD = { building: 1, block: 2, point: 3, amount: 4, level: 5, business: 6, front: 7, repeat: 8, person: 9, isPublic: 10 } as const;
+export const CMD = { cancel: 1, setPay: 2, sack: 3, promote: 4, demote: 5, moveToCrew: 6, moveToPool: 7, repeat: 8, buyVehicle: 9,
+  buyWeapon: 10, streetMan: 11, streetPoint: 12, streetOrder: 13, lawyerJob: 14, cancelLawyer: 15 } as const;
+/** Item 7: weapons in Hood.Population.Weapon_Kind order, with their prices (constants.ts WEAPONS). */
+export const WEAPONS = [{ kind: 0, key: 'pistol', cost: 100 },
+  { kind: 1, key: 'shotgun', cost: 750 }, { kind: 2, key: 'rifle', cost: 750 }, { kind: 3, key: 'tommy', cost: 2000 },
+  { kind: 4, key: 'twinPistols', cost: 3000 }, { kind: 5, key: 'explosives', cost: 500 }] as const;
 /** Item 6: the cars a crew can be given (cost in dollars, seats); kinds 0 speedster, 1 coupe, 2 truck. */
 export const VEHICLES = [{ kind: 0, cost: 5000, seats: 2 }, { kind: 1, cost: 3000, seats: 4 }, { kind: 2, cost: 3000, seats: 10 }] as const;
 export const PERSON_ORDER_FIELD = 17;
+export const CREW_ARMS = 13;
 export const B_CLASS = 3, B_REMOVED = 6;
 export const BLOCK_MODULE = 13;
 
 /** Order kinds in Hood.Population.Order_Kind order (the peaceful ones, item 5). */
 export const ORDER_KINDS = ['buy', 'setUp', 'run', 'collect', 'adjust', 'donate', 'cleanUp', 'clearStreets',
-  'guard', 'patrol', 'explore', 'recruit', 'goTo'] as const;
+  'guard', 'patrol', 'explore', 'recruit', 'goTo',
+  // Item 7: minor and violent crimes
+  'bribe', 'intimidate', 'extort', 'raid', 'kidnap', 'smashUp', 'assault', 'torch', 'bomb', 'kill', 'ambush'] as const;
 export type OrderKind = typeof ORDER_KINDS[number];
-export type TargetKind = 'building' | 'area' | 'point';
+export type TargetKind = 'building' | 'area' | 'point' | 'person';
 /** Target and most men per order (DESIGN 6.4). */
-export const ORDER_DEFS: Record<OrderKind, { target: TargetKind; max: number; group: 'business' | 'personnel' }> = {
+export const ORDER_DEFS: Record<OrderKind, { target: TargetKind; max: number; group: 'business' | 'personnel' | 'minor' | 'violent' }> = {
   buy: { target: 'building', max: 2, group: 'business' }, setUp: { target: 'building', max: 2, group: 'business' },
   run: { target: 'building', max: 2, group: 'business' }, collect: { target: 'area', max: 10, group: 'business' },
   adjust: { target: 'area', max: 1, group: 'business' }, donate: { target: 'building', max: 4, group: 'business' },
@@ -37,6 +45,13 @@ export const ORDER_DEFS: Record<OrderKind, { target: TargetKind; max: number; gr
   guard: { target: 'building', max: 4, group: 'personnel' }, patrol: { target: 'area', max: 4, group: 'personnel' },
   explore: { target: 'area', max: 10, group: 'personnel' }, recruit: { target: 'area', max: 10, group: 'personnel' },
   goTo: { target: 'point', max: 4, group: 'personnel' },
+  // Item 7 (Hood.Population.Orders.Defs)
+  bribe: { target: 'person', max: 4, group: 'minor' }, intimidate: { target: 'area', max: 10, group: 'minor' },
+  extort: { target: 'area', max: 10, group: 'minor' }, raid: { target: 'building', max: 4, group: 'minor' },
+  kidnap: { target: 'person', max: 4, group: 'minor' }, smashUp: { target: 'building', max: 4, group: 'violent' },
+  assault: { target: 'person', max: 4, group: 'violent' }, torch: { target: 'building', max: 4, group: 'violent' },
+  bomb: { target: 'building', max: 4, group: 'violent' }, kill: { target: 'person', max: 4, group: 'violent' },
+  ambush: { target: 'area', max: 4, group: 'violent' },
 };
 export const ORDER_STATES = ['queued', 'travelling', 'waiting', 'executing', 'done', 'failed', 'cancelled'] as const;
 
@@ -51,17 +66,32 @@ export const LINE_KINDS = ['L_None',
   'F_Nobody_Left', 'F_Never_Started', 'F_Not_Enough_Time', 'F_Nothing_Came', 'F_Needs_People', 'F_Needs_Free',
   'F_Target_Lost', 'F_Never_Started_Default',
   'M_Acquired', 'M_Opened', 'M_Refused_Protection', 'M_Uncovered', 'M_Order_Failed', 'M_Order_Cut_Short',
-  'M_Queued_Waiting'] as const;
+  'M_Queued_Waiting',
+  // Item 7
+  'L_Took_Money', 'L_Refused_Money', 'L_Seen_Sense', 'L_Not_Moved', 'L_Pays_Already', 'L_Not_Extortable', 'L_Now_Pays', 'L_Refused_Protection',
+  'L_Raided', 'L_Took_Prisoner', 'L_Got_Away', 'L_Wrecked', 'L_No_Way_In', 'L_Beaten_Dead', 'L_Beaten', 'L_Not_There',
+  'L_Torched', 'L_Would_Not_Take', 'L_Rubble', 'L_Bomb_Early', 'L_Fists', 'L_Dead', 'L_Survived', 'L_Ambushed',
+  'L_Lawyer_Signed', 'F_No_Target', 'F_Bribe_Money', 'F_Rivals_Only', 'F_Nothing_To_Take', 'F_Raid_Botched', 'F_No_Explosives', 'F_Target_Dead',
+  'M_Brought_In', 'M_Killed_Assault', 'M_Killed', 'M_Own_Bomb', 'M_Found', 'M_Told_Where', 'M_Heard_Way', 'M_Fbi_Warrant',
+  'M_Fbi_Arrested', 'M_Fbi_Came', 'M_Arrested_By', 'M_Resisted', 'M_Broke_Away', 'M_Picked_Up', 'M_Owner_Refuses', 'M_Owner_Squealed',
+  'M_Squealed_Hoods', 'M_Stand_Trial', 'M_Case_Dismissed', 'M_Convicted', 'M_Acquitted', 'M_Fbi_Found_Op', 'M_Fbi_Raided_Office', 'M_Fbi_Closed',
+  'M_Crackdown', 'M_Spotted', 'M_Fight_On', 'M_Shot_Dead', 'M_Wounded', 'M_Office_Raided', 'M_Bribe_Taken', 'M_Bribe_Refused',
+  'M_Employed', 'M_Employ_Refused', 'M_Fire', 'M_Blast', 'M_Died_Escaping', 'M_Weapons_Bought', 'M_Beaten_Up', 'M_Job_Done',
+  'M_Job_Failed', 'M_Missed', 'M_Blow_Landed', 'G_Arrested_For', 'G_Squealed', 'G_Dismissed', 'G_Convicted', 'G_Acquitted',
+  'G_Released', 'G_Fbi_Wants', 'G_Fbi_Arrested', 'G_Fbi_Came', 'G_Fbi_Case', 'G_Fbi_Raid_Office', 'G_Fbi_Raided', 'G_Fbi_To_Raid',
+  'G_Crackdown', 'G_Fbi_Located', 'G_Died', 'G_Wiped_Out', 'G_Took_Over', 'G_Collapsed', 'G_New_Chief', 'G_Bribed',
+  'G_Employed', 'G_New_Lieutenant'] as const;
 export type LineKind = typeof LINE_KINDS[number];
 
 /** Hood.Population.Commands.Reply_Kind, in order. */
-export const REPLY_KINDS = ['Y_None',
-  'Y_Accepted', 'Y_Cancelled', 'Y_Back_On_Street', 'Y_Promoted', 'Y_Broken_Up', 'Y_Joined', 'Y_Already_In', 'Y_Bought', 'Y_Done',
-  'Y_No_Crew', 'Y_Lt_Unavailable', 'Y_Positive_Whole', 'Y_Only_People', 'Y_At_Most', 'Y_Staffing', 'Y_Valid_Amount',
-  'Y_Donation_Zero', 'Y_Streets', 'Y_Rate', 'Y_No_Block', 'Y_No_Site', 'Y_Valid_Site', 'Y_Site_Not_Valid',
-  'Y_Inside_City', 'Y_Nothing_There', 'Y_Cannot_Afford', 'Y_No_Time_Trim', 'Y_No_Time', 'Y_Too_Many_Orders',
-  'Y_No_Order', 'Y_No_Person', 'Y_Choose_Hood', 'Y_Not_In_Pool', 'Y_Max_Lieutenants', 'Y_Could_Not_Promote',
-  'Y_Choose_Hood_Crew', 'Y_Crew_Full', 'Y_Choose_Crew_Hood', 'Y_Cannot_Afford_It'] as const;
+export const REPLY_KINDS = [
+  'Y_None', 'Y_Accepted', 'Y_Cancelled', 'Y_Back_On_Street', 'Y_Promoted', 'Y_Broken_Up', 'Y_Joined', 'Y_Already_In',
+  'Y_Bought', 'Y_Weapon_Bought', 'Y_Street_Given', 'Y_Job_Queued', 'Y_Done', 'Y_No_Crew', 'Y_Lt_Unavailable', 'Y_Positive_Whole',
+  'Y_Only_People', 'Y_At_Most', 'Y_Staffing', 'Y_Valid_Amount', 'Y_Donation_Zero', 'Y_Streets', 'Y_Rate', 'Y_No_Block',
+  'Y_No_Site', 'Y_Valid_Site', 'Y_Site_Not_Valid', 'Y_Inside_City', 'Y_Nothing_There', 'Y_Cannot_Afford', 'Y_No_Time_Trim', 'Y_No_Time',
+  'Y_Too_Many_Orders', 'Y_No_Order', 'Y_No_Person', 'Y_Choose_Hood', 'Y_Not_In_Pool', 'Y_Max_Lieutenants', 'Y_Could_Not_Promote', 'Y_Choose_Hood_Crew',
+  'Y_Crew_Full', 'Y_Choose_Crew_Hood', 'Y_Cannot_Afford_It', 'Y_Choose_Available', 'Y_Choose_Target', 'Y_Only_Go_There', 'Y_No_Lawyer', 'Y_Not_Eligible',
+  'Y_Job_Price', 'Y_Job_Full', 'Y_Job_Already', 'Y_Rivals_Only', 'Y_Buy_Explosives'] as const;
 export type ReplyKind = typeof REPLY_KINDS[number];
 export const ACCEPTED_LAST = REPLY_KINDS.indexOf('Y_Done');
 
@@ -70,7 +100,7 @@ export interface Reply { kind: ReplyKind; ok: boolean; a: number; b: number; c: 
 
 export interface Crew {
   slot: number; id: number; lieutenant: number; nameFirst: number; members: number[]; orders: number[];
-  timeUsed: number; men: number; pistols: number; coupes: number; speedsters: number; trucks: number;
+  timeUsed: number; men: number; pistols: number; coupes: number; speedsters: number; trucks: number; arms: number[];
 }
 export interface Order {
   slot: number; id: number; crew: number; kind: OrderKind; state: typeof ORDER_STATES[number]; manpower: number;
@@ -97,6 +127,7 @@ export function readCrews(core: Exports, gang: number): Crew[] {
       members: Array.from({ length: count }, (_, i) => f(CREW_FIELD.member + i + 1)),
       orders: Array.from({ length: orders }, (_, i) => f(CREW_FIELD.order + i + 1)),
       timeUsed: f(CREW_FIELD.timeUsed), men: f(CREW_FIELD.men), pistols: f(CREW_FIELD.pistols), coupes: f(CREW_FIELD.coupes), speedsters: f(CREW_FIELD.speedsters), trucks: f(CREW_FIELD.trucks),
+      arms: WEAPONS.map(wp => f(CREW_ARMS + wp.kind)),
     });
   }
   return out;
@@ -136,9 +167,10 @@ export function readMessages(core: Exports): Line[] {
 export interface Draft {
   crew: number; kind: OrderKind; manpower: number; buildings: number[]; blocks: number[];
   point: { x: number; y: number } | null; amount: number; level: number; business: number; front: number; repeat: boolean;
+  person: number; isPublic: boolean;
 }
 export const newDraft = (crew: number, kind: OrderKind): Draft => ({ crew, kind, manpower: 1, buildings: [], blocks: [],
-  point: null, amount: -1, level: -1, business: -1, front: -1, repeat: false });
+  point: null, amount: -1, level: -1, business: -1, front: -1, repeat: false, person: -1, isPublic: false });
 
 function stage(core: Exports, d: Draft) {
   core.hs_order_begin(d.crew, ORDER_KINDS.indexOf(d.kind), d.manpower);
@@ -150,6 +182,8 @@ function stage(core: Exports, d: Draft) {
   if (d.business !== -1) core.hs_order_add(ADD.business, d.business, 0);
   if (d.front !== -1) core.hs_order_add(ADD.front, d.front, 0);
   if (d.repeat) core.hs_order_add(ADD.repeat, 1, 0);
+  if (d.person >= 0) core.hs_order_add(ADD.person, d.person, 0);
+  if (d.isPublic) core.hs_order_add(ADD.isPublic, 1, 0);
 }
 
 export interface Preview { order: Order; hasTime: boolean; staffing: Line }

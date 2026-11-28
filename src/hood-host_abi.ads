@@ -215,7 +215,7 @@ package Hood.Host_ABI is
    F_C_Order_Count : constant := 6;  F_C_Time_Used : constant := 7;
    F_C_Name_First : constant := 8;  F_C_Men : constant := 9;  F_C_Members : constant := 10;
    F_C_Speedsters : constant := 11;  F_C_Trucks : constant := 12;  --  item 6
-   F_C_Arms : constant := 70;  --  item 7: + Weapon_Kind'Pos
+   F_C_Arms : constant := 13;  --  item 7: + Weapon_Kind'Pos
    F_C_Member : constant := 20;  --  + 1 .. 9
    F_C_Order : constant := 40;   --  + 1 .. 24, order slots
    --  Order fields
@@ -282,7 +282,8 @@ package Hood.Host_ABI is
    --  block, index, x, y, w, h (1/256 m), face, type, class, storeys
    People_Stride : constant := 5;
    --  x, y (1/256 m), role, gang (0 none), indoors (1 inside a building, 2 in a car
-   --  and not walking); refreshed by hs_new_game, hs_tick and
+   --  and not walking, 3 out of sight: held, jailed, kidnapped or dead, 4 lying
+   --  beaten in the street); refreshed by hs_new_game, hs_tick and
    --  hs_finish_week
 
    --  Item 4: one character of a person's name (Index 1 .. its length,

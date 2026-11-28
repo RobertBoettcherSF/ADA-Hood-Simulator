@@ -120,6 +120,7 @@ package body Hood.Host_ABI is
 
    procedure Fill_People is
       S : Hood.Population.Population_State renames World.People;
+      use type Hood.Population.Status_Kind;
       K : Integer_32;
    begin
       for I in 0 .. S.Count - 1 loop
@@ -129,8 +130,14 @@ package body Hood.Host_ABI is
          People_Layer (K + 2) := Hood.Tables.Role'Pos (S.People (I).Kind);
          People_Layer (K + 3) := Integer_32 (S.People (I).Gang);
          People_Layer (K + 4) :=
-           (if S.People (I).In_Vehicle then 2
-            else B2I (S.People (I).Building /= Hood.City.No_Id and then not S.People (I).Walking));
+           (case S.People (I).Status is
+               when Hood.Population.Arrested | Hood.Population.On_Trial | Hood.Population.Jailed
+                  | Hood.Population.Kidnapped | Hood.Population.Dead => 3,
+               when others =>
+                 (if S.People (I).In_Vehicle then 2
+                  elsif S.People (I).Building /= Hood.City.No_Id and then not S.People (I).Walking then 1
+                  elsif S.People (I).Status = Hood.Population.Beaten then 4
+                  else 0));
       end loop;
       Fill_Vehicles;
    end Fill_People;

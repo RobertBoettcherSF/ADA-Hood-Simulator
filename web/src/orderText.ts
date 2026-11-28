@@ -27,7 +27,14 @@ export function hm(minutes: number): string {
 
 type Dict = Record<string, string>;
 
-const ORDER_NAMES: Record<Lang, Record<OrderKind, string>> = {
+// Item 7 (Robert 2026-11-28): new text is English only; every line keeps
+// its key so the other languages can be added later, and a key a language
+// lacks falls back to English.
+const ORDER_NAMES_7: Record<string, string> = {
+  bribe: 'Bribe', intimidate: 'Intimidate', extort: 'Extort', raid: 'Raid', kidnap: 'Kidnap', smashUp: 'Smash Up',
+  assault: 'Assault', torch: 'Torch', bomb: 'Bomb', kill: 'Kill', ambush: 'Ambush',
+};
+const ORDER_NAMES: Record<Lang, Partial<Record<OrderKind, string>>> = {
   'en-GB': { buy: 'Buy Premises', setUp: 'Set Up Business', run: 'Run Business', collect: 'Collect Protection',
     adjust: 'Adjust Protection', donate: 'Donate to Charity', cleanUp: 'Clean-up Drive', clearStreets: 'Clear the Streets',
     guard: 'Guard Business', patrol: 'Patrol', explore: 'Explore', recruit: 'Recruit', goTo: 'Go To' },
@@ -41,7 +48,105 @@ const ORDER_NAMES: Record<Lang, Record<OrderKind, string>> = {
     adjust: 'Ajuster la protection', donate: 'Faire un don', cleanUp: 'Opération nettoyage', clearStreets: 'Dégager les rues',
     guard: 'Garder une affaire', patrol: 'Patrouille', explore: 'Explorer', recruit: 'Recruter', goTo: 'Aller à' },
 };
-export const orderName = (lang: Lang, k: OrderKind) => ORDER_NAMES[lang][k];
+export const orderName = (lang: Lang, k: OrderKind) => ORDER_NAMES[lang][k] ?? ORDER_NAMES['en-GB'][k] ?? ORDER_NAMES_7[k] ?? k;
+
+const CRIMES = ['bribery', 'extortion', 'intimidation', 'kidnapping', 'a raid', 'an ambush', 'assault', 'street assault', 'bombing',
+  'murder', 'murder in the street', 'smashing up premises', 'arson', 'a shoot-out', 'running an illegal business', 'tax evasion', 'racketeering'];
+const DEATHS = ['beaten to death', 'shot on orders', 'killed in close combat', 'killed by his own bomb', 'killed in a botched kidnapping',
+  'shot in the street', 'killed in a fire', 'killed in an explosion', 'shot by the police', 'killed defending an office', 'killed in an ambush'];
+export const crimeName = (k: number) => CRIMES[k] ?? '?';
+export const WEAPON_NAMES = ['Pistol', 'Shotgun', 'Rifle', 'Tommy Gun', 'Twin Pistols', 'Explosives'];
+const JOB_NAMES = ['bribe officials', 'employ police'];
+const BY = ['the police', 'the FBI'];
+const POSTURES = ['standing', 'kneeling', 'down'];
+
+/** Item 7 lines and replies (English only, DESIGN 6.6). Placeholders: {pa} {pb} people, {ga} {gb} {gc} gang names, {placeA} {placeB} places, {a$} {b$} money, {crimeB} {crimeC} crimes. */
+const EN7: Dict = {
+  L_Took_Money: '{pa} took the money.', L_Refused_Money: '{pa} refused the money.', L_Seen_Sense: '{pa} has seen sense.',
+  L_Not_Moved: '{pa} would not be moved.', L_Pays_Already: '{placeA} already pays somebody.',
+  L_Not_Extortable: '{placeA} is no longer available to extort.', L_Now_Pays: '{placeA} now pays you {b$} a week.',
+  L_Refused_Protection: '{placeA} refused your protection.', L_Raided: 'Raided {placeA} for {b$}.',
+  L_Took_Prisoner: 'Took {pa} — and {b$} from his pockets.', L_Got_Away: '{pa} got away.', L_Wrecked: 'Wrecked {placeA}.',
+  L_No_Way_In: 'Could not get into {placeA}.', L_Beaten_Dead: '{pa} died from the beating. That is a murder charge.',
+  L_Beaten: '{pa} took a beating.', L_Not_There: '{pa} was not where he should have been.', L_Torched: 'Put {placeA} to the torch.',
+  L_Would_Not_Take: 'The fire at {placeA} would not take.', L_Rubble: '{placeA} is a pile of rubble.',
+  L_Bomb_Early: 'The bomb went off early.', L_Fists: 'Without a gun it came down to fists: {pa} took a beating.',
+  L_Dead: '{pa} is dead.', L_Survived: '{pa} survived the attempt.',
+  L_Ambushed: 'Ambushed {pa}. The crew is returning to headquarters.', L_Lawyer_Signed: '{pa} is now your lawyer.',
+  F_No_Target: 'No target was chosen.', F_Bribe_Money: 'You could not cover the bribe.', F_Rivals_Only: 'Only a rival gang’s man can be taken.',
+  F_Nothing_To_Take: '{placeA} is shut; there was nothing worth taking.', F_Raid_Botched: 'The raid on {placeA} was botched.',
+  F_No_Explosives: 'No explosives to hand.', F_Target_Dead: '{pa} is already dead.',
+  M_Brought_In: '{pa} has been brought to your office.', M_Killed_Assault: '{pa} was killed during an assault.',
+  M_Killed: '{pa} has been killed.', M_Own_Bomb: '{pa} was killed by his own explosives.',
+  M_Found: '{pa} has found {pb}.', M_Told_Where: '{pa} was told where to find {pb}.', M_Heard_Way: '{pa} heard which way {pb} went.',
+  M_Fbi_Warrant: 'The FBI has a warrant out for {pa}.', M_Fbi_Arrested: 'Federal agents arrested {pa} for {crimeB}.',
+  M_Fbi_Came_0: 'Federal agents came for {pa}; he resisted.', M_Fbi_Came_1: 'Federal agents came for {pa}; he got away.',
+  M_Arrested_By: '{pa} has been arrested by {pb}.', M_Resisted: '{pa} resisted arrest.', M_Broke_Away: '{pa} broke away and ran for home.',
+  M_Picked_Up: '{pa} has been picked up by the police.', M_Owner_Refuses: '{pa} has refused to pay protection.',
+  M_Owner_Squealed: '{pa} squealed to the police. Deal with him.', M_Squealed_Hoods: '{pa} squealed to the police about your hoods.',
+  M_Stand_Trial: '{pa} will stand trial for {crimeB}.', M_Case_Dismissed: '{pa} walked free — case dismissed.',
+  M_Convicted: '{pa} was convicted and jailed.', M_Acquitted: '{pa} was acquitted.',
+  M_Fbi_Found_Op: 'The FBI found the operation at {placeA}.', M_Fbi_Raided_Office: 'Federal agents raided your office. {a} arrests{bossB}.',
+  boss_taken: ', you among them', M_Fbi_Closed: 'The FBI closed {placeA} and seized its stock. {b} arrests.',
+  M_Crackdown: 'FBI crackdown: you lost {a} officers from your payroll.', M_Spotted: '{pa} was spotted{byPb}{atC}.',
+  by_who: ' by {who}', at_place: ' at {where}', M_Fight_On: '{pa} is in a fight.',
+  M_Shot_Dead: '{pa} was shot dead by {pb}.', M_Wounded: '{pb} shot {pa}, who is wounded but still standing.',
+  M_Office_Raided: 'Your office at {placeA} was raided.', M_Bribe_Taken: '{pa} took a bribe of {b$}.',
+  M_Bribe_Refused: '{pa} refused the bribe.', M_Employed: '{pa} is on your payroll for {b$} a week.',
+  M_Employ_Refused: '{pa} would not go on your payroll.', M_Fire: 'Fire at {placeA}.', M_Blast: 'An explosion at {placeA}.',
+  M_Died_Escaping: '{pa} escaped {placeB} but died from burns.', M_Weapons_Bought: 'Bought {b} × {weaponA}.',
+  M_Beaten_Up: '{pb} gave {pa} a beating.', M_Job_Done: 'Your lawyer finished the errand ({jobA}): {pb}.',
+  M_Job_Failed: 'Your lawyer’s errand failed ({jobA}): {pb}.',
+  M_Missed_0: '{pa} fired at {pb} and missed.', M_Missed_1: '{pa} swung at {pb} and missed.',
+  M_Blow_Landed: '{pa} hit {pb}, who is {posture}.',
+  G_Arrested_For: '{pa} was arrested for {crimeB}.', G_Squealed: '{pa} squealed to the police about {gb}.',
+  G_Dismissed: 'The case against {pa} was dismissed.', G_Convicted: '{pa} was convicted of {crimeB}.', G_Acquitted: '{pa} was acquitted.',
+  G_Released: '{pa} was released from jail.', G_Fbi_Wants: 'The FBI wants {pa} of {gb}.',
+  G_Fbi_Arrested: 'Federal agents arrested {pa} of {gb} for {crimeC}.',
+  G_Fbi_Came_0: 'Federal agents came for {pa} of {gb}; he resisted.', G_Fbi_Came_1: 'Federal agents came for {pa} of {gb}; he got away.',
+  G_Fbi_Case: 'The FBI opened a case against {ga}.', G_Fbi_Raid_Office: 'Federal agents raided the office of {ga}: {b} arrests{bossC}.',
+  G_Fbi_Raided: 'The FBI raided {placeA} ({gb}).', G_Fbi_To_Raid: 'The FBI will raid {placeA} ({gb}).',
+  G_Crackdown: 'FBI crackdown on {ga}: {b} officers dismissed.', G_Fbi_Located: 'The FBI located {ga} in week {b}.',
+  G_Died: '{pa} died: {deathB}{ofC}.', of_gang: ' ({gang})', G_Wiped_Out: '{ga} has been wiped out.',
+  G_Took_Over: '{pa} took over {gb}.', G_Collapsed: '{ga} collapsed; it held {b} blocks.', G_New_Chief: '{pa} is the new chief of police.',
+  G_Bribed: '{pa} took a bribe from {gb}.', G_Employed: '{pa} went on the payroll of {gb}.', G_New_Lieutenant: '{pa} is a new lieutenant.',
+  Y_Weapon_Bought: 'Bought a {weaponA}.', Y_Job_Queued: 'Your lawyer will {jobA}: {pb}.', Y_Street_Given: '{subject}: {what}.',
+  street_men: '{n} of your people', street_kill: 'Kill {pd}', street_assault: 'Assault {pd}', street_tail: 'Tail {pd}',
+  street_go: 'moving to the selected location',
+  Y_Choose_Available: 'Choose available people from your gang.', Y_Choose_Target: 'Choose an available target.',
+  Y_Only_Go_There: 'The accountant and the lawyer will only go where you send them.', Y_No_Lawyer: 'Your gang has no lawyer.',
+  Y_Not_Eligible: 'Your lawyer cannot go to that person.', Y_Job_Price: 'You cannot afford it.',
+  Y_Job_Full: 'Your lawyer has as many errands as he can manage.', Y_Job_Already: 'Your lawyer is already going to that person.',
+  Y_Rivals_Only: 'Only a rival gang’s man can be kidnapped.', Y_Buy_Explosives: 'Buy explosives first: none in the office or the crew.',
+};
+/** First item-7 line kind: from here the words come from EN7. */
+const FIRST7 = LINE_KINDS.indexOf('L_Took_Money' as LineKind);
+export const isLine7 = (k: LineKind) => FIRST7 >= 0 && LINE_KINDS.indexOf(k) >= FIRST7;
+
+/** An item-7 line in words. */
+export function line7Text(x: TextContext, l: Line): string {
+  const { lang } = x;
+  const who = (p: number) => p >= 0 ? x.person(p) : '?';
+  const site = (b: number) => b >= 0 ? x.place(b) : '?';
+  const gang = (g: number) => g === x.me ? fill(lang, 'you', {}) : g > 0 ? x.gang(g) : '?';
+  const w: Record<string, string | number> = {
+    a: l.a, b: l.b, c: l.c, d: l.d, 'a$': money(lang, l.a), 'b$': money(lang, l.b),
+    pa: who(l.a), pb: who(l.b), pc: who(l.c), placeA: site(l.a), placeB: site(l.b),
+    ga: gang(l.a), gb: gang(l.b), gc: gang(l.c), crimeB: crimeName(l.b), crimeC: crimeName(l.c),
+    weaponA: WEAPON_NAMES[l.a] ?? '?', jobA: JOB_NAMES[l.a] ?? '?', byA: BY[l.a] ?? BY[0], deathB: DEATHS[l.b] ?? '?', posture: POSTURES[l.c] ?? '',
+  };
+  switch (l.kind) {
+    case 'M_Fbi_Came': return fill(lang, `M_Fbi_Came_${l.b === 1 ? 1 : 0}`, w);
+    case 'M_Missed': return fill(lang, `M_Missed_${l.c === 1 ? 1 : 0}`, w);
+    case 'G_Fbi_Came': return fill(lang, `G_Fbi_Came_${l.c === 1 ? 1 : 0}`, w);
+    case 'M_Fbi_Raided_Office': return fill(lang, l.kind, { ...w, bossB: l.b ? fill(lang, 'boss_taken', {}) : '' });
+    case 'G_Fbi_Raid_Office': return fill(lang, l.kind, { ...w, bossC: l.c ? fill(lang, 'boss_taken', {}) : '' });
+    case 'M_Spotted': return fill(lang, l.kind, { ...w, byPb: l.b >= 0 ? fill(lang, 'by_who', { who: who(l.b) }) : '',
+      atC: l.c >= 0 ? fill(lang, 'at_place', { where: site(l.c) }) : '' });
+    case 'G_Died': return fill(lang, l.kind, { ...w, ofC: l.c > 0 ? fill(lang, 'of_gang', { gang: gang(l.c) }) : '' });
+    default: return fill(lang, l.kind, w);
+  }
+}
 
 const EN: Dict = {
   L_Bought: 'Bought {place} for {b$}.', L_Opened: 'Opened a {type}.', L_New_Management: 'New management installed at {place}.',
@@ -254,7 +359,7 @@ const FR: Dict = {
 const DICTS: Record<Lang, Dict> = { 'en-GB': EN, de: DE, es: ES, fr: FR };
 
 function fill(lang: Lang, key: string, vars: Record<string, string | number>): string {
-  const s = DICTS[lang][key] ?? EN[key] ?? key;
+  const s = DICTS[lang][key] ?? EN[key] ?? EN7[key] ?? key;
   return s.replace(/\{(\w+\$?)\}/g, (_, v: string) => String(vars[v] ?? ''));
 }
 
@@ -291,7 +396,9 @@ export function lineText(x: TextContext, l: Line): string {
     case 'M_Order_Failed': case 'M_Order_Cut_Short': case 'M_Queued_Waiting':
       return fill(lang, l.kind, { order: orderName(lang, ORDER_KINDS[l.a]),
         inner: lineText(x, { kind: kindAt(l.b), a: l.c, b: l.d, c: 0, d: 0 }) });
-    default: return fill(lang, l.kind, { ...v, place: l.a >= 0 ? place() : '' });
+    default:
+      if (isLine7(l.kind)) return line7Text(x, l);
+      return fill(lang, l.kind, { ...v, place: l.a >= 0 ? place() : '' });
   }
 }
 
@@ -308,6 +415,14 @@ export function replyText(x: TextContext, r: Pick<Reply, 'kind' | 'a' | 'b' | 'c
     case 'Y_At_Most': return fill(lang, r.b === 1 ? 'Y_At_Most_1' : 'Y_At_Most_n', { ...v, order: orderName(lang, ORDER_KINDS[r.a]) });
     case 'Y_Bought': return fill(lang, k, { vehicle: fill(lang, `V_${r.a}`, {}) });
     case 'Y_Staffing': return lineText(x, { kind: LINE_KINDS[r.a] ?? 'L_None', a: r.b, b: r.c, c: r.d, d: 0 });
+    case 'Y_Weapon_Bought': return fill(lang, k, { weaponA: WEAPON_NAMES[r.a] ?? '?' });
+    case 'Y_Job_Queued': return fill(lang, k, { jobA: JOB_NAMES[r.a] ?? '?', pb: r.b >= 0 ? x.person(r.b) : '' });
+    case 'Y_Street_Given': {
+      const subject = r.c === 1 ? x.person(r.b) : fill(lang, 'street_men', { n: r.c });
+      const pd = r.d >= 0 ? x.person(r.d) : '';
+      const what = fill(lang, ['', 'street_kill', 'street_assault', 'street_tail', 'street_go'][r.a] ?? 'street_go', { pd });
+      return fill(lang, k, { subject, what });
+    }
     default: return fill(lang, k, v);
   }
 }
