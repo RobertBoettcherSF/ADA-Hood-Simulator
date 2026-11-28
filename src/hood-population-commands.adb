@@ -1,5 +1,8 @@
 with Hood.Population.Crews;
 with Hood.Population.Week;
+with Hood.Population.Walk;
+with Hood.Population.Transport;
+with Hood.Population.Law;
 
 package body Hood.Population.Commands is
 
@@ -421,5 +424,131 @@ package body Hood.Population.Commands is
       end if;
       R := Y (Y_Bought, Vehicle_Kind'Pos (Kind));
    end Buy_Vehicle;
+
+   procedure Buy_Weapon
+     (S : in out Population_State; G : Gang_Id; Kind : Weapon_Kind; Crew : Integer_32; R : out Reply)
+   is
+      Cost : constant Integer_32 := Weapon_Cost (Kind);
+   begin
+      if Crew /= No_Id and then (Crew not in S.Crews'Range or else S.Crews (Crew).Gang /= G) then
+         R := Y (Y_No_Crew);
+         return;
+      end if;
+      if S.Gangs (G).Cash < Cost then
+         R := Y (Y_Cannot_Afford_It);
+         return;
+      end if;
+      S.Gangs (G).Cash := S.Gangs (G).Cash - Cost;
+      S.Gangs (G).Purchases := S.Gangs (G).Purchases + Cost;
+      if Crew /= No_Id then
+         S.Crews (Crew).Arms (Kind) := S.Crews (Crew).Arms (Kind) + 1;
+      else
+         S.Gangs (G).Arms (Kind) := S.Gangs (G).Arms (Kind) + 1;
+      end if;
+      R := Y (Y_Weapon_Bought, Weapon_Kind'Pos (Kind));
+   end Buy_Weapon;
+
+   --  api.ts issueStreetOrder: the men leave their planned order and go
+   --  after the target (or to the point).
+   procedure Street_Order
+     (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id;
+      Men : Street_Men; Count : Integer_32; Kind : Street_Kind; Target : Integer_32;
+      X, Y_M : Long_Float; R : out Reply)
+   is
+   begin
+      if Count < 1 or else Count > Max_Street_Men then
+         R := Y (Y_Choose_Available);
+         return;
+      end if;
+      for K in 1 .. Count loop
+         if Men (K) not in 0 .. S.Count - 1
+           or else S.People (Men (K)).Gang /= G
+           or else S.People (Men (K)).Status /= Active
+         then
+            R := Y (Y_Choose_Available);
+            return;
+         end if;
+      end loop;
+      if Kind = SO_None then
+         R := Y (Y_Choose_Target);
+         return;
+      end if;
+      if Kind = SO_Go_To then
+         if X < 0.0 or else Y_M < 0.0
+           or else Block_At (C, Integer_32 (Long_Float'Floor (X / 54.0)), Integer_32 (Long_Float'Floor (Y_M / 54.0))) = No_Id
+         then
+            R := Y (Y_Inside_City);
+            return;
+         end if;
+      else
+         if Target not in 0 .. S.Count - 1
+           or else S.People (Target).Status in Dead | Jailed | Kidnapped
+           or else (for some K in 1 .. Count => Men (K) = Target)
+         then
+            R := Y (Y_Choose_Target);
+            return;
+         end if;
+         if (for some K in 1 .. Count =>
+               S.People (Men (K)).Kind in R_Accountant | R_Lawyer)
+         then
+            R := Y (Y_Only_Go_There);
+            return;
+         end if;
+      end if;
+      for K in 1 .. Count loop
+         declare
+            P : constant Integer_32 := Men (K);
+         begin
+            if S.People (P).Vehicle /= No_Id then
+               Hood.Population.Transport.Alight (S, C, P);
+            end if;
+            if S.People (P).Order /= No_Id then
+               declare
+                  O : constant Integer_32 := S.People (P).Order;
+                  N : Integer := 0;
+                  L : Assigned_List := [others => No_Id];
+               begin
+                  for J in 1 .. Integer (S.Orders (O).Assigned_Count) loop
+                     if S.Orders (O).Assigned (J) /= P then
+                        N := N + 1;
+                        L (N) := S.Orders (O).Assigned (J);
+                     end if;
+                  end loop;
+                  S.Orders (O).Assigned := L;
+                  S.Orders (O).Assigned_Count := Integer_32 (N);
+               end;
+               S.People (P).Order := No_Id;
+            end if;
+            S.People (P).SO := Kind;
+            S.People (P).SO_Target := (if Kind = SO_Go_To then No_Id else Target);
+            S.People (P).SO_Has_Pos := Kind = SO_Go_To;
+            S.People (P).SO_X := X;
+            S.People (P).SO_Y := Y_M;
+            Hood.Population.Walk.Clear_Destination (S, P);
+            if Kind = SO_Go_To then
+               Hood.Population.Transport.Set_Destination (S, C, P, X, Y_M);
+            end if;
+         end;
+      end loop;
+      R := Y (Y_Street_Given, Street_Kind'Pos (Kind), Men (1), Count,
+              (if Kind = SO_Go_To then No_Id else Target));
+   end Street_Order;
+
+   procedure Lawyer_Job
+     (S : in out Population_State; G : Gang_Id; Kind : Job_Kind; Target : Integer_32; R : out Reply)
+   is
+      use Hood.Population.Law;
+      Q : Queue_Result;
+   begin
+      Queue_Job (S, G, Kind, Target, Q);
+      R := Y ((case Q is
+                 when Q_Ok => Y_Job_Queued,
+                 when Q_No_Lawyer => Y_No_Lawyer,
+                 when Q_Not_Eligible => Y_Not_Eligible,
+                 when Q_Price => Y_Job_Price,
+                 when Q_Full => Y_Job_Full,
+                 when Q_Already => Y_Job_Already),
+              Job_Kind'Pos (Kind), Target);
+   end Lawyer_Job;
 
 end Hood.Population.Commands;

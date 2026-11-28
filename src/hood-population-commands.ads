@@ -17,6 +17,9 @@ package Hood.Population.Commands with Preelaborate is
       Y_Joined,            --  A person, B crew slot
       Y_Already_In,        --  A person, B crew slot
       Y_Bought,            --  A vehicle kind (item 6)
+      Y_Weapon_Bought,     --  item 7: A weapon kind
+      Y_Street_Given,      --  item 7: A street order kind, B first man, C men, D target or -1
+      Y_Job_Queued,        --  item 7: A lawyer job kind
       Y_Done,              --  no text
       --  refused
       Y_No_Crew,
@@ -48,7 +51,16 @@ package Hood.Population.Commands with Preelaborate is
       Y_Choose_Hood_Crew,
       Y_Crew_Full,
       Y_Choose_Crew_Hood,
-      Y_Cannot_Afford_It); --  item 6: a car
+      Y_Cannot_Afford_It,  --  item 6: a car
+      --  item 7
+      Y_Choose_Available,  --  street order: one of the men is not his to send
+      Y_Choose_Target,     --  street order: no available target
+      Y_Only_Go_There,     --  street order: the lawyer only goes where he is sent
+      Y_No_Lawyer,
+      Y_Not_Eligible,
+      Y_Job_Price,
+      Y_Job_Full,
+      Y_Job_Already);
 
    subtype Accepted_Reply is Reply_Kind range Y_Accepted .. Y_Done;
 
@@ -82,6 +94,20 @@ package Hood.Population.Commands with Preelaborate is
                            Person, Crew : Integer_32; R : out Reply);
    procedure Move_To_Pool (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id;
                            Person : Integer_32; R : out Reply);
+
+   procedure Buy_Weapon
+     (S : in out Population_State; G : Gang_Id; Kind : Weapon_Kind; Crew : Integer_32; R : out Reply);
+   --  Item 7: one weapon for the office (Crew = No_Id) or a crew.
+   Max_Street_Men : constant := 10;
+   type Street_Men is array (Integer_32 range 1 .. Max_Street_Men) of Integer_32;
+   procedure Street_Order
+     (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id;
+      Men : Street_Men; Count : Integer_32; Kind : Street_Kind; Target : Integer_32;
+      X, Y_M : Long_Float; R : out Reply);
+   --  Item 7: api.ts issueStreetOrder (goTo, tail, assault, kill).
+   procedure Lawyer_Job
+     (S : in out Population_State; G : Gang_Id; Kind : Job_Kind; Target : Integer_32; R : out Reply);
+   --  Item 7: bribe an official or employ a policeman (the Lawyer panel).
 
    procedure Buy_Vehicle
      (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id;
