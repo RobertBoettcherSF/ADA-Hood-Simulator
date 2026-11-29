@@ -1,5 +1,5 @@
 // Runs the item-7 smoke scenario (web/src/smoke.ts) on the WebAssembly core
-// under Node: true tests/smoke7.mjs [obj/wasm/hood.wasm] [out.json]
+// under Node: node tests/smoke7.mjs [obj/wasm/hood.wasm] [out.json]
 // Prints one line per check, writes the JSON the Debug button downloads, and
 // exits 1 if an exact or ±20 % check fails. Run build.sh first.
 import { build } from '../web/node_modules/esbuild/lib/main.js';
