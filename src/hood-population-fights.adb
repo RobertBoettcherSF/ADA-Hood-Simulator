@@ -1233,7 +1233,7 @@ package body Hood.Population.Fights is
    --  What a man sees (sightings.ts), the Standard rules
    ---------------------------------------------------------------------
 
-   Ticks_Per_Minute : constant := 10;   --  24,000 original ticks a week over 2,400 minutes
+   Ticks_Per_Minute : constant := 10;   --  24,000 Standard-rules ticks a week over 2,400 minutes
    Look_Period      : constant := 32;
    Sight_Cells      : constant := 9;
    Chase_Look_Ticks : constant := 12;
