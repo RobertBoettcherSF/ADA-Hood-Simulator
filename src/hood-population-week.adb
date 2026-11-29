@@ -5,6 +5,7 @@ with Hood.Population.Orders;
 with Hood.Population.Setup;
 with Hood.Population.Traffic;
 with Hood.Population.Walk;
+with Hood.Tables;
 with Hood.Population.Law;
 with Hood.Population.Fbi;
 with Hood.Population.Fights;
@@ -659,6 +660,24 @@ package body Hood.Population.Week is
                Hood.Population.Law.Settle_Jobs (S, C);
                Hood.Population.Damage.Settle_Escapes (S, C, Main);
             when Economy =>
+               --  item 7: economy.ts businessProfit draws its market roll for
+               --  every owned trading business; the takings come with item 8,
+               --  the roll is drawn now so the later stages draw the same.
+               for B in Integer_32 range 0 .. C.Building_Count - 1 loop
+                  if Live (C, B) and then S.Extra (B).Owner_Gang /= 0
+                    and then C.Buildings (B).Kind_Of /= Hood.Tables.T_Rented_Rooms
+                    and then S.Extra (B).State = B_Trading
+                    and then Class_Of (C, B) /= Hood.Tables.Municipal
+                  then
+                     declare
+                        Market : Long_Float;
+                        pragma Warnings (Off, Market);
+                     begin
+                        Hood.Random.Range_F (Main, 0.82, 1.2, Market);
+                        S.Draws_This_Week := S.Draws_This_Week + 1;
+                     end;
+                  end if;
+               end loop;
                Pay_Wages (S);
                for G in Gang_Id loop
                   if not S.Gangs (G).Eliminated then
