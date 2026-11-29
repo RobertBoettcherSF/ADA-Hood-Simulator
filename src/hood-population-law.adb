@@ -10,7 +10,7 @@ package body Hood.Population.Law is
    use Hood.Floats;
    use Hood.Population.Kit;
 
-   Cell_Metres : constant Long_Float := 54.0 / 5.0;  --  fireRoll.ts ORIGINAL_CELL_METRES
+   Cell_Metres : constant Long_Float := 54.0 / 5.0;  --  fireRoll.ts: a fifth of a block
    Beaten_Minutes : constant := 120;                 --  execution.ts BEATEN_MINUTES
    Member_Death_Fear : constant := 16;               --  attitudes.ts MEMBER_DEATH_FEAR
    Fear_Lost_Uncollected : constant := 5;            --  fitnessWeights.ts
@@ -26,7 +26,7 @@ package body Hood.Population.Law is
    begin
       Opinion_Shift_Channels (P, G, V - P.Opinion (G), 0, 0);
    end Set_Opinion;
-   --  attitudes.ts opinionSet with NO_ORIGINAL_CHANNEL.
+   --  attitudes.ts opinionSet with no attitude channel.
 
    --  Work lists (package level: no stack, no elaboration code).
    Max_List : constant := 1024;
@@ -850,7 +850,7 @@ package body Hood.Population.Law is
 
    function Retainer_Quote (S : Population_State; P : Integer_32; G : Gang_Id) return Integer_32 is
      (Effective_Hostility (S.People (P), G) / 2 + 50);
-   --  originalWages.ts originalRetainerQuote.
+   --  1.2.91 wages: the retainer quote.
 
    procedure Free_Defendant (S : in out Population_State; P : Integer_32) is
    begin

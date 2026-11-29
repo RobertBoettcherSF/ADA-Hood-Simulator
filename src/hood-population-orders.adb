@@ -1157,7 +1157,7 @@ package body Hood.Population.Orders is
 
    --  targetPos: where the men must stand for the current target.
    ---------------------------------------------------------------------
-   --  Hunting a man nobody has placed (systems/originalHunt.ts)
+   --  Hunting a man nobody has placed (1.2.91 hunt)
    ---------------------------------------------------------------------
 
    Hunt_Near_Cells  : constant := 15;
@@ -1229,7 +1229,7 @@ package body Hood.Population.Orders is
       end loop;
       return No_Id;
    end Nearest_Hall;
-   --  originalHunt.ts nearestHall (0x60B950).
+   --  1.2.91 hunt: nearestHall (0x60B950).
 
    function Hunt_Byte63 (Half_Stars : Integer_8) return Integer_32 is
      (Round_Int (Long_Float'Max (0.0, Long_Float'Min (5.0, Long_Float (Half_Stars) / 2.0)) / 5.0 * 63.0));
@@ -1260,7 +1260,7 @@ package body Hood.Population.Orders is
       Hall := Nearest_Hall (S, C, O, Point);
       P := (if Hall /= No_Id then Door_Of (S, C, Hall) else Point);
    end Hunt_Guide;
-   --  originalHunt.ts huntGuide (0x4E2130).
+   --  1.2.91 hunt: huntGuide (0x4E2130).
 
    function Ask_At_Hall
      (S : Population_State; Hall : Integer_32; Crew : Assigned_List; N : Integer_32;
@@ -1298,7 +1298,7 @@ package body Hood.Population.Orders is
       end loop;
       return Answer;
    end Ask_At_Hall;
-   --  originalHunt.ts askAtHall (0x4E1F00); Ada division truncates as Math.trunc.
+   --  1.2.91 hunt: askAtHall (0x4E1F00); Ada division truncates as Math.trunc.
 
    procedure Set_Leg (O : in out Order_Rec; Hall : Integer_32; P : Pos; Leg : Integer_32) is
    begin
@@ -1334,7 +1334,7 @@ package body Hood.Population.Orders is
       O.Visited_Count := 0;
       Search_On (S, C, O, Lead, Target);
    end Start_Hunt;
-   --  originalHunt.ts startOriginalHunt.
+   --  1.2.91 hunt: the start.
 
    function Hunt_Arrived
      (S : Population_State; C : Hood.City.City_State; O : in out Order_Rec; Crew : Assigned_List; N : Integer_32;
@@ -2648,7 +2648,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
       end if;
    end Know;
 
-   --  originalHuntFinds: who of the crew has him, or No_Id.
+   --  1.2.91 hunt, the finds: who of the crew has him, or No_Id.
    procedure Hunt_Finds
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;
       G : Gang_Id; Crew : Assigned_List; N : Integer_32; T : Integer_32; Found : out Integer_32)

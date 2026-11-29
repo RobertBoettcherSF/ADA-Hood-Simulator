@@ -24,7 +24,7 @@ package Hood.Population.Fights with Preelaborate is
    procedure Fire_Roll
      (S : in out Population_State; Main : in out Hood.Random.Mulberry; A, B : Integer_32;
       W : Integer_32; Metres : Long_Float; Shots : Integer_32; Hit, Kills : out Boolean);
-   --  fireRoll.ts originalFireRoll.
+   --  fireRoll.ts: the 1.2.91 gunfire roll.
 
    procedure Exchange
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;

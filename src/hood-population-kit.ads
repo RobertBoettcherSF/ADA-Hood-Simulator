@@ -38,7 +38,7 @@ package Hood.Population.Kit with Preelaborate is
    procedure Shift_Attitude (P : in out Person_Rec; G : Gang_Id; Hostility, Fear : Integer_32);
    --  attitudes.ts:79-84: a zero leaves that channel as it is.
    procedure Opinion_Shift (P : in out Person_Rec; G : Gang_Id; Delta_V : Long_Float);
-   --  attitudes.ts:128-133 with no original channel (NO_ORIGINAL_CHANNEL).
+   --  attitudes.ts:128-133 with no original channel.
    procedure Opinion_Shift_Channels (P : in out Person_Rec; G : Gang_Id; Delta_V : Long_Float; H, F : Integer_32);
 
    function Abs_Minute (S : Population_State) return Integer_32 is (S.Week * Minutes_Per_Week + S.Minute);

@@ -17,7 +17,7 @@ package body Hood.Population.Fights is
 
    function Line (K : Line_Kind; A, B, C, D : Integer_32 := 0) return Line_Rec is (K, A, B, C, D);
 
-   Cell_M             : constant Long_Float := 54.0 / 5.0;  --  fireRoll.ts ORIGINAL_CELL_METRES
+   Cell_M             : constant Long_Float := 54.0 / 5.0;  --  fireRoll.ts: a fifth of a block
    Unarmed_Range      : constant Long_Float := 2.0;         --  weapons.ts UNARMED
    Unarmed_Damage     : constant Long_Float := 10.0;
    Unarmed_Accuracy   : constant Long_Float := 0.65;
@@ -398,7 +398,7 @@ package body Hood.Population.Fights is
          Chance_F (S, Main, P_Kill, Kills);
       end if;
    end Fire_Roll;
-   --  originalFireOdds / originalFireRoll: a hit, then whether it kills.
+   --  fireRoll.ts, the odds and the roll: a hit, then whether it kills.
 
    ---------------------------------------------------------------------
    --  Close combat with bare fists (closeCombat.ts, data/cart.ts)
@@ -1565,7 +1565,7 @@ package body Hood.Population.Fights is
    --  The tip's position rides in its D field (to quarter metres), which
    --  its text does not use.
 
-   procedure Post_Original
+   procedure Post_Tip
      (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; Msg : Line_Rec;
       Use_Corner : Boolean; X, Y : Long_Float)
    is
@@ -1591,8 +1591,8 @@ package body Hood.Population.Fights is
          end if;
       end loop;
       Report (S, G, (Msg.Kind, Msg.A, Msg.B, Msg.C, Pack (X, Y)));
-   end Post_Original;
-   --  postOriginal (0x481E20): one near the same corner drops the new tip;
+   end Post_Tip;
+   --  sightings.ts, the message box (0x481E20): one near the same corner drops the new tip;
    --  one further off is taken out.
 
    procedure Spotted
@@ -1606,7 +1606,7 @@ package body Hood.Population.Fights is
          Gr.Known_Men_Count := Gr.Known_Men_Count + 1;
          Gr.Known_Men (Integer (Gr.Known_Men_Count)) := Man;
       end if;
-      Post_Original (S, C, G, Line (M_Spotted, Man, Spotter, Shop), True, S.People (Man).X, S.People (Man).Y);
+      Post_Tip (S, C, G, Line (M_Spotted, Man, Spotter, Shop), True, S.People (Man).X, S.People (Man).Y);
    end Spotted;
 
    Spotters, Strangers, Passers, Fighters : array (1 .. Max_People) of Integer_32;
@@ -1701,7 +1701,7 @@ package body Hood.Population.Fights is
       for K in 1 .. NF loop
          for J in 1 .. NS loop
             if Spotter_Sees (S, C, Spotters (J), Fighters (K)) then
-               Post_Original (S, C, Player, Line (M_Fight_On, Fighters (K)), False,
+               Post_Tip (S, C, Player, Line (M_Fight_On, Fighters (K)), False,
                               S.People (Fighters (K)).X, S.People (Fighters (K)).Y);
                exit;
             end if;
