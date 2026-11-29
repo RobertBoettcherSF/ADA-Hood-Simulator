@@ -364,6 +364,17 @@ package body Hood.Population.Fights is
       return Hit / Long_Float (40 * (Hi - Lo + 1));
    end Opposed_Odds;
 
+   function Pow (X : Long_Float; N : Integer_32) return Long_Float is
+      R : Long_Float := 1.0;
+   begin
+      for K in 1 .. N loop
+         R := R * X;
+      end loop;
+      return R;
+   end Pow;
+   --  x ** n by multiplication (no run-time exponent routine in the wasm
+   --  build); JavaScript's ** may differ in the last bit (unproven).
+
    procedure Fire_Roll
      (S : in out Population_State; Main : in out Hood.Random.Mulberry; A, B : Integer_32;
       W : Integer_32; Metres : Long_Float; Shots : Integer_32; Hit, Kills : out Boolean)
@@ -386,8 +397,8 @@ package body Hood.Population.Fights is
          end loop;
          P_Kill := Long_Float (Lethal) / 8.0;
          if Shots /= 1 then
-            Any_Hit := 1.0 - (1.0 - P_Hit) ** Integer (Shots);
-            Any_Kill := 1.0 - (1.0 - P_Hit * P_Kill) ** Integer (Shots);
+            Any_Hit := 1.0 - Pow (1.0 - P_Hit, Shots);
+            Any_Kill := 1.0 - Pow (1.0 - P_Hit * P_Kill, Shots);
             P_Kill := (if Any_Hit > 0.0 then Any_Kill / Any_Hit else 0.0);
             P_Hit := Any_Hit;
          end if;

@@ -425,6 +425,7 @@ package Hood.Population with Preelaborate is
    type Target_List is array (1 .. Max_Targets) of Integer_32;
    type Block_List is array (1 .. Max_Order_Blocks) of Integer_32;
    type Assigned_List is array (1 .. 10) of Integer_32;
+   type Chase_Coords is array (1 .. 10) of Long_Float;
    type Line_List is array (1 .. Max_Results) of Line_Rec;
 
    Max_Halls : constant := 48;
@@ -476,6 +477,10 @@ package Hood.Population with Preelaborate is
       Visited_Count : Integer_32 := 0;
       Visited     : Hall_List := [others => No_Id];
       Target_Paid : Boolean := False;
+      --  Item 7: where each man in a car last planned his chase to
+      --  (execution.ts chaseFrom); No_Id frees the place.
+      Chase_Who   : Assigned_List := [others => No_Id];
+      Chase_X, Chase_Y : Chase_Coords := [others => 0.0];
    end record;
 
    type Order_Array is array (Integer_32 range 0 .. Max_Orders - 1) of Order_Rec;

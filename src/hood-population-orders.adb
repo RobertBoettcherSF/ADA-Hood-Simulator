@@ -71,6 +71,8 @@ package body Hood.Population.Orders is
       return Sqrt (DX * DX + DY * DY);
    end Dist;
 
+   Chase_Reroute_Move : constant Long_Float := 12.0;  --  constants.ts CHASE_REROUTE_MOVE
+
    --  routing.ts d.
    function Hyp (A, B : Pos) return Long_Float is (Hypot (A.X - B.X, A.Y - B.Y));
 
@@ -2703,6 +2705,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
       N, Arrived : Integer_32;
       Tp : Pos;
       Missed : Line_Rec;
+      Found_Now : Boolean;
    begin
       Transport.Reconcile (S, C);
       Crews_By_Number (S, List, Ncrew);
@@ -2740,19 +2743,31 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                         elsif not Tp.Has then
                            Finish (S, C, Id, Line (F_Target_Lost));
                            Freed := True;
-                 else
-                           if O.Hunting then
+                        else
+                           --  Chasing a man who has gone further than a walk:
+                           --  a crew on foot takes a free car after all.
+                           if D.Target = On_Person
+                             and then (for all K in 1 .. Integer (N) =>
+                                         S.People (Actors (K)).Vehicle = No_Id
+                                         and then not S.People (Actors (K)).In_Vehicle)
+                             and then (for some K in 1 .. Integer (N) =>
+                                         Dist (Person_Pos (S, Actors (K)), Tp) > Transport.Drive_Min_Distance
+                                         and then not Transport.No_Car (S, Id, Actors (K)))
+                           then
                               declare
-                                 Who : Integer_32;
+                                 Ps : Transport.People_List := [others => No_Id];
+                                 NP : Integer_32 := 0;
+                                 Pl : Transport.Plan;
                               begin
-                                 Hunt_Finds (S, C, Main, O.Gang, Actors, N, O.Target_Person, Who);
-                                 if Who /= No_Id then
-                                    Know (S, O.Gang, O.Target_Person);
-                                    O.Hunting := False;
-                                    O.Has_Tip := False;
-                                    O.Hunt_Hall := No_Id;
-                                    Report (S, O.Gang, Line (M_Found, Who, O.Target_Person));
-                                    Tp := Target_Pos (S, C, O);
+                                 for K in 1 .. Integer (N) loop
+                                    if not Transport.No_Car (S, Id, Actors (K)) then
+                                       NP := NP + 1;
+                                       Ps (Integer (NP)) := Actors (K);
+                                    end if;
+                                 end loop;
+                                 Transport.Crew_Plan (S, C, Slot, Ps, NP, False, 0.0, 0.0, True, Tp.X, Tp.Y, Pl);
+                                 if Pl.Car_Count > 0 then
+                                    Allocate (S, C, Slot, Id, Actors, N, Tp);
                                  end if;
                               end;
                            end if;
@@ -2763,8 +2778,48 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                                  Boarding : constant Boolean :=
                                    S.People (A).Vehicle /= No_Id
                                    and then S.Fleet (S.People (A).Vehicle).Boarding;
+                                 Chase : Boolean := False;
+                                 CK : Integer := 0;
                               begin
-                                 if not Boarding and then not S.People (A).Walking
+                                 --  Chasing a person means re-routing as he moves:
+                                 --  in a car, once he is Chase_Reroute_Move from where
+                                 --  the route was planned to; on foot, once he is 12 m
+                                 --  from where the man is walking.
+                                 for J in Assigned_List'Range loop
+                                    if O.Chase_Who (J) = A then
+                                       CK := J;
+                                    end if;
+                                 end loop;
+                                 if not S.People (A).In_Vehicle and then CK /= 0 then
+                                    O.Chase_Who (CK) := No_Id;
+                                    CK := 0;
+                                 end if;
+                                 if D.Target = On_Person then
+                                    if S.People (A).In_Vehicle then
+                                       Chase := CK = 0
+                                         or else Dist ((O.Chase_X (CK), O.Chase_Y (CK), True), Tp) > Chase_Reroute_Move;
+                                    else
+                                       Chase := not S.People (A).Walking
+                                         or else Dist ((S.People (A).DX, S.People (A).DY, True), Tp) > 12.0;
+                                    end if;
+                                 end if;
+                                 if not Boarding and then Chase then
+                                    Set_Dest (S, C, A, Tp);
+                                    if S.People (A).In_Vehicle then
+                                       if CK = 0 then
+                                          for J in Assigned_List'Range loop
+                                             if CK = 0 and then O.Chase_Who (J) = No_Id then
+                                                CK := J;
+                                             end if;
+                                          end loop;
+                                       end if;
+                                       if CK /= 0 then
+                                          O.Chase_Who (CK) := A;
+                                          O.Chase_X (CK) := Tp.X;
+                                          O.Chase_Y (CK) := Tp.Y;
+                                       end if;
+                                    end if;
+                                 elsif not Boarding and then not S.People (A).Walking
                                    and then Dist (Person_Pos (S, A), Tp) > 6.0
                                  then
                                     Set_Dest (S, C, A, Tp);
@@ -2777,7 +2832,43 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                                  end if;
                               end;
                            end loop;
-                           if Arrived = N and then O.Hunting then
+                           Found_Now := False;
+                           if O.Hunting then
+                              if O.Target_Person /= No_Id and then S.People (O.Target_Person).Status = Dead then
+                                 Say (O, Line (F_Target_Dead, O.Target_Person));
+                                 if O.Kind = O_Kill then
+                                    O.Completed := O.Completed + 1;
+                                    Finish (S, C, Id, No_Line);
+                                 else
+                                    Finish (S, C, Id, Line (F_Target_Dead, O.Target_Person));
+                                 end if;
+                                 Freed := True;
+                                 Found_Now := True;
+                              else
+                                 declare
+                                    Who : Integer_32;
+                                 begin
+                                    Hunt_Finds (S, C, Main, O.Gang, Actors, N, O.Target_Person, Who);
+                                    if Who /= No_Id then
+                                       Know (S, O.Gang, O.Target_Person);
+                                       O.Hunting := False;
+                                       O.Cursor := 0;
+                                       O.Has_Tip := False;
+                                       O.Hunt_Hall := No_Id;
+                                       O.Hunt_Leg := 0;
+                                       Report (S, O.Gang, Line (M_Found, Who, O.Target_Person));
+                                       Tp := Person_Pos (S, O.Target_Person);
+                                       for K in 1 .. Integer (N) loop
+                                          Set_Dest (S, C, Actors (K), Tp);
+                                       end loop;
+                                       Found_Now := True;
+                                    end if;
+                                 end;
+                              end if;
+                           end if;
+                           if Found_Now then
+                              null;
+                           elsif Arrived = N and then O.Hunting then
                               --  Where the hunt sent them, and he is not there.
                               declare
                                  L : constant Line_Rec := Hunt_Arrived (S, C, O, Actors, N, O.Target_Person);
@@ -2797,7 +2888,10 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                                     end if;
                                  end loop;
                               end if;
-                              O.Work_Left := Work_For (S, O, Actors, N);
+                              --  Catching up with a man they had started on, the work done stands.
+                              if not (D.Target = On_Person and then O.Work_Left > 0) then
+                                 O.Work_Left := Work_For (S, O, Actors, N);
+                              end if;
                               O.State := Executing;
                            end if;
                         end if;
@@ -2807,6 +2901,17 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                               O.Worked := Integer_32'Min (Minutes_Per_Week, O.Worked + 1);
                            end if;
                            Standing (S, C, Main, Id, Actors, N);
+                        elsif D.Target = On_Person and then O.Target_Person /= No_Id
+                          and then Kit.On_The_Street (S.People (O.Target_Person))
+                          and then S.People (O.Target_Person).Walking
+                          and then Dist (Person_Pos (S, Actors (1)), Person_Pos (S, O.Target_Person)) > 12.0
+                        then
+                           --  A man who walks off while they work is followed.
+                           O.State := Travelling;
+                           Tp := Person_Pos (S, O.Target_Person);
+                           for K in 1 .. Integer (N) loop
+                              Set_Dest (S, C, Actors (K), Tp);
+                           end loop;
                         else
                            O.Work_Left := O.Work_Left - Integer_64 (N) * Work_Scale;
                            if O.Work_Left <= 0 then
