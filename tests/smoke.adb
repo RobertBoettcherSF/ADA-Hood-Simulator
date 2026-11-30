@@ -10,6 +10,8 @@ with Interfaces;
 with Hood.Grid;
 with Hood.Population;
 with Hood.Population.Commands;
+with Hood.Population.Books;
+with Hood.Population.Orders;
 with Hood.Tables;
 with Hood.Host_ABI;
 with Hood.Random;
@@ -715,7 +717,7 @@ procedure Smoke is
                    & Percent (City_Count (Count_Draws_Week), Ref_Draws) & ") ran in"
                    & Integer'Image (Integer (1000.0 * (Ada.Calendar.Clock - T0))) & " ms");
          Check (City_Get (Table_Gang, G, F_G_Cash) = Cash,
-                "orders week" & N'Image & ": cash" & Cash'Image & " (1.2.91 less business income, item 8)");
+                "orders week" & N'Image & ": cash" & Cash'Image & " (as 1.2.91)");
          Check (Within_20 (City_Count (Count_Draws_Week), Ref_Draws),
                 "orders week" & N'Image & ": draws within 20 % of 1.2.91");
       end Week_Run;
@@ -783,7 +785,7 @@ procedure Smoke is
              and then Name (City_Get (Table_Order, Slot_Of (O_Buy), F_O_Person)) = "Luigi Romano"
              and then City_Get (Table_Order, Slot_Of (O_Explore), F_O_State) = Order_State'Pos (Queued),
              "orders week 1: collect to Sal Rinaldi, buy to Luigi Romano, explore queued (as 1.2.91)");
-      Week_Run (1, 254_050, 5308);
+      Week_Run (1, 254_050, 5686);
       Check (City_Get (Table_Gang, G, F_G_Wages) = 836, "orders week 1: wages 836");
       Done_Near (O_Buy, 498, "buy");
       Done_Near (O_Collect, 552, "collect");
@@ -821,7 +823,7 @@ procedure Smoke is
       Order_Add (Add_Amount, 200, 0);
       Issue_It (O_Donate, 1, "donate $200 to 1406", 186);
       Launch_Week;
-      Week_Run (2, 229_972, 4022);
+      Week_Run (2, 229_972, 4825);
       Done_Near (O_Adjust, 255, "adjust");
       Done_Near (O_Clean_Up, 666, "clean up");
       Done_Near (O_Donate, 681, "donate");
@@ -847,7 +849,7 @@ procedure Smoke is
                  + City_Get (Table_Lot, City_Get (Table_Building, Office, F_B_Lot), F_Lot_H) / 2);
       Issue_It (O_Go_To, 1, "go to the office", 1200);
       Launch_Week;
-      Week_Run (3, 228_697, 3186);
+      Week_Run (3, 228_697, 4158);
       Done_Near (O_Run, 176, "run");
       I := Last_Of (O_Run);
       Check (Result (I, 1, 0) = LK (L_New_Management) and then Result (I, 1, 1) = Site (1583)
@@ -882,7 +884,7 @@ procedure Smoke is
              and then Name (City_Get (Table_Order, Slot_Of (O_Guard), F_O_Person)) = "Gino Costa"
              and then Name (City_Get (Table_Order, Slot_Of (O_Recruit), F_O_Person)) = "Vito Ferrante",
              "orders week 4: patrol to Luigi Romano, guard to Gino Costa, recruit to Vito Ferrante (as 1.2.91)");
-      Week_Run (4, 231_961, 2266);
+      Week_Run (4, 231_961, 3453);
       Done_Near (O_Recruit, 294, "recruit");
       I := Last_Of (O_Patrol);
       Put_Line ("    patrol: " & Result (I, 1, 2)'Image & " block(s) for" & Result (I, 1, 3)'Image & " min (1.2.91 1, 2344)");
@@ -1019,6 +1021,92 @@ procedure Smoke is
       New_Game (1932, 1932, 44, 35);
    end World_Checks;
 
+
+   --  v0.8.0 (step 8a): the books, the tax held back by the accountant and
+   --  his audits, on a world of its own (1.2.91's run of the same steps:
+   --  hire the first free accountant, evasion on, $3,000 of legal takings,
+   --  audit the front's manager; week 2, audit the lieutenant, who dies
+   --  after the visit).
+   procedure Books_Checks is
+      use Hood.Population;
+      use type Hood.Tables.Role;
+      type World_Ref is access Hood.World.World_State;
+      W : constant World_Ref := new Hood.World.World_State;
+      S : Population_State renames W.People;
+      A : Integer_32 := -1;
+      R : Hood.Population.Commands.Reply;
+      Ran, Done_At : Integer_32;
+      Mgr, Lt : Integer_32;
+      function Books_Line (G : Gang_Id) return String is
+         B : Books_Rec renames S.Gangs (G).Last_Books;
+      begin
+         return B.Opening'Image & B.Closing'Image & B.Income (In_Legal)'Image & B.Income (In_Illegal)'Image
+           & B.Income (In_Protection)'Image & B.Income (In_Other)'Image & B.Costs (Co_Wages)'Image
+           & B.Costs (Co_Purchases)'Image & B.Costs (Co_Upkeep)'Image & B.Costs (Co_Tax)'Image & B.Taxable'Image;
+      end Books_Line;
+   begin
+      Hood.World.New_Game (W.all, 1932, 1932, 40, 32);
+      for P in Integer_32 range 0 .. S.Count - 1 loop
+         if S.People (P).Kind = Hood.Tables.R_Accountant and then S.People (P).Gang = 0
+           and then S.People (P).Status = Active and then (A = -1 or else S.People (P).Id < S.People (A).Id)
+         then
+            A := P;
+         end if;
+      end loop;
+      Hood.Population.Orders.Sign_Accountant (S, W.City, 1, A);
+      Put_Line ("  books: accountant #" & S.People (A).Id'Image & " pay" & S.People (A).Pay'Image & " (1.2.91 #17538, 165)");
+      Check (S.People (A).Id = 17538 and then S.People (A).Pay = 165, "books: the first free accountant signs on at $165 (as 1.2.91)");
+      Hood.Population.Commands.Toggle_Evade_Tax (S, 1, R);
+      Check (R.A = 1 and then S.Gangs (1).Evading_Tax, "books: the accountant will hold back what he can");
+      Hood.Population.Books.Receive (S, 1, In_Legal, 3000);
+      Mgr := S.Extra (S.Gangs (1).Front).Manager;
+      Hood.Population.Commands.Audit (S, 1, Mgr, R);
+      Check (Hood.Population.Commands.Ok (R), "books: audit of the front's manager scheduled");
+      Hood.World.Launch_Week (W.all);
+      Done_At := -1;
+      while S.Phase = Week_Running loop
+         Hood.World.Run_Minutes (W.all, 1, Ran);
+         if Done_At < 0 and then S.Gangs (1).Audit_Done then
+            Done_At := S.Minute;
+         end if;
+      end loop;
+      Put_Line ("  books week 1: random numbers" & S.Draws_This_Week'Image & " (1.2.91 254097) audit visit at minute"
+                & Done_At'Image & " (1.2.91 31)");
+      Put_Line ("  books week 1 Moretti:" & Books_Line (1));
+      Check (Books_Line (1) = " 6000 8234 3378 0 0 0 1001 0 0 143 2377",
+             "books week 1: books, wages 1001 and tax 143 of 475 as 1.2.91 (332 held back)");
+      Check (S.Gangs (1).Tax_Due = 475 and then S.Gangs (1).Tax_Evaded = 332 and then S.Gangs (1).Launder_Pool = 0,
+             "books week 1: levy 475, held back 332, laundered to 0 (as 1.2.91)");
+      Check (Books_Line (2) = " 6000 5570 381 0 0 0 811 0 0 0-430" and then Books_Line (3) = " 6000 5633 384 0 0 0 751 0 0 0-367"
+             and then Books_Line (4) = " 6000 5414 295 0 0 0 881 0 0 0-586",
+             "books week 1: the rivals' books as 1.2.91");
+      Check (S.Gangs (1).Audit_State = Audit_Result and then S.Gangs (1).Audit_Person = Mgr
+             and then S.Gangs (1).Audit_Brought = 378 and then S.Gangs (1).Audit_Declared = 378,
+             "books week 1: the audit shows 378 brought, 378 declared (as 1.2.91)");
+      for G in Gang_Id loop
+         Check (S.Gangs (G).Last_Books.Closing = S.Gangs (G).Cash, "books week 1: gang" & G'Image & " closes at its cash");
+      end loop;
+      --  Week 2
+      Lt := S.Crews (S.Gangs (1).Crews (1)).Lieutenant;
+      Hood.Population.Commands.Audit (S, 1, Lt, R);
+      Check (Hood.Population.Commands.Ok (R), "books: audit of the lieutenant scheduled");
+      Hood.World.Launch_Week (W.all);
+      Done_At := -1;
+      while S.Phase = Week_Running loop
+         Hood.World.Run_Minutes (W.all, 1, Ran);
+         if Done_At < 0 and then S.Gangs (1).Audit_Done then
+            Done_At := S.Minute;
+            S.People (Lt).Status := Dead;
+         end if;
+      end loop;
+      Put_Line ("  books week 2: random numbers" & S.Draws_This_Week'Image & " (1.2.91 228068) audit visit at minute"
+                & Done_At'Image & " (1.2.91 31)");
+      Put_Line ("  books week 2 Moretti:" & Books_Line (1));
+      Check (Books_Line (1) = " 8234 7785 324 0 0 0 773 0 0 0-449", "books week 2: books as 1.2.91");
+      Check (S.Gangs (1).Audit_State = Audit_Failed,
+             "books week 2: the audit could not be completed (the subject died after the visit)");
+   end Books_Checks;
+
 begin
    Put_Line ("stamp          " & Hood.Version.Stamp);
    Put_Line ("hs_build_id    " & Image (Build_Id));
@@ -1028,6 +1116,7 @@ begin
    People_Checks;
    Order_Checks;
    Vehicle_Checks;
+   Books_Checks;
    Random_Checks;
    Number_Checks;
    Trig_Checks;

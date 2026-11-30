@@ -167,7 +167,25 @@ const en7 = {
   d_auto_done: 'Auto order check downloaded: {passed} passed, {failed} failed ({ms} ms).',
   g_wages_line: 'owed ${owed}, paid ${paid} ({rule})', wr_full: 'full', wr_half: 'half, cash short', wr_none: 'cash too low',
 };
-export type Key = keyof typeof en | keyof typeof en7;
+// v0.8.0 (step 8a): the Finances panel (the journal's "Money" tab). English only; other languages fall back to English.
+const en8 = {
+  fin_title: 'Finances', fin_week: 'Last week’s books (week {n})', fin_none: 'No books closed yet: the first week has not ended.',
+  fin_opening: 'Opening cash', fin_closing: 'Closing cash', fin_income: 'Income', fin_costs: 'Costs',
+  fin_legal: 'Legal businesses', fin_illegal: 'Illegal businesses', fin_protection: 'Protection', fin_other: 'Other income',
+  fin_wages: 'Wages', fin_purchases: 'Purchases', fin_upkeep: 'Upkeep of closed sites', fin_tax: 'Tax',
+  fin_taxable: 'Taxable profit', fin_takings: 'Takings per business', fin_no_takings: 'No takings last week.',
+  fin_taking: '{place}: {gross} taken, {declared} turned in{by}', fin_by: ' by {name}',
+  fin_tax_title: 'Tax', fin_tax_due: 'Tax due last week: {due}', fin_held: 'Held back from the taxman: {held}',
+  fin_pool: 'Money waiting to be laundered: {pool}',
+  fin_accountant: 'Your accountant: {name}', fin_no_accountant: 'You have no accountant. Recruit one (Recruit, "as accountant").',
+  fin_evade_on: 'Evading tax: on', fin_evade_off: 'Evading tax: off', fin_evade_toggle: 'Switch tax evasion',
+  fin_audit: 'Audit', fin_audit_title: 'Audit a man’s takings', fin_audit_none: 'Nobody who handles takings.',
+  fin_audit_pending: 'Audit under way: {name}', fin_audit_result: 'Last audit: {name} brought {brought} and declared {declared}.',
+  fin_audit_failed: 'The last audit could not be completed.',
+  job_accountant: 'Sign on an accountant instead of hoods',
+  wk_books: 'Books: {opening} → {closing} (income {income}, costs {costs}, tax {tax})',
+};
+export type Key = keyof typeof en | keyof typeof en7 | keyof typeof en8;
 type BaseKey = keyof typeof en;
 
 const de: Record<BaseKey, string> = {
@@ -557,8 +575,8 @@ const fr: Record<BaseKey, string> = {
   sk_stealth: "Discrétion",
 };
 
-const STRINGS: Record<Lang, Partial<Record<Key, string>>> = { 'en-GB': { ...en, ...en7 }, de, es, fr };
-const ENGLISH: Record<Key, string> = { ...en, ...en7 };
+const STRINGS: Record<Lang, Partial<Record<Key, string>>> = { 'en-GB': { ...en, ...en7, ...en8 }, de, es, fr };
+const ENGLISH: Record<Key, string> = { ...en, ...en7, ...en8 };
 
 export function translate(lang: Lang, key: Key, vars: Record<string, string | number> = {}): string {
   return (STRINGS[lang][key] ?? ENGLISH[key] ?? key).replace(/\{(\w+)\}/g, (_, v: string) => String(vars[v] ?? ''));

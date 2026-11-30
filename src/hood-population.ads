@@ -134,6 +134,9 @@ package Hood.Population with Preelaborate is
       Escape : Integer_32 := -1;     --  incident slots (Hood.Population.Damage), or No_Id
       Shock : Integer_32 := -1;
       Response : Integer_32 := -1;
+      --  v0.8.0: personTakings, the week's takings he handled (gross, declared)
+      Take_Week : Integer_32 := -1;
+      Take_Gross, Take_Declared : Integer_32 := 0;
    end record;
 
    type Person_Array is array (Integer_32 range 0 .. Max_People - 1) of Person_Rec;
@@ -146,6 +149,26 @@ package Hood.Population with Preelaborate is
    Max_Known : constant := 512;  --  item 7: rival men a gang has identified (proposed)
    type Known_List is array (1 .. Max_Known) of Integer_32;
    type Gang_Values is array (Gang_Id) of Integer_32;
+
+   --  v0.8.0 (step 8a): a gang's weekly books (finances.ts FinanceReport):
+   --  opened at the week's start, every cash change booked, closed at the
+   --  week's end into Last_Books.
+   type Income_Kind is (In_Legal, In_Illegal, In_Protection, In_Other);
+   type Cost_Kind is (Co_Wages, Co_Purchases, Co_Upkeep, Co_Tax);
+   type Income_Lines is array (Income_Kind) of Integer_32;
+   type Cost_Lines is array (Cost_Kind) of Integer_32;
+   type Books_Rec is record
+      Week          : Integer_32 := 0;
+      Opening       : Integer_32 := 0;
+      Closing       : Integer_32 := 0;
+      Income        : Income_Lines := [others => 0];
+      Costs         : Cost_Lines := [others => 0];
+      Taxable       : Integer_32 := 0;   --  taxableProfit
+      Risky         : Integer_32 := 0;   --  riskyIncome
+      Closed_Upkeep : Integer_32 := 0;   --  closedSiteUpkeep
+      Campaign      : Integer_32 := 0;   --  campaignCost (politics, step 8b)
+   end record;
+   Audit_None : constant := 0;  Audit_Result : constant := 1;  Audit_Failed : constant := 2;
 
    type Gang_Rec is record
       Colour      : Integer_32;   --  0 red, 1 green, 2 blue, 3 orange
@@ -194,6 +217,17 @@ package Hood.Population with Preelaborate is
       Known_Men : Known_List := [others => -1];   --  knownPeople (person indexes)
       Payroll_Count : Integer_32 := 0;
       Payroll : Member_List := [others => -1];  --  employedPoliceIds (person indexes)
+      --  v0.8.0 (step 8a)
+      Books, Last_Books : Books_Rec;
+      Accountant : Integer_32 := -1;   --  person index, or No_Id
+      Evading_Tax : Boolean := False;   --  evadingTax (the player's toggle)
+      Launder_Pool : Integer_32 := 0;   --  launderPool: tax held back, not yet laundered
+      Uncovered_Tax, Exposed_Tax : Integer_32 := 0;   --  the other rules' cover (unused in Standard)
+      Tax_Due, Tax_Evaded : Integer_32 := 0;   --  the last levy and what was held back of it
+      Audit_Target : Integer_32 := -1;   --  auditTargets: the man to audit, or No_Id
+      Audit_Done : Boolean := False;   --  the accountant's visit was made this week
+      Audit_State : Integer_32 := Audit_None;   --  auditResults: none, a result, or failed
+      Audit_Person, Audit_Brought, Audit_Declared : Integer_32 := 0;
    end record;
 
    type Gang_Array is array (Gang_Id) of Gang_Rec;
@@ -226,6 +260,9 @@ package Hood.Population with Preelaborate is
       Fbi_Raid_Week, Fbi_Closed_Week, Fbi_Searched_Week, Fbi_Found_Week : Integer_32 := -1;  --  or -1
       Extort_Refused : Gang_Flags := No_Gangs;
       Refused_Week : Integer_32 := -1;  --  a collection refused that week
+      --  v0.8.0: lastProfit (what the manager turned in) and the gross behind it
+      Last_Profit, Last_Gross : Integer_32 := 0;
+      Fbi_Suspicion : Integer_32 := 0;   --  the premises' suspicion byte (taxes.ts:76)
    end record;
 
    type Extra_Array is array (Integer_32 range 0 .. Hood.City.Max_Buildings - 1) of Building_Extra;
@@ -415,7 +452,10 @@ package Hood.Population with Preelaborate is
       G_New_Chief,         --  A person
       G_Bribed,            --  A official, B gang
       G_Employed,          --  A officer, B gang
-      G_New_Lieutenant);   --  A person, B gang
+      G_New_Lieutenant,    --  A person, B gang
+      --  v0.8.0
+      L_Accountant_Signed, --  A person
+      M_Audit_Failed);     --  the audit could not be completed
 
    type Line_Rec is record
       Kind       : Line_Kind;
@@ -586,7 +626,7 @@ package Hood.Population with Preelaborate is
    type Log_Array is array (1 .. Max_Log) of Line_Rec;
 
    --  A lawyer's errand (specialistJobs.ts): bribe officials or employ police.
-   type Job_Kind is (J_Bribe_Officials, J_Employ_Police);
+   type Job_Kind is (J_Bribe_Officials, J_Employ_Police, J_Audit);  --  v0.8.0: the accountant's audit
    type Job_Phase is (Jp_Travelling, Jp_Working);
    Max_Job_Targets : constant := 16;
    type Job_Targets is array (1 .. Max_Job_Targets) of Integer_32;

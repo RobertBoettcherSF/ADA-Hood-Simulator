@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Population.Walk;
 with Hood.Population.Transport;
 with Hood.Population.Traffic;
@@ -626,6 +627,13 @@ package body Hood.Host_ABI is
                   when F_P_Suspicion   => return P.Suspicion;
                   when F_P_Warrant     => return B2I (P.Warrant);
                   when F_P_Captured_By => return Integer_32 (P.Captured_By);
+                  when F_P_Take_Week   => return P.Take_Week;
+                  when F_P_Take_Gross  => return P.Take_Gross;
+                  when F_P_Take_Declared => return P.Take_Declared;
+                  when F_P_Can_Audit   =>
+                     return (if Player_Gang = 0 then 0
+                             else B2I (Hood.Population.Law.Eligible
+                                         (World.People, Player_Gang, Hood.Population.J_Audit, Index)));
                   when F_P_Skill .. F_P_Skill + 10 =>
                      return Integer_32 (P.Skills (Hood.Tables.Skill'Val (Field - F_P_Skill)));
                   when F_P_Opinion + 1 .. F_P_Opinion + 4 =>
@@ -683,6 +691,19 @@ package body Hood.Host_ABI is
                      return Hood.Population.Orders.Committed_Cash (World.People, C, Index, -1);
                   when F_G_Wages       => return G.Wages;
                   when F_G_Wages_Owed  => return G.Wages_Owed;
+                  when F_G_Accountant  => return G.Accountant;
+                  when F_G_Accountant_Free =>
+                     return B2I (Hood.Population.Books.Accountant_Of (World.People, Index) /= -1);
+                  when F_G_Evading     => return B2I (G.Evading_Tax);
+                  when F_G_Launder_Pool => return G.Launder_Pool;
+                  when F_G_Tax_Due     => return G.Tax_Due;
+                  when F_G_Tax_Evaded  => return G.Tax_Evaded;
+                  when F_G_Audit_Target => return G.Audit_Target;
+                  when F_G_Audit_State => return G.Audit_State;
+                  when F_G_Audit_Person => return G.Audit_Person;
+                  when F_G_Audit_Brought => return G.Audit_Brought;
+                  when F_G_Audit_Declared => return G.Audit_Declared;
+                  when F_G_Uncovered   => return G.Uncovered_Tax;
                   when F_G_Eliminated  => return B2I (G.Eliminated);
                   when F_G_Heritage    => return Integer_32 (G.Heritage);
                   when F_G_Evidence    => return Hood.Floats.Round_Int (G.Evidence);
@@ -722,6 +743,9 @@ package body Hood.Host_ABI is
                   when F_Pr_Protect_Base   => return E.Protect_Base;
                   when F_Pr_Collected      => return E.Collected_Week;
                   when F_Pr_State          => return Hood.Population.Building_State'Pos (E.State);
+                  when F_Pr_Last_Profit    => return E.Last_Profit;
+                  when F_Pr_Last_Gross     => return E.Last_Gross;
+                  when F_Pr_Suspicion      => return E.Fbi_Suspicion;
                   when others              => return 0;
                end case;
             end;
@@ -824,6 +848,36 @@ package body Hood.Host_ABI is
                   when F_K_Witness + 1 .. F_K_Witness + 4 => return K.Witnesses (Integer (Field - F_K_Witness));
                   when F_K_Juror + 1 .. F_K_Juror + 6     => return K.Jurors (Integer (Field - F_K_Juror));
                   when others           => return 0;
+               end case;
+            end;
+         when Table_Books =>
+            if Index not in 1 .. 4 then
+               return 0;
+            end if;
+            declare
+               use Hood.Population;
+               Last : constant Boolean := Field >= F_Bk_Last;
+               R : constant Books_Rec :=
+                 (if Last then World.People.Gangs (Gang_Id (Index)).Last_Books
+                  else World.People.Gangs (Gang_Id (Index)).Books);
+            begin
+               case (if Last then Field - F_Bk_Last else Field) is
+                  when F_Bk_Week          => return R.Week;
+                  when F_Bk_Opening       => return R.Opening;
+                  when F_Bk_Closing       => return R.Closing;
+                  when F_Bk_Legal         => return R.Income (In_Legal);
+                  when F_Bk_Illegal       => return R.Income (In_Illegal);
+                  when F_Bk_Protection    => return R.Income (In_Protection);
+                  when F_Bk_Other         => return R.Income (In_Other);
+                  when F_Bk_Wages         => return R.Costs (Co_Wages);
+                  when F_Bk_Purchases     => return R.Costs (Co_Purchases);
+                  when F_Bk_Upkeep        => return R.Costs (Co_Upkeep);
+                  when F_Bk_Tax           => return R.Costs (Co_Tax);
+                  when F_Bk_Taxable       => return R.Taxable;
+                  when F_Bk_Risky         => return R.Risky;
+                  when F_Bk_Closed_Upkeep => return R.Closed_Upkeep;
+                  when F_Bk_Campaign      => return R.Campaign;
+                  when others             => return 0;
                end case;
             end;
          when Table_Crime =>
@@ -1036,6 +1090,10 @@ package body Hood.Host_ABI is
             else
                Lawyer_Job (World.People, G, Hood.Population.Job_Kind'Val (A), B, Last_Reply);
             end if;
+         when Cmd_Evade_Tax =>
+            Toggle_Evade_Tax (World.People, G, Last_Reply);
+         when Cmd_Audit =>
+            Audit (World.People, G, A, Last_Reply);
          when Cmd_Cancel_Lawyer =>
             Hood.Population.Law.Cancel_Jobs (World.People, World.City, G);
             Last_Reply := (Y_Cancelled, 0, 0, 0, 0);

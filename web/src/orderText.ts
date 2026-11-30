@@ -56,7 +56,7 @@ const DEATHS = ['beaten to death', 'shot on orders', 'killed in close combat', '
   'shot in the street', 'killed in a fire', 'killed in an explosion', 'shot by the police', 'killed defending an office', 'killed in an ambush'];
 export const crimeName = (k: number) => CRIMES[k] ?? '?';
 export const WEAPON_NAMES = ['Pistol', 'Shotgun', 'Rifle', 'Tommy Gun', 'Twin Pistols', 'Explosives'];
-const JOB_NAMES = ['bribe officials', 'employ police'];
+const JOB_NAMES = ['bribe officials', 'employ police', 'audit the takings of'];
 const BY = ['the police', 'the FBI'];
 const POSTURES = ['standing', 'kneeling', 'down'];
 
@@ -119,6 +119,11 @@ const EN7: Dict = {
   Y_Not_Eligible: 'Your lawyer cannot go to that person.', Y_Job_Price: 'You cannot afford it.',
   Y_Job_Full: 'Your lawyer has as many errands as he can manage.', Y_Job_Already: 'Your lawyer is already going to that person.',
   Y_Rivals_Only: 'Only a rival gang’s man can be kidnapped.', Y_Buy_Explosives: 'Buy explosives first: none in the office or the crew.',
+  // v0.8.0 (step 8a)
+  L_Accountant_Signed: '{pa} is now your accountant.', M_Audit_Failed: 'Your accountant could not complete the audit.',
+  Y_No_Accountant: 'You need an available accountant.', Y_Audit_Reserved: 'An audit is already under way this week.',
+  Y_Audit_Queued: 'Your accountant will audit the takings of {pb}.', M_Audit_Done: 'Your accountant finished the audit of {pb}.',
+  M_Audit_Job_Failed: 'Your accountant’s audit failed: {pb}.',
 };
 /** First item-7 line kind: from here the words come from EN7. */
 const FIRST7 = LINE_KINDS.indexOf('L_Took_Money' as LineKind);
@@ -137,6 +142,8 @@ export function line7Text(x: TextContext, l: Line): string {
     weaponA: WEAPON_NAMES[l.a] ?? '?', jobA: JOB_NAMES[l.a] ?? '?', byA: BY[l.a] ?? BY[0], deathB: DEATHS[l.b] ?? '?', posture: POSTURES[l.c] ?? '',
   };
   switch (l.kind) {
+    case 'M_Job_Done': if (l.a === 2) return fill(lang, 'M_Audit_Done', w); return fill(lang, l.kind, w);
+    case 'M_Job_Failed': if (l.a === 2) return fill(lang, 'M_Audit_Job_Failed', w); return fill(lang, l.kind, w);
     case 'M_Fbi_Came': return fill(lang, `M_Fbi_Came_${l.b === 1 ? 1 : 0}`, w);
     case 'M_Missed': return fill(lang, `M_Missed_${l.c === 1 ? 1 : 0}`, w);
     case 'G_Fbi_Came': return fill(lang, `G_Fbi_Came_${l.c === 1 ? 1 : 0}`, w);
@@ -417,7 +424,8 @@ export function replyText(x: TextContext, r: Pick<Reply, 'kind' | 'a' | 'b' | 'c
     case 'Y_Bought': return fill(lang, k, { vehicle: fill(lang, `V_${r.a}`, {}) });
     case 'Y_Staffing': return lineText(x, { kind: LINE_KINDS[r.a] ?? 'L_None', a: r.b, b: r.c, c: r.d, d: 0 });
     case 'Y_Weapon_Bought': return fill(lang, k, { weaponA: WEAPON_NAMES[r.a] ?? '?' });
-    case 'Y_Job_Queued': return fill(lang, k, { jobA: JOB_NAMES[r.a] ?? '?', pb: r.b >= 0 ? x.person(r.b) : '' });
+    case 'Y_Job_Queued': if (r.a === 2) return fill(lang, 'Y_Audit_Queued', { pb: r.b >= 0 ? x.person(r.b) : '' });
+      return fill(lang, k, { jobA: JOB_NAMES[r.a] ?? '?', pb: r.b >= 0 ? x.person(r.b) : '' });
     case 'Y_Street_Given': {
       const subject = r.c === 1 ? x.person(r.b) : fill(lang, 'street_men', { n: r.c });
       const pd = r.d >= 0 ? x.person(r.d) : '';

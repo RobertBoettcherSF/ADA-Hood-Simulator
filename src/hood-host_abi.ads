@@ -151,6 +151,14 @@ package Hood.Host_ABI is
    Table_Job      : constant := 17; --  index 1 .. 8: the lawyers' errands
    Table_Effect   : constant := 18; --  index 0 .. 255, a ring
    Table_Crime    : constant := 19; --  v0.7.1: index 1 .. crimes on file (proposed)
+   Table_Books    : constant := 20; --  v0.8.0: index gang 1 .. 4 (proposed)
+   --  Books fields (v0.8.0, proposed): this week's; + F_Bk_Last for last week's
+   F_Bk_Week : constant := 0;  F_Bk_Opening : constant := 1;  F_Bk_Closing : constant := 2;
+   F_Bk_Legal : constant := 3;  F_Bk_Illegal : constant := 4;  F_Bk_Protection : constant := 5;
+   F_Bk_Other : constant := 6;  F_Bk_Wages : constant := 7;  F_Bk_Purchases : constant := 8;
+   F_Bk_Upkeep : constant := 9;  F_Bk_Tax : constant := 10;  F_Bk_Taxable : constant := 11;
+   F_Bk_Risky : constant := 12;  F_Bk_Closed_Upkeep : constant := 13;  F_Bk_Campaign : constant := 14;
+   F_Bk_Last : constant := 20;
    --  Crime fields (v0.7.1, proposed)
    F_Cr_Id : constant := 0;  F_Cr_Week : constant := 1;  F_Cr_Gang : constant := 2;
    F_Cr_Perp : constant := 3;  F_Cr_Kind : constant := 4;  F_Cr_Building : constant := 5;
@@ -191,6 +199,8 @@ package Hood.Host_ABI is
    F_P_Jail_Weeks : constant := 63;  F_P_Street : constant := 64;  F_P_Retainer : constant := 65;
    F_P_Can_Bribe : constant := 66;  F_P_Can_Employ : constant := 67;  --  for the player's lawyer
    F_P_Suspicion : constant := 68;  F_P_Warrant : constant := 69;  F_P_Captured_By : constant := 70;
+   F_P_Take_Week : constant := 71;  F_P_Take_Gross : constant := 72;  --  v0.8.0 (proposed)
+   F_P_Take_Declared : constant := 73;  F_P_Can_Audit : constant := 74;
    F_P_Skill : constant := 20;    --  + Skill'Pos, half stars
    F_P_Opinion : constant := 40;  --  + gang 1 .. 4
    F_G_Colour : constant := 0;  F_G_Surname : constant := 1;  F_G_Player : constant := 2;
@@ -214,12 +224,21 @@ package Hood.Host_ABI is
    F_G_Arms : constant := 50;  --  + Weapon_Kind'Pos, in the office
    F_G_Lawyer : constant := 56;  F_G_Lawyer_Free : constant := 57;  --  1 when he can take an errand
    F_G_Wages_Owed : constant := 58;  --  v0.7.1: owed at the last week's end (proposed)
+   --  v0.8.0 (proposed)
+   F_G_Accountant : constant := 59;  F_G_Accountant_Free : constant := 60;
+   F_G_Evading : constant := 61;  F_G_Launder_Pool : constant := 62;
+   F_G_Tax_Due : constant := 63;  F_G_Tax_Evaded : constant := 64;
+   F_G_Audit_Target : constant := 65;  F_G_Audit_State : constant := 66;  --  0 none, 1 result, 2 failed
+   F_G_Audit_Person : constant := 67;  F_G_Audit_Brought : constant := 68;
+   F_G_Audit_Declared : constant := 69;  F_G_Uncovered : constant := 70;
    F_Pr_Owner_Gang : constant := 0;  F_Pr_Owner_Person : constant := 1;
    F_Pr_Manager : constant := 2;  F_Pr_Protect_Gang : constant := 3;
    F_Pr_Protect_Weekly : constant := 4;  F_Pr_Front_Of : constant := 5;
    F_Pr_Hides : constant := 6;  F_Pr_HQ : constant := 7;
    F_Pr_Protect_Base : constant := 8;  F_Pr_Collected : constant := 9;
    F_Pr_State : constant := 10;  --  v0.7.1: Building_State'Pos (proposed)
+   F_Pr_Last_Profit : constant := 11;  F_Pr_Last_Gross : constant := 12;  --  v0.8.0 (proposed)
+   F_Pr_Suspicion : constant := 13;
    --  Crew fields
    F_C_Id : constant := 0;  F_C_Gang : constant := 1;  F_C_Lieutenant : constant := 2;
    F_C_Count : constant := 3;  F_C_Pistols : constant := 4;  F_C_Coupes : constant := 5;
@@ -349,6 +368,8 @@ package Hood.Host_ABI is
    Cmd_Street_Order : constant := 13;  --  A Street_Kind'Pos (1 .. 4), B target person
    Cmd_Lawyer_Job : constant := 14;    --  A Job_Kind'Pos, B target person
    Cmd_Cancel_Lawyer : constant := 15;
+   Cmd_Evade_Tax : constant := 16;     --  v0.8.0: toggle (proposed)
+   Cmd_Audit : constant := 17;         --  v0.8.0: A the person to audit (proposed)
    function Command (Cmd, A, B : Integer_32) return Integer_32
      with Export, Convention => C, External_Name => "hs_command";
    --  Cancel (order slot), Set_Pay (person, pay), Sack (person), Promote

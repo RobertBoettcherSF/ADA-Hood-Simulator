@@ -16,6 +16,7 @@ import { StreetView } from './StreetView';
 import { Flag } from './Flags';
 import { CrewsPanel, JobCard, OrdersView, readOrdersView } from './Orders';
 import { LawPanel } from './Law';
+import { FinancePanel } from './Finance';
 import { Effect, readEffects, readExtra } from '../law';
 import { runSmoke } from '../smoke';
 import { StartMenu } from './StartMenu';
@@ -79,6 +80,8 @@ export function App() {
   const [orderCheck, setOrderCheck] = useState<CheckResult | null>(null);
   // Item 7: the Lawyer panel, the men picked for a street order, the effects.
   const [lawOpen, setLawOpen] = useState(false);
+  // v0.8.0: the Finances panel.
+  const [moneyOpen, setMoneyOpen] = useState(false);
   const [streetMen, setStreetMen] = useState<number[]>([]);
   const [effects, setEffects] = useState<Effect[]>([]);
   const effectSeq = useRef(0);
@@ -403,7 +406,8 @@ export function App() {
 
       <Journal t={t} gangsOpen={gangsOpen} onGangs={() => { setGangsOpen(!gangsOpen); setOrdersOpen(false); logAction('gangs', !gangsOpen); }}
         ordersOpen={ordersOpen} onOrders={() => { setOrdersOpen(!ordersOpen); setGangsOpen(false); logAction('orders', !ordersOpen); }}
-        lawOpen={lawOpen} onLaw={() => { setLawOpen(!lawOpen); logAction('law', !lawOpen); }} />
+        lawOpen={lawOpen} onLaw={() => { setLawOpen(!lawOpen); setMoneyOpen(false); logAction('law', !lawOpen); }}
+        moneyOpen={moneyOpen} onMoney={() => { setMoneyOpen(!moneyOpen); setLawOpen(false); logAction('money', !moneyOpen); }} />
       {city && !selectedPerson && !job && <BuildingCard city={city} lot={lot} t={t} gangs={gangs} onClose={() => setLot(-1)} />}
       {job && core && city && ordersView && (
         <JobCard t={t} x={x} core={core} crews={ordersView.crews} draft={job} setDraft={setJob}
@@ -440,6 +444,8 @@ export function App() {
       )}
       {lawOpen && core && playerGang(core) > 0 && <LawPanel t={t} x={x} core={core} gang={playerGang(core)} tick={tickNo}
         onPerson={goToPerson} onChanged={changed} onClose={() => setLawOpen(false)} />}
+      {moneyOpen && core && playerGang(core) > 0 && <FinancePanel t={t} x={x} core={core} gang={playerGang(core)} tick={tickNo}
+        onPerson={goToPerson} onChanged={changed} onClose={() => setMoneyOpen(false)} />}
       <WeekClock t={t} clock={clock} speed={speed} paused={paused}
         onSpeed={s => { setSpeed(s); store('ahs.speed', String(s)); logAction('speed', s); }}
         onPause={() => { setPaused(!paused); logAction('pause', !paused); }} onLaunch={launch} onFinish={finish} />

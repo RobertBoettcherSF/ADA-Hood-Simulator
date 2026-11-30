@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Population.Kit;
 with Hood.Population.Crews;
 with Hood.Population.Orders;
@@ -533,6 +534,7 @@ package body Hood.Population.Fbi is
          return False;
       end if;
       S.Extra (B).Discovered := True;
+      S.Extra (B).Fbi_Suspicion := 100;
       S.Extra (B).Fbi_Found_Week := S.Week;
       S.Extra (B).Fbi_Raid_Week := S.Week + 1;
       Report (S, G, Line (M_Fbi_Found_Op, B));
@@ -664,7 +666,8 @@ package body Hood.Population.Fbi is
               and then Racket_Rule (S, C, I, Zeal_Now (S))
             then
                Range_F (S, Main, 0.0, 18.0, V);
-               V := S.Gangs (S.Extra (I).Owner_Gang).Suspicion * (1.3 - Cover (S, I)) + V;
+               V := S.Gangs (S.Extra (I).Owner_Gang).Suspicion * (1.3 - Cover (S, I))
+                 + Long_Float (Hood.Population.Books.Premises_Suspicion (S, I)) / 4.0 + V;
                if Sn < Search_B'Last then
                   Sn := Sn + 1;
                   declare
@@ -704,8 +707,7 @@ package body Hood.Population.Fbi is
          end loop;
       end;
    end Dispatch;
-   --  fbi.ts:117-171. premisesSuspicion is 0 in Standard rules before
-   --  discovery (fbiSuspicion is only set when found).
+   --  fbi.ts:117-171 (v0.8.0: premisesSuspicion, raised by an unlaundered pool).
 
    procedure Tick
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry)
@@ -922,17 +924,24 @@ package body Hood.Population.Fbi is
 
    procedure Weekly_Suspicion (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id) is
       Total : Integer_32 := S.Gangs (G).Fbi_Total;
-      Office : constant Integer_32 := S.Gangs (G).Protection + S.Gangs (G).Other_Income;
-      Premises : constant Integer_32 := 0;  --  business income is item 8
+      R : Books_Rec renames S.Gangs (G).Books;
+      Office : constant Integer_32 := R.Income (In_Protection) + R.Income (In_Other);
+      Premises : constant Integer_32 := R.Income (In_Legal) + R.Income (In_Illegal);  --  v0.8.0
+      Acc : constant Integer_32 := Hood.Population.Books.Accountant_Of (S, G);
+      Int_B : Integer_32 := (if Acc = No_Id then 0 else Int_Byte (Stars (S.People (Acc), Intelligence)));
       Base, Rise : Integer_32;
    begin
       Total := Total - Total / 10;
+      if S.Gangs (G).Player then
+         Int_B := Int_B * 2 / 3;
+      end if;
       if Office < 0 then
          Rise := 0;
       else
          Base := Integer_32'Max (100, Premises * Opponents_Factor (S, G) / 10);
-         --  no accountants before item 8: (0.12 * 1 + 9.88)
-         Rise := Trunc_Int ((Long_Float (Office / Base) - (0.12 * 1.0 + 9.88)) * 2.0);
+         --  v0.8.0: the accountant's intelligence byte (0 counts as 1)
+         Rise := Trunc_Int ((Long_Float (Office / Base)
+                             - (0.12 * Long_Float (if Int_B = 0 then 1 else Int_B) + 9.88)) * 2.0);
          Rise := Integer_32'Max (0, Integer_32'Min (255, Rise));
       end if;
       S.Gangs (G).Fbi_Week_Rise := Rise;

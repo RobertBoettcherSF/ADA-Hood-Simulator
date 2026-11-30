@@ -7,7 +7,7 @@ import { Exports, GANG_FIELD, MINUTES_PER_WEEK, PERSON_FIELD, TABLE } from '../c
 import { Key } from '../i18n';
 import {
   CMD, Crew, Draft, Line, Order, OrderKind, ORDER_DEFS, ORDER_KINDS, Preview, command, crewName, issueDraft,
-  newDraft, previewDraft, readCrews, readLastWeek, readOrder, Reply, VEHICLES, WEAPONS, RECRUIT_LAWYER, playerGang,
+  newDraft, previewDraft, readCrews, readLastWeek, readOrder, Reply, VEHICLES, WEAPONS, RECRUIT_LAWYER, RECRUIT_ACCOUNTANT, playerGang,
 } from '../orders';
 import { TextContext, hm, lineText, money, orderName, replyText, vehicleName } from '../orderText';
 import { TYPE_CLASSES, TYPE_COSTS, TYPE_NAMES } from '../tables';
@@ -202,6 +202,8 @@ export function JobCard({ t, x, core, crews, draft, setDraft, selectedBuilding, 
         </>}
         {draft.kind === 'recruit' && <label className="check"><input type="checkbox" checked={draft.business === RECRUIT_LAWYER}
           onChange={e => set({ business: e.target.checked ? RECRUIT_LAWYER : -1 })} /> {t('job_lawyer')}</label>}
+        {draft.kind === 'recruit' && <label className="check"><input type="checkbox" checked={draft.business === RECRUIT_ACCOUNTANT}
+          onChange={e => set({ business: e.target.checked ? RECRUIT_ACCOUNTANT : -1 })} /> {t('job_accountant')}</label>}
         {(draft.kind === 'smashUp' || draft.kind === 'torch' || draft.kind === 'bomb') && <label className="check"><input type="checkbox"
           checked={draft.isPublic} onChange={e => set({ isPublic: e.target.checked })} /> {t('job_public')}</label>}
         <label className="check"><input type="checkbox" checked={draft.repeat} onChange={e => set({ repeat: e.target.checked })} /> {t('job_repeat')}</label>

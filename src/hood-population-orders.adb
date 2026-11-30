@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Floats;
 with Hood.Population.Crews;
 with Hood.Population.Walk;
@@ -791,15 +792,16 @@ package body Hood.Population.Orders is
       return Sum;
    end Committed_Cash;
 
-   function Spend (S : in out Population_State; G : Gang_Id; Amount : Integer_32) return Boolean is
+   function Spend
+     (S : in out Population_State; G : Gang_Id; Amount : Integer_32; Capital : Boolean := False) return Boolean is
    begin
       if S.Gangs (G).Cash < Amount then
          return False;
       end if;
-      S.Gangs (G).Cash := S.Gangs (G).Cash - Amount;
-      S.Gangs (G).Purchases := S.Gangs (G).Purchases + Amount;
+      Hood.Population.Books.Pay (S, G, Co_Purchases, Amount, Capital);
       return True;
    end Spend;
+   --  execution.ts:252-258.
 
    ---------------------------------------------------------------------
    --  Collect routes (collectRoutes.ts; routing.ts planRoute)
@@ -1682,13 +1684,15 @@ package body Hood.Population.Orders is
       return False;
    end Has_Manager_Candidate;
 
-   --  receiveOrderCash with the Standard skim (the collector's greed).
-   function Declared
-     (S : Population_State; Slot : Integer_32; O : Order_Rec; G : Gang_Id; Gross : Integer_32) return Integer_32
+   --  finances.ts receiveOrderCash: the crew's lieutenant (or its first
+   --  active man) hands in the takings, skimmed by his greed; what he
+   --  handled is recorded and what he turns in is booked.
+   procedure Order_Cash
+     (S : in out Population_State; Slot : Integer_32; O : Order_Rec; G : Gang_Id;
+      Kind : Income_Kind; Gross : Integer_32; Got : out Integer_32)
    is
       Lt  : constant Integer_32 := S.Crews (Slot).Lieutenant;
       Col : Integer_32 := No_Id;
-      Margin, Rate : Integer_32;
    begin
       if Lt /= No_Id and then S.People (Lt).Gang = G and then S.People (Lt).Status /= Dead then
          Col := Lt;
@@ -1699,17 +1703,35 @@ package body Hood.Population.Orders is
             end if;
          end loop;
       end if;
-      if Col = No_Id or else Gross <= 0 then
-         return Gross;
+      Got := (if Col = No_Id then Gross else Hood.Population.Books.Skim (S, Col, G, Gross));
+      if Col /= No_Id then
+         Hood.Population.Books.Record_Takings (S, Col, Gross, Got);
       end if;
-      Margin := Hostility_Of (S.People (Col), G) - Fear_Of (S.People (Col), G);
-      if Margin <= 64 or else S.People (Col).Pay >= S.People (Col).Demand then
-         return Gross;
+      Hood.Population.Books.Receive (S, G, Kind, Got);
+   end Order_Cash;
+
+   function Recruit_As (O : Order_Rec) return Integer_32 is
+     (if O.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer)
+      elsif O.Business = Role'Pos (R_Accountant) then Role'Pos (R_Accountant)
+      else Role'Pos (R_Hood));
+   --  The recruit order's "as lawyer" / "as accountant" (v0.8.0).
+
+   procedure Sign_Accountant (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; P : Integer_32) is
+      M : Person_Rec renames S.People (P);
+   begin
+      S.Gangs (G).Accountant := P;
+      M.Gang := G;
+      M.Building := No_Id;
+      M.Demand := (if C.Standard then Wage_Quote (M, G) else Pay_Demand (M, R_Accountant));
+      M.Pay := M.Demand;
+      M.Loyalty := 70 * Loyalty_Per_Percent;
+      M.In_Vehicle := False;
+      if S.Gangs (G).Office /= No_Id and then Live (C, S.Gangs (G).Office) then
+         M.X := Centre (C, S.Gangs (G).Office).X;
+         M.Y := Centre (C, S.Gangs (G).Office).Y;
       end if;
-      Rate := ((Margin + 256) / 2) mod 256;  --  in 256ths
-      --  round (gross x (1 - rate / 256))
-      return Integer_32 ((Integer_64 (Gross) * Integer_64 (256 - Rate) * 2 + 256) / 512);
-   end Declared;
+   end Sign_Accountant;
+   --  api.ts:649-671 hireRecruit for an accountant.
 
    procedure Take_On_Hood
      (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; Slot, P : Integer_32;
@@ -1965,14 +1987,13 @@ package body Hood.Population.Orders is
             if Ok then
                declare
                   F : Long_Float;
-                  Haul : Integer_32;
+                  Haul, Got : Integer_32;
                   Blk : constant Integer_32 := C.Buildings (B).Block;
                begin
                   Kit.Range_F (S, Main, 0.6, 1.5, F);
                   Haul := Round_Int ((Long_Float (Hood.Tables.Type_Profit (C.Buildings (B).Kind_Of)) * 1.6
                                       + Long_Float (C.Blocks (Blk).Land_Value) * 12.0) * F);
-                  S.Gangs (G).Cash := S.Gangs (G).Cash + Haul;
-                  S.Gangs (G).Other_Income := S.Gangs (G).Other_Income + Haul;
+                  Order_Cash (S, Slot, O, G, In_Other, Haul, Got);  --  execution.ts:1774
                   Say (O, Line (L_Raided, B, Haul));
                   O.Completed := O.Completed + 1;
                   Kit.Chance_F (S, Main, 0.4, Ok);
@@ -1996,7 +2017,7 @@ package body Hood.Population.Orders is
             Law.Record_Crime (S, C, Main, G, Lead, C_Kidnap, S.People (V).X, S.People (V).Y, Victim => V);
             if Ok then
                declare
-                  Pocket : Integer_32;
+                  Pocket, Got : Integer_32;
                   Office : constant Integer_32 := S.Gangs (G).Office;
                   Gr : Gang_Rec renames S.Gangs (G);
                begin
@@ -2020,8 +2041,7 @@ package body Hood.Population.Orders is
                      Gr.Prisoners (Integer (Gr.Prisoner_Count)) := V;
                   end if;
                   Kit.Int (S, Main, 120, 900, Pocket);
-                  Gr.Cash := Gr.Cash + Pocket;
-                  Gr.Other_Income := Gr.Other_Income + Pocket;
+                  Order_Cash (S, Slot, O, G, In_Other, Pocket, Got);  --  execution.ts:1835
                   Say (O, Line (L_Took_Prisoner, V, Pocket));
                   Report (S, G, Line (M_Brought_In, V));
                end;
@@ -2254,7 +2274,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                Finish (S, C, Id, Line (F_Not_For_Sale));
             else
                Cost := Building_Value (S, C, B);
-               if not Spend (S, G, Cost) then
+               if not Spend (S, G, Cost, Capital => True) then
                   Finish (S, C, Id, Line (F_Price));
                else
                   S.Extra (B).Owner_Gang := G;
@@ -2291,7 +2311,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
               and then S.Extra (O.Front).Hides /= No_Id and then S.Extra (O.Front).Hides /= B
             then
                Finish (S, C, Id, Line (F_Front_Taken));
-            elsif not Spend (S, G, Type_Cost (O.Business)) then
+            elsif not Spend (S, G, Type_Cost (O.Business), Capital => True) then
                Finish (S, C, Id, Line (F_Fit_Out));
             else
                C.Buildings (B).Kind_Of := O.Business;
@@ -2353,9 +2373,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
             end if;
             Amount := S.Extra (B).Protect_Weekly;
             S.Extra (B).Collected_Week := S.Week;
-            Cost := Declared (S, Slot, O, G, Amount);
-            S.Gangs (G).Cash := S.Gangs (G).Cash + Cost;
-            S.Gangs (G).Protection := S.Gangs (G).Protection + Cost;
+            Order_Cash (S, Slot, O, G, In_Protection, Amount, Cost);  --  execution.ts:1436
             Say (O, Line (L_Collected, B, Amount));
 
          when O_Adjust =>
@@ -2442,12 +2460,11 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                           S.Extra (B).Protect_Weekly));
 
          when O_Recruit =>
-            if not Has_B or else Type_Recruit_As (C.Buildings (B).Kind_Of) /= (if O.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer) else Role'Pos (R_Hood)) then
-               return;  --  accountants are item 8
+            if not Has_B or else Type_Recruit_As (C.Buildings (B).Kind_Of) /= Recruit_As (O) then
+               return;
             end if;
             declare
-               Recruit_Kind : constant Integer_32 :=
-                 (if O.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer) else Role'Pos (R_Hood));
+               Recruit_Kind : constant Integer_32 := Recruit_As (O);
                Cand  : Assigned_List := [others => No_Id];
                Cn    : Integer_32 := 0;
                Total : Integer_32 := 0;
@@ -2503,6 +2520,16 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                      S.People (Cand (1)).Building := No_Id;
                      Say (O, Line (L_Lawyer_Signed, Cand (1)));
                      Report (S, G, Line (L_Lawyer_Signed, Cand (1)));
+                  else
+                     Say (O, Line (L_Nobody_Willing));
+                  end if;
+               elsif Recruit_Kind = Role'Pos (R_Accountant) then
+                  --  v0.8.0: the gang's accountant, as the lawyer above
+                  --  (api.ts:649-660 collapsed the same way, proposed).
+                  if S.Gangs (G).Accountant = No_Id or else S.People (S.Gangs (G).Accountant).Status = Dead then
+                     Sign_Accountant (S, C, G, Cand (1));
+                     Say (O, Line (L_Accountant_Signed, Cand (1)));
+                     Report (S, G, Line (L_Accountant_Signed, Cand (1)));
                   else
                      Say (O, Line (L_Nobody_Willing));
                   end if;

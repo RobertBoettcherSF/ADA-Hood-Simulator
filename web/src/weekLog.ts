@@ -5,6 +5,7 @@ import { COUNT, Exports, GANG_FIELD, TABLE } from './core';
 import { Draft, Line, ORDER_DEFS, Reply, buildingName, crewName, readCrews, readLastWeek } from './orders';
 import { LAW_COUNT, P7, STATUSES, readCases, readCrimeList } from './law';
 import { personName, readGangs } from './people';
+import { readBooks, readTax } from './books';
 
 /** Owed against paid and the rule used: full, half, or none (cash too low). */
 export type WageRule = 'full' | 'half' | 'none';
@@ -44,5 +45,8 @@ export function weekOutcome(core: Exports, gang: number, failText: (l: Line) => 
     dead, beaten_this_week: core.hs_count(LAW_COUNT.beatenWeek), arrested, cases: readCases(core).length,
     wages: readGangs(core).map(g => ({ gang: g.id, owed: g.wagesOwed, paid: g.wages, rule: wageRule(g.wagesOwed, g.wages),
       cash: core.hs_get(TABLE.gang, g.id, GANG_FIELD.cash) })),
+    // v0.8.0: each gang's books for the week just closed, and the player's tax.
+    books: readGangs(core).map(g => ({ gang: g.id, ...readBooks(core, g.id) })),
+    tax: (({ due, evaded, pool, evading, accountant, audit }) => ({ due, held_back: evaded, pool, evading, accountant, audit }))(readTax(core, gang)),
   };
 }

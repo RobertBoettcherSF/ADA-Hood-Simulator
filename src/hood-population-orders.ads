@@ -121,9 +121,10 @@ package Hood.Population.Orders with Preelaborate is
    --  execution.ts streetsClearable.
    function Recruit_Role (Input : Order_Input) return Integer_32 is
      (if Input.Kind = O_Recruit and then Input.Business = Role'Pos (R_Lawyer) then Role'Pos (R_Lawyer)
+      elsif Input.Kind = O_Recruit and then Input.Business = Role'Pos (R_Accountant) then Role'Pos (R_Accountant)
       else Role'Pos (R_Hood));
-   --  A recruit order carries the kind it hires in Business: a lawyer, or
-   --  hoods (item 7; accountants are item 8).
+   --  A recruit order carries the kind it hires in Business: a lawyer, an
+   --  accountant (v0.8.0), or hoods.
    function Building_Value (S : Population_State; C : Hood.City.City_State; B : Integer_32) return Integer_32;
    function Donation_Amount (C : Hood.City.City_State; B : Integer_32) return Integer_32;
    function Order_Cost (S : Population_State; C : Hood.City.City_State; O : Order_Rec) return Integer_32;
@@ -183,6 +184,9 @@ package Hood.Population.Orders with Preelaborate is
 
    procedure Report (S : in out Population_State; G : Gang_Ref; Line : Line_Rec);
    --  A message for the player's gang (report (), other gangs' are dropped).
+
+   procedure Sign_Accountant (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id; P : Integer_32);
+   --  v0.8.0: P becomes the gang's accountant, on the payroll at his quote.
 
    function Line (Kind : Line_Kind; A, B, C, D : Integer_32 := 0) return Line_Rec is
      ((Kind, A, B, C, D));

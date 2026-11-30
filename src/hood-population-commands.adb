@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Floats;
 with Hood.Population.Crews;
 with Hood.Population.Week;
@@ -427,8 +428,7 @@ package body Hood.Population.Commands is
          R := Y (Y_Cannot_Afford_It);
          return;
       end if;
-      S.Gangs (G).Cash := S.Gangs (G).Cash - Cost;
-      S.Gangs (G).Purchases := S.Gangs (G).Purchases + Cost;
+      Hood.Population.Books.Pay (S, G, Co_Purchases, Cost, Capital => True);  --  api.ts:726, 815
       if Crew /= No_Id then
          case Kind is
             when V_Speedster => S.Crews (Crew).Speedsters := S.Crews (Crew).Speedsters + 1;
@@ -459,8 +459,7 @@ package body Hood.Population.Commands is
          R := Y (Y_Cannot_Afford_It);
          return;
       end if;
-      S.Gangs (G).Cash := S.Gangs (G).Cash - Cost;
-      S.Gangs (G).Purchases := S.Gangs (G).Purchases + Cost;
+      Hood.Population.Books.Pay (S, G, Co_Purchases, Cost, Capital => True);  --  api.ts:726, 815
       if Crew /= No_Id then
          S.Crews (Crew).Arms (Kind) := S.Crews (Crew).Arms (Kind) + 1;
       else
@@ -568,8 +567,35 @@ package body Hood.Population.Commands is
                  when Q_Not_Eligible => Y_Not_Eligible,
                  when Q_Price => Y_Job_Price,
                  when Q_Full => Y_Job_Full,
-                 when Q_Already => Y_Job_Already),
+                 when Q_Already => Y_Job_Already,
+                 when Q_Audit_Reserved => Y_Audit_Reserved),
               Job_Kind'Pos (Kind), Target);
    end Lawyer_Job;
+
+   procedure Toggle_Evade_Tax (S : in out Population_State; G : Gang_Id; R : out Reply) is
+   begin
+      if not S.Gangs (G).Evading_Tax and then Hood.Population.Books.Accountant_Of (S, G) = No_Id then
+         R := Y (Y_No_Accountant);
+         return;
+      end if;
+      S.Gangs (G).Evading_Tax := not S.Gangs (G).Evading_Tax;
+      R := Y (Y_Done, (if S.Gangs (G).Evading_Tax then 1 else 0));
+   end Toggle_Evade_Tax;
+
+   procedure Audit (S : in out Population_State; G : Gang_Id; Target : Integer_32; R : out Reply) is
+      use Hood.Population.Law;
+      Q : Queue_Result;
+   begin
+      Queue_Job (S, G, J_Audit, Target, Q);
+      R := Y ((case Q is
+                 when Q_Ok => Y_Job_Queued,
+                 when Q_No_Lawyer => Y_No_Accountant,
+                 when Q_Not_Eligible => Y_Not_Eligible,
+                 when Q_Price => Y_Job_Price,
+                 when Q_Full => Y_Job_Full,
+                 when Q_Already => Y_Job_Already,
+                 when Q_Audit_Reserved => Y_Audit_Reserved),
+              Job_Kind'Pos (J_Audit), Target);
+   end Audit;
 
 end Hood.Population.Commands;

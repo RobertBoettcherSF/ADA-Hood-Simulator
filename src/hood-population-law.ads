@@ -81,7 +81,7 @@ package Hood.Population.Law with Preelaborate is
 
    --  The lawyer's errands (specialistJobs.ts): bribe an official, or put
    --  a policeman on the payroll. One errand per target, in the order given.
-   type Queue_Result is (Q_Ok, Q_No_Lawyer, Q_Not_Eligible, Q_Price, Q_Full, Q_Already);
+   type Queue_Result is (Q_Ok, Q_No_Lawyer, Q_Not_Eligible, Q_Price, Q_Full, Q_Already, Q_Audit_Reserved);
    function Eligible (S : Population_State; G : Gang_Id; Kind : Job_Kind; P : Integer_32) return Boolean;
    function Lawyer_Free (S : Population_State; G : Gang_Id) return Integer_32;
    --  availableSpecialist: the gang's lawyer if active and free, or No_Id.

@@ -12,6 +12,7 @@ import {
 } from './orders';
 import { TextContext, lineText, replyText } from './orderText';
 import { NAMES, TYPE_IDS, TYPE_NAMES } from './tables';
+import { BOOK_LINES, booksBalance, readBooks, readTakings } from './books';
 
 export interface CheckRow { label: string; got: string; want: string; mode: 'exact' | '20%' | 'info'; ok: boolean }
 export interface CheckResult { rows: CheckRow[]; passed: number; failed: number; weekMs: number[] }
@@ -29,9 +30,19 @@ function siteOf(core: Exports, rank: number): number {
 const GANG_FIELD_LAST_PURCHASES = 33;
 
 const WEEK_REF = [
-  { draws: 254050, cash: 5308, wages: 836 }, { draws: 229972, cash: 4022, wages: 836 },
-  { draws: 228697, cash: 3186, wages: 836 }, { draws: 231961, cash: 2266, wages: 920 },
+  { draws: 254050, cash: 5686, wages: 836 }, { draws: 229972, cash: 4825, wages: 836 },
+  { draws: 228697, cash: 4158, wages: 836 }, { draws: 231961, cash: 3453, wages: 920 },
 ];
+// v0.8.0: 1.2.91's closed books for each week (lastFinanceReport): opening,
+// closing, legal, illegal, protection, other, wages, purchases, upkeep, tax,
+// taxable; the front's takings (gross/declared); the rivals' legal takings.
+const BOOKS_REF = [
+  { books: [6000, 5686, 378, 0, 304, 0, 836, 160, 0, 0, -154], front: '378/378', rivals: '381, 384, 295' },
+  { books: [5686, 4825, 425, 0, 0, 0, 836, 450, 0, 0, -861], front: '425/425', rivals: '294, 400, 404' },
+  { books: [4825, 4158, 169, 0, 0, 0, 836, 0, 0, 0, -667], front: '169/169', rivals: '305, 347, 340' },
+  { books: [4158, 3453, 215, 0, 0, 0, 920, 0, 0, 0, -705], front: '215/215', rivals: '362, 361, 388' },
+];
+const BOOK_KEYS = BOOK_LINES.slice(1, 12);
 
 export function runOrderCheck(core: Exports, now: () => number = () => performance.now()): CheckResult {
   const rows: CheckRow[] = [];
@@ -81,7 +92,17 @@ export function runOrderCheck(core: Exports, now: () => number = () => performan
     core.hs_finish_week();
     weekMs.push(Math.round(now() - t0));
     const ref = WEEK_REF[n - 1];
-    add(`week ${n}: cash (1.2.91 less business income, item 8)`, core.hs_get(TABLE.gang, G, GANG_FIELD.cash), ref.cash);
+    add(`week ${n}: cash`, core.hs_get(TABLE.gang, G, GANG_FIELD.cash), ref.cash);
+    const b = readBooks(core, G), bref = BOOKS_REF[n - 1];
+    add(`week ${n}: books (open, close, legal, illegal, protection, other, wages, purchases, upkeep, tax, taxable)`,
+      BOOK_KEYS.map(k => b[k]).join(', '), bref.books.join(', '));
+    add(`week ${n}: books add up`, booksBalance(b) ? 'yes' : 'no', 'yes');
+    const front = readTakings(core, G).find(t => t.building === site(1583));
+    add(`week ${n}: front's takings (gross/declared)`, front ? `${front.gross}/${front.declared}` : 'none', bref.front);
+    // From week 3 a rival's front sits on a block whose squalor 1.2.91's
+    // weekly charity drift (step 8b) has moved: ±20 % there, exact before.
+    if (n <= 2) add(`week ${n}: rivals' legal takings`, [2, 3, 4].map(g => readBooks(core, g).legal).join(', '), bref.rivals);
+    else bref.rivals.split(', ').forEach((v, k) => add(`week ${n}: gang ${k + 2} legal takings (charity drift, step 8b)`, readBooks(core, k + 2).legal, Number(v), '20%'));
     add(`week ${n}: wages`, core.hs_get(TABLE.gang, G, GANG_FIELD.wages), ref.wages);
     add(`week ${n}: random draws`, core.hs_count(COUNT.drawsWeek), ref.draws, '20%');
   };

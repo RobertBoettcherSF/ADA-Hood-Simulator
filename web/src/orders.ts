@@ -27,6 +27,8 @@ export const VEHICLES = [{ kind: 0, cost: 5000, seats: 2 }, { kind: 1, cost: 300
 export const PERSON_ORDER_FIELD = 17;
 /** Recruit's business field: Role'Pos (R_Lawyer) signs on a lawyer instead of hoods (item 7). */
 export const RECRUIT_LAWYER = 4;
+/** v0.8.0: Role'Pos (R_Accountant) signs on an accountant instead of hoods. */
+export const RECRUIT_ACCOUNTANT = 3;
 export const CREW_ARMS = 13;
 export const B_CLASS = 3, B_REMOVED = 6;
 export const BLOCK_MODULE = 13;
@@ -82,7 +84,9 @@ export const LINE_KINDS = ['L_None',
   'M_Job_Failed', 'M_Missed', 'M_Blow_Landed', 'G_Arrested_For', 'G_Squealed', 'G_Dismissed', 'G_Convicted', 'G_Acquitted',
   'G_Released', 'G_Fbi_Wants', 'G_Fbi_Arrested', 'G_Fbi_Came', 'G_Fbi_Case', 'G_Fbi_Raid_Office', 'G_Fbi_Raided', 'G_Fbi_To_Raid',
   'G_Crackdown', 'G_Fbi_Located', 'G_Died', 'G_Wiped_Out', 'G_Took_Over', 'G_Collapsed', 'G_New_Chief', 'G_Bribed',
-  'G_Employed', 'G_New_Lieutenant'] as const;
+  'G_Employed', 'G_New_Lieutenant',
+  // v0.8.0 (step 8a)
+  'L_Accountant_Signed', 'M_Audit_Failed'] as const;
 export type LineKind = typeof LINE_KINDS[number];
 
 /** Hood.Population.Commands.Reply_Kind, in order. */
@@ -93,7 +97,9 @@ export const REPLY_KINDS = [
   'Y_No_Site', 'Y_Valid_Site', 'Y_Site_Not_Valid', 'Y_Inside_City', 'Y_Nothing_There', 'Y_Cannot_Afford', 'Y_No_Time_Trim', 'Y_No_Time',
   'Y_Too_Many_Orders', 'Y_No_Order', 'Y_No_Person', 'Y_Choose_Hood', 'Y_Not_In_Pool', 'Y_Max_Lieutenants', 'Y_Could_Not_Promote', 'Y_Choose_Hood_Crew',
   'Y_Crew_Full', 'Y_Choose_Crew_Hood', 'Y_Cannot_Afford_It', 'Y_Choose_Available', 'Y_Choose_Target', 'Y_Only_Go_There', 'Y_No_Lawyer', 'Y_Not_Eligible',
-  'Y_Job_Price', 'Y_Job_Full', 'Y_Job_Already', 'Y_Rivals_Only', 'Y_Buy_Explosives'] as const;
+  'Y_Job_Price', 'Y_Job_Full', 'Y_Job_Already', 'Y_Rivals_Only', 'Y_Buy_Explosives',
+  // v0.8.0 (step 8a)
+  'Y_No_Accountant', 'Y_Audit_Reserved'] as const;
 export type ReplyKind = typeof REPLY_KINDS[number];
 export const ACCEPTED_LAST = REPLY_KINDS.indexOf('Y_Done');
 

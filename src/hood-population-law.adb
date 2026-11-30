@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Floats;
 with Hood.Population.Kit;
 with Hood.Population.Crews;
@@ -17,6 +18,7 @@ package body Hood.Population.Law is
    Bribe_Refusal_Hostility : constant := 224;        --  officials.ts
    Tour_Capacity : constant := 4;                    --  specialistJobs.ts (no staff car)
    Job_Work_Minutes : constant := 5;
+   Audit_Work_Minutes : constant := 30;   --  specialistJobs.ts:18
 
    function Line (K : Line_Kind; A, B, C, D : Integer_32 := 0) return Line_Rec is (K, A, B, C, D);
 
@@ -894,8 +896,7 @@ package body Hood.Population.Law is
          Report (S, G, Line (M_Bribe_Refused, P));
          return;
       end if;
-      S.Gangs (G).Cash := S.Gangs (G).Cash - Paid;
-      S.Gangs (G).Purchases := S.Gangs (G).Purchases + Paid;
+      Hood.Population.Books.Pay (S, G, Co_Purchases, Paid);  --  officials.ts:66
       S.Gangs (G).Bribes := S.Gangs (G).Bribes + Paid;
       S.People (P).Bribed_By := G;
       Set_Opinion (S.People (P), G, Min (100.0, S.People (P).Opinion (G) + 34.0));
@@ -1053,7 +1054,7 @@ package body Hood.Population.Law is
          end if;
       end loop;
       if Total > 0 then
-         S.Gangs (G).Cash := S.Gangs (G).Cash - Total;
+         Hood.Population.Books.Pay (S, G, Co_Upkeep, Total);  --  economy.ts:272
       end if;
    end Pay_Retainers;
    --  sys_economy.ts payOfficialRetainers (0x75DA90).
@@ -1631,21 +1632,48 @@ package body Hood.Population.Law is
 
    function Lawyer_Free (S : Population_State; G : Gang_Id) return Integer_32 is (Lawyer_Of (S, G));
 
+   function Handles_Takings (S : Population_State; G : Gang_Id; P : Integer_32) return Boolean is
+   begin
+      for K in 1 .. Integer (S.Gangs (G).Crew_Total) loop
+         if S.Gangs (G).Crews (K) /= No_Id and then S.Crews (S.Gangs (G).Crews (K)).Lieutenant = P then
+            return True;
+         end if;
+      end loop;
+      for B in Integer_32 range 0 .. S.Building_Count - 1 loop
+         if S.Extra (B).Owner_Gang = G and then S.Extra (B).Manager = P then
+            return True;
+         end if;
+      end loop;
+      return False;
+   end Handles_Takings;
+   --  v0.8.0: a crew's lieutenant or a business's manager.
+
    function Eligible (S : Population_State; G : Gang_Id; Kind : Job_Kind; P : Integer_32) return Boolean is
-     (P in 0 .. S.Count - 1 and then S.People (P).Status = Active
+     (P in 0 .. S.Count - 1
+      and then (S.People (P).Status = Active or else (Kind = J_Audit and then S.People (P).Status = On_Trial))
       and then (case Kind is
                    when J_Bribe_Officials => Bribable (S.People (P)),
                    when J_Employ_Police =>
                       S.People (P).Kind = R_Police and then S.People (P).Employed_By = 0
-                      and then not S.People (P).Quit_Payroll (G)));
+                      and then not S.People (P).Quit_Payroll (G),
+                   when J_Audit =>
+                      S.People (P).Gang = G and then S.People (P).Kind in R_Hood | R_Lieutenant
+                      and then Handles_Takings (S, G, P)));
    --  specialistJobs.ts specialistTargetEligible.
+
+   function Actor_Of (S : Population_State; G : Gang_Id; Kind : Job_Kind) return Integer_32 is
+     (if Kind = J_Audit then Hood.Population.Books.Accountant_Of (S, G) else Lawyer_Of (S, G));
+   --  specialistJobs.ts:17 roleFor: the audit is the accountant's.
+
+   function Started (S : Population_State; J : Job_Rec) return Boolean is
+     (J.Cursor > 0 or else J.Phase = Jp_Working or else S.People (J.Person).Walking);
 
    function Active_Job (J : Job_Rec) return Boolean is (J.Used and then J.Cursor < J.Count);
 
    procedure Queue_Job
      (S : in out Population_State; G : Gang_Id; Kind : Job_Kind; Target : Integer_32; Result : out Queue_Result)
    is
-      L : constant Integer_32 := Lawyer_Of (S, G);
+      L : constant Integer_32 := Actor_Of (S, G, Kind);
       Price : Integer_32 := 0;
       Slot : Integer := 0;
       Pending : Integer_32 := 0;
@@ -1665,8 +1693,25 @@ package body Hood.Population.Law is
          Result := Q_Price;
          return;
       end if;
+      if Kind = J_Audit then
+         --  one audit a week: a queued one takes the new subject
+         for K in S.Jobs'Range loop
+            if Active_Job (S.Jobs (K)) and then S.Jobs (K).Gang = G and then S.Jobs (K).Kind = J_Audit then
+               if Started (S, S.Jobs (K)) then
+                  Result := Q_Audit_Reserved;
+                  return;
+               end if;
+               S.Jobs (K).Targets (1) := Target;
+               S.Gangs (G).Audit_Target := Target;
+               Result := Q_Ok;
+               return;
+            end if;
+         end loop;
+      end if;
       for K in S.Jobs'Range loop
-         if Active_Job (S.Jobs (K)) and then S.Jobs (K).Gang = G then
+         if Active_Job (S.Jobs (K)) and then S.Jobs (K).Gang = G and then S.Jobs (K).Kind /= J_Audit
+           and then Kind /= J_Audit
+         then
             Pending := Pending + S.Jobs (K).Count - S.Jobs (K).Cursor;
             for T in Integer (S.Jobs (K).Cursor) + 1 .. Integer (S.Jobs (K).Count) loop
                if S.Jobs (K).Kind = Kind and then S.Jobs (K).Targets (T) = Target then
@@ -1703,6 +1748,9 @@ package body Hood.Population.Law is
          J.Targets (Integer (J.Count)) := Target;
          J.Amounts (Integer (J.Count)) := Price;
       end;
+      if Kind = J_Audit then
+         S.Gangs (G).Audit_Target := Target;
+      end if;
       Result := Q_Ok;
    end Queue_Job;
    --  specialistJobs.ts queueSpecialistJob: sixteen visits pending at most.
@@ -1733,6 +1781,9 @@ package body Hood.Population.Law is
             Report (S, J.Gang, Line (M_Job_Failed, Job_Kind'Pos (J.Kind), J.Targets (T)));
          end loop;
       end if;
+      if J.Kind = J_Audit and then (Failed or else not S.Gangs (J.Gang).Audit_Done) then
+         S.Gangs (J.Gang).Audit_Target := No_Id;
+      end if;
       J.Cursor := J.Count;
       J.Phase := Jp_Travelling;
       if J.Person /= No_Id and then S.People (J.Person).Gang = J.Gang and then S.People (J.Person).SO = SO_None then
@@ -1743,7 +1794,7 @@ package body Hood.Population.Law is
    procedure Cancel_Jobs (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id) is
    begin
       for K in S.Jobs'Range loop
-         if S.Jobs (K).Used and then S.Jobs (K).Gang = G then
+         if S.Jobs (K).Used and then S.Jobs (K).Gang = G and then S.Jobs (K).Kind /= J_Audit then
             if Active_Job (S.Jobs (K)) and then S.Phase = Week_Running
               and then (S.Jobs (K).Cursor > 0 or else S.Jobs (K).Phase = Jp_Working
                         or else S.People (S.Jobs (K).Person).Walking)
@@ -1799,20 +1850,37 @@ package body Hood.Population.Law is
    end Visit_Position;
    --  specialistJobs.ts visitPosition.
 
+   function Office_Here (S : Population_State; C : Hood.City.City_State; G : Gang_Id; P : Integer_32) return Integer_32 is
+   begin
+      for O in Integer_32 range 0 .. C.Building_Count - 1 loop
+         if Live (C, O) and then S.Extra (O).Is_HQ and then S.Extra (O).Owner_Gang = G
+           and then Dist (C.Lots (C.Buildings (O).Lot).CX, C.Lots (C.Buildings (O).Lot).CY,
+                          S.People (P).X, S.People (P).Y) < 2.0
+         then
+            return O;
+         end if;
+      end loop;
+      return No_Id;
+   end Office_Here;
+   --  specialistJobs.ts:179: the gang's office within 2 m of him.
+
    procedure Tick_Jobs
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry)
    is
       pragma Unreferenced (Main);
-      Busy : array (Gang_Id) of Boolean := [others => False];
+      Busy : array (Gang_Id, Job_Kind) of Boolean := [others => [others => False]];
       L, T : Integer_32;
       G : Gang_Id;
       X, Y : Long_Float;
       Ok : Boolean;
    begin
       for K in S.Jobs'Range loop
-         if Active_Job (S.Jobs (K)) and then not Busy (S.Jobs (K).Gang) then
+         if Active_Job (S.Jobs (K))
+           and then not Busy (S.Jobs (K).Gang, (if S.Jobs (K).Kind = J_Audit then J_Audit else J_Bribe_Officials))
+         then
+            --  one errand at a time for each specialist (activeActors)
             G := S.Jobs (K).Gang;
-            L := Lawyer_Of (S, G);
+            L := Actor_Of (S, G, S.Jobs (K).Kind);
             if L = No_Id or else L /= S.Jobs (K).Person or else S.People (L).SO /= SO_None
               or else (S.People (L).Escape /= No_Id
                        and then S.Incidents (Integer (S.People (L).Escape)).Week = S.Week)
@@ -1820,15 +1888,18 @@ package body Hood.Population.Law is
             then
                Finish_Job (S, C, K, Failed => True);
             else
-               Busy (G) := True;
+               Busy (G, (if S.Jobs (K).Kind = J_Audit then J_Audit else J_Bribe_Officials)) := True;
                declare
                   J : Job_Rec renames S.Jobs (K);
                begin
                   if J.Cursor = 0 and then J.Phase = Jp_Travelling and then J.Work_Left = 0.0
-                    and then S.People (L).Building /= No_Id
+                    and then (S.People (L).Building /= No_Id or else Office_Here (S, C, G, L) /= No_Id)
                   then
-                     --  setting out: out of the office onto its doorstep
-                     Hood.Population.Walk.Door (S, C, S.People (L).Building, X, Y);
+                     --  setting out: out of the office onto its doorstep (an
+                     --  office he stands in, as a new hire does: v0.8.0)
+                     Hood.Population.Walk.Door
+                       (S, C, (if S.People (L).Building /= No_Id then S.People (L).Building
+                               else Office_Here (S, C, G, L)), X, Y);
                      S.People (L).X := X;
                      S.People (L).Y := Y;
                      S.People (L).Building := No_Id;
@@ -1869,13 +1940,17 @@ package body Hood.Population.Law is
                               end if;
                            end if;
                            if J.Phase = Jp_Working and then J.Work_Left <= 0.0 then
-                              J.Work_Left := Long_Float (Job_Work_Minutes);
+                              J.Work_Left := Long_Float (if J.Kind = J_Audit then Audit_Work_Minutes
+                                                         else Job_Work_Minutes);
                            end if;
                         else
                            J.Work_Left := Max (0.0, J.Work_Left - 1.0);
                            if J.Work_Left <= 0.0 then
                               if J.Kind = J_Bribe_Officials then
                                  Complete_Bribe (S, G, T, J.Amounts (Integer (J.Cursor) + 1), Ok);
+                              elsif J.Kind = J_Audit then
+                                 S.Gangs (G).Audit_Done := True;   --  the books were inspected
+                                 Ok := True;
                               else
                                  Complete_Employment (S, G, T, Ok);
                                  if Ok then

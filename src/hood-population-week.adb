@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Population.Transport;
 with Hood.Floats;
 with Hood.Population.Crews;
@@ -5,7 +6,6 @@ with Hood.Population.Orders;
 with Hood.Population.Setup;
 with Hood.Population.Traffic;
 with Hood.Population.Walk;
-with Hood.Tables;
 with Hood.Population.Law;
 with Hood.Population.Fbi;
 with Hood.Population.Fights;
@@ -376,6 +376,7 @@ package body Hood.Population.Week is
       for K in 1 .. Integer (Gang.Pool_Count) loop
          Add (Gang.Pool (K));
       end loop;
+      Add (Gang.Accountant);   --  v0.8.0 (world.ts:249)
       for B in Integer_32 range 0 .. S.Building_Count - 1 loop
          if S.Extra (B).Owner_Gang = G and then S.Extra (B).Manager /= No_Id then
             Add (S.Extra (B).Manager);
@@ -436,19 +437,26 @@ package body Hood.Population.Week is
 
    --  economy.ts weeklyEconomy, its costs half: wages owed, paid in full,
    --  half or not at all as the safe allows, then each man's loyalty.
-   procedure Pay_Wages (S : in out Population_State) is
+   procedure Pay_Wages (S : in out Population_State; C : Hood.City.City_State) is
       List  : Member_Set;
       Count : Integer;
-      Owed, Paid : Integer_32;
+      Owed, Paid, Wage_Bill, Paid_Wages, Closed : Integer_32;
       Half, None : Boolean;
    begin
       for G in Gang_Id loop
          if not S.Gangs (G).Eliminated then
             Members (S, G, List, Count);
-            Owed := 0;
+            Wage_Bill := 0;
             for K in 1 .. Count loop
-               Owed := Owed + S.People (List (K)).Pay;
+               Wage_Bill := Wage_Bill + S.People (List (K)).Pay;
             end loop;
+            Closed := 0;
+            for B in Integer_32 range 0 .. C.Building_Count - 1 loop
+               if Live (C, B) and then S.Extra (B).Owner_Gang = G and then S.Extra (B).State = B_Ceased then
+                  Closed := Closed + Hood.Population.Books.Carrying_Cost (S, C, B);
+               end if;
+            end loop;
+            Owed := Wage_Bill + Closed;
             None := False;
             Half := False;
             if S.Gangs (G).Cash < Owed then
@@ -458,8 +466,14 @@ package body Hood.Population.Week is
                   None := True;
                end if;
             end if;
+            --  v0.8.0: wages and the ceased sites' upkeep make one bill,
+            --  paid in full, half or not at all (economy.ts:151-200).
             Paid := (if None then 0 elsif Half then (Owed + 1) / 2 else Owed);
-            S.Gangs (G).Cash := S.Gangs (G).Cash - Paid;
+            Paid_Wages := (if None then 0 elsif Half then (Wage_Bill + 1) / 2 else Wage_Bill);
+            Hood.Population.Books.Pay (S, G, Co_Wages, Paid_Wages);
+            Hood.Population.Books.Pay (S, G, Co_Upkeep, Paid - Paid_Wages);
+            S.Gangs (G).Books.Closed_Upkeep := S.Gangs (G).Books.Closed_Upkeep
+              + Integer_32'Min (Paid - Paid_Wages, (if None then 0 elsif Half then (Closed + 1) / 2 else Closed));
             S.Gangs (G).Wages := Paid;
             S.Gangs (G).Wages_Owed := Owed;
             Hood.Population.Law.Pay_Retainers (S, G);  --  item 7: 0x75DA90, after wages
@@ -662,30 +676,16 @@ package body Hood.Population.Week is
                Hood.Population.Law.Settle_Jobs (S, C);
                Hood.Population.Damage.Settle_Escapes (S, C, Main);
             when Economy =>
-               --  item 7: economy.ts businessProfit draws its market roll for
-               --  every owned trading business; the takings come with item 8,
-               --  the roll is drawn now so the later stages draw the same.
-               for B in Integer_32 range 0 .. C.Building_Count - 1 loop
-                  if Live (C, B) and then S.Extra (B).Owner_Gang /= 0
-                    and then C.Buildings (B).Kind_Of /= Hood.Tables.T_Rented_Rooms
-                    and then S.Extra (B).State = B_Trading
-                    and then Class_Of (C, B) /= Hood.Tables.Municipal
-                  then
-                     declare
-                        Market : Long_Float;
-                        pragma Warnings (Off, Market);
-                     begin
-                        Hood.Random.Range_F (Main, 0.82, 1.2, Market);
-                        S.Draws_This_Week := S.Draws_This_Week + 1;
-                     end;
-                  end if;
-               end loop;
-               Pay_Wages (S);
-               for G in Gang_Id loop
-                  if not S.Gangs (G).Eliminated then
-                     Hood.Population.Law.Pay_Retainers (S, G);
-                  end if;
-               end loop;
+               --  v0.8.0: economy.ts weeklyEconomy: every business's
+               --  takings first (the market roll as before), then the bill.
+               --  (The retainers are paid once, inside Pay_Wages after the
+               --  wages, as 0x75DA90; v0.7.2 paid them a second time here.)
+               Hood.Population.Books.Weekly_Income (S, C, Main);
+               Pay_Wages (S, C);
+            when Taxes =>
+               Hood.Population.Books.Weekly_Taxes (S, C, Main);
+            when Audits =>
+               Hood.Population.Books.Settle_Audits (S);
             when Law =>
                Hood.Population.Law.Weekly_Law (S, C, Main);
             when Fbi =>
@@ -700,6 +700,7 @@ package body Hood.Population.Week is
                      S.Game_Over := True;
                   end if;
                end loop;
+               Hood.Population.Books.Close_All (S);   --  sim.ts:412
             when Next_Week =>
                S.Week := S.Week + 1;
                Finish_Repairs (S, C);
@@ -716,6 +717,7 @@ package body Hood.Population.Week is
                   S.Gangs (G).Bribes := 0;
                   S.Gangs (G).Hires := 0;
                end loop;
+               Hood.Population.Books.Open_All (S);   --  sim.ts:432
                Hood.Population.Orders.Rollover (S, C);
             when others =>
                null;  --  kept for the item that brings it

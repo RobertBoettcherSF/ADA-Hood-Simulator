@@ -6,7 +6,7 @@
 // order state, reason, results and finishing minute, the target's fate, the
 // crimes on file (kind, victim, site, culprit, witnesses, reported, arrest
 // risk), the crew's wanted levels and court cases exactly; the week's random
-// draws exactly; cash for information (item 8). A last case is a deviation:
+// draws exactly; cash exactly (v0.8.0: business takings booked). A last case is a deviation:
 // two men on a police officer walking his beat (v0.7.1 follow range).
 import { COUNT, Exports, GANG_FIELD, TABLE } from './core';
 import { readCity } from './city';
@@ -131,7 +131,7 @@ export function runResults(core: Exports, now: () => number = () => performance.
     add(`${n}: crew status and wanted`, [...got.crew].sort().join(' '), [...ref.crew].sort().join(' '));
     add(`${n}: court cases`, got.cases, ref.cases);
     add(`${n}: random draws`, got.draws, ref.draws);
-    add(`${n}: cash (1.2.91 books business income, item 8)`, got.cash, ref.cash, 'info');
+    add(`${n}: cash`, got.cash, ref.cash);
   }
   const w = play(WALKING.kind, WALKING.person, undefined, WALKING.men);
   cases.push(w);

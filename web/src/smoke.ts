@@ -4,7 +4,8 @@
 // file; tests/smoke7.mjs runs it under Node. The 1.2.91 column holds the
 // private reference run's numbers (DESIGN 6.6): order outcomes, statuses and
 // crimes exactly, the week's random draws within ±20 %, cash for
-// information (1.2.91 books business income, item 8).
+// information (v0.8.0: the week-1 follow-range deviation moves the random
+// stream, so the front's market roll and its takings differ from week 1).
 import { COUNT, Exports, GANG_FIELD, TABLE } from './core';
 import { readCity } from './city';
 import { CMD, CREW_FIELD, ORDER_TABLE, buildingName, command, crewName, issueDraft, newDraft, personName, placeName, playerGang,
@@ -128,7 +129,7 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
     weeks.push(w);
     const ref = REF.weeks[n - 1];
     add(`week ${n}: random draws`, w.draws, ref.draws, '20%');
-    add(`week ${n}: cash (1.2.91 books business income, item 8)`, w.cash, ref.cash, 'info');
+    add(`week ${n}: cash (the stream differs from week 1: v0.7.1 follow range)`, w.cash, ref.cash, 'info');
     add(`week ${n}: orders`, w.orders.length, ref.orders.length);
     ref.orders.forEach((o, i) => {
       const got = w.orders.find(g => g[0] === o[0]);

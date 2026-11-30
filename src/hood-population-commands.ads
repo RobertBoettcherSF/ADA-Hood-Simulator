@@ -62,7 +62,10 @@ package Hood.Population.Commands with Preelaborate is
       Y_Job_Full,
       Y_Job_Already,
       Y_Rivals_Only,       --  kidnap: only a rival gang's man
-      Y_Buy_Explosives);   --  bomb: none in the office or the crew
+      Y_Buy_Explosives,    --  bomb: none in the office or the crew
+      --  v0.8.0
+      Y_No_Accountant,     --  "You need an available accountant."
+      Y_Audit_Reserved);   --  an audit is already under way this week
 
    subtype Accepted_Reply is Reply_Kind range Y_Accepted .. Y_Done;
 
@@ -110,6 +113,10 @@ package Hood.Population.Commands with Preelaborate is
    procedure Lawyer_Job
      (S : in out Population_State; G : Gang_Id; Kind : Job_Kind; Target : Integer_32; R : out Reply);
    --  Item 7: bribe an official or employ a policeman (the Lawyer panel).
+   procedure Toggle_Evade_Tax (S : in out Population_State; G : Gang_Id; R : out Reply);
+   --  v0.8.0: api.ts toggleEvadeTax; Y_Done with A 1 (held back) or 0 (paid in full).
+   procedure Audit (S : in out Population_State; G : Gang_Id; Target : Integer_32; R : out Reply);
+   --  v0.8.0: api.ts orderAudit, the accountant's errand.
 
    procedure Buy_Vehicle
      (S : in out Population_State; C : Hood.City.City_State; G : Gang_Id;

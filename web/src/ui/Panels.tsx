@@ -45,17 +45,19 @@ export function BuildingCard({ city, lot, t, onClose, gangs }: { city: City; lot
 }
 
 const LATER: [Key, number][] = [
-  ['p_money', 8], ['p_rivals', 9], ['p_reports', 10], ['p_auto', 11],
+  ['p_rivals', 9], ['p_reports', 10], ['p_auto', 11],
 ];
 
-export function Journal({ t, gangsOpen, onGangs, ordersOpen, onOrders, lawOpen, onLaw }: {
+export function Journal({ t, gangsOpen, onGangs, ordersOpen, onOrders, lawOpen, onLaw, moneyOpen, onMoney }: {
   t: T; gangsOpen: boolean; onGangs: () => void; ordersOpen: boolean; onOrders: () => void; lawOpen: boolean; onLaw: () => void;
+  moneyOpen: boolean; onMoney: () => void;
 }) {
   return (
     <nav className="journal" aria-label="Journal">
       <button className="live" aria-pressed={gangsOpen} onClick={onGangs}><span>{t('p_gangs')}</span></button>
       <button className="live" aria-pressed={ordersOpen} onClick={onOrders}><span>{t('p_orders')}</span></button>
       <button className="live" aria-pressed={lawOpen} onClick={onLaw}><span>{t('p_police')}</span></button>
+      <button className="live" aria-pressed={moneyOpen} onClick={onMoney}><span>{t('p_money')}</span></button>
       {LATER.map(([k, n]) => (
         <button key={k} disabled title={t('later_title', { n })}>
           <span>{t(k)}</span><small>{t('later', { n })}</small>

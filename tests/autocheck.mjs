@@ -1,5 +1,5 @@
 // Runs the v0.7.1 Auto order check (web/src/autocheck.ts: smoke scenario,
-// order check, results scenario) on the WebAssembly core under Node:
+// order check, results scenario, v0.8.0 business weeks) on the WebAssembly core under Node:
 // node tests/autocheck.mjs [obj/wasm/hood.wasm] [out.json]
 // Prints each part's failures and the totals; exits 1 if any check fails.
 import { build } from '../web/node_modules/esbuild/lib/main.js';
@@ -18,7 +18,7 @@ const { instance } = await WebAssembly.instantiate(wasm, { env: { hs_host_error(
   throw new Error(`Ada core stopped: code ${code} line ${line}`);
 } } });
 const r = runAutoCheck(instance.exports);
-for (const [name, part] of [['smoke', r.smoke], ['order check', r.orderCheck], ['results', r.results]]) {
+for (const [name, part] of [['smoke', r.smoke], ['order check', r.orderCheck], ['results', r.results], ['business weeks', r.businessWeeks]]) {
   for (const row of part.rows) if (!row.ok) console.log(`FAIL ${name}: ${row.label}: ${row.got}  (1.2.91: ${row.want})`);
   console.log(`${name}: ${part.passed} passed, ${part.failed} failed`);
 }

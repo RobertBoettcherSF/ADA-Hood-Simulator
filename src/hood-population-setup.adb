@@ -1,3 +1,4 @@
+with Hood.Population.Books;
 with Hood.Population.Crews;
 package body Hood.Population.Setup is
 
@@ -957,6 +958,7 @@ package body Hood.Population.Setup is
 
       Top_Up (S, C, Main);
       Gangs (S, C, Main);
+      Hood.Population.Books.Open_All (S);   --  v0.8.0: the first week's books
       S.Rng_After_Setup := State (Main);
       S.Rng_After_Minute_1 := 0;
    end Populate;
