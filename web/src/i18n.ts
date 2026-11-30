@@ -163,6 +163,9 @@ const en7 = {
   job_lawyer: 'Sign on a lawyer instead of hoods', job_public: 'In public (louder, more fear)',
   d_smoke: 'Smoke test (one JSON)', d_smoke_note: 'Runs the step-7 smoke scenario on a fresh Standard game (seed 1932) and downloads one JSON file. The current game is replaced.',
   d_smoke_done: 'Smoke JSON downloaded ({ms} ms).',
+  d_auto: 'Auto order check', d_auto_note: 'Runs the smoke test, the order check and the results scenario on fresh games and downloads one JSON file with all three and a pass/fail count. The current game is replaced.',
+  d_auto_done: 'Auto order check downloaded: {passed} passed, {failed} failed ({ms} ms).',
+  g_wages_line: 'owed ${owed}, paid ${paid} ({rule})', wr_full: 'full', wr_half: 'half, cash short', wr_none: 'cash too low',
 };
 export type Key = keyof typeof en | keyof typeof en7;
 type BaseKey = keyof typeof en;

@@ -13,7 +13,10 @@ package Hood.Population.Damage with Preelaborate is
 
    procedure Start_Emergency
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;
-      B : Integer_32; Fire : Boolean; Culprit : Integer_32 := No_Id);
+      B : Integer_32; Fire : Boolean; Culprit : Integer_32 := No_Id;
+      Delay_S : Long_Float := 0.0);
+   --  Delay_S: seconds of the throw before the blaze starts (release plus
+   --  flight, presentationEvents.ts:2; buildingEmergency.ts:30).
    --  startBuildingEmergency: up to three inside flee (some die of it),
    --  bystanders recoil, police, firemen and a reporter come.
 

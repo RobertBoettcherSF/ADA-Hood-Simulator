@@ -65,7 +65,7 @@ package Hood.Population.Walk with Preelaborate is
 
    function Step
      (S : in out Population_State; C : Hood.City.City_State; I : Integer_32;
-      Traffic : Boolean) return Boolean;
+      Traffic : Boolean; Minutes : Long_Float := 1.0) return Boolean;
    --  stepRoute for one minute on foot: True on arrival (or with nowhere
    --  to go). With Traffic, he waits at a kerb for a gap.
 

@@ -1,0 +1,44 @@
+// v0.7.1: what F9 keeps about orders and wages (proposed). An order_given
+// action when an order goes in; per-order outcomes, the week's tallies and
+// wages owed against paid in week_settled.
+import { COUNT, Exports, GANG_FIELD, TABLE } from './core';
+import { Draft, Line, ORDER_DEFS, Reply, buildingName, crewName, readCrews, readLastWeek } from './orders';
+import { LAW_COUNT, P7, STATUSES, readCases } from './law';
+import { personName, readGangs } from './people';
+
+/** Owed against paid and the rule used: full, half, or none (cash too low). */
+export type WageRule = 'full' | 'half' | 'none';
+export function wageRule(owed: number, paid: number): WageRule {
+  return paid >= owed ? 'full' : paid === 0 ? 'none' : 'half';
+}
+
+export function orderGiven(core: Exports, d: Draft, r: Reply, gang: number) {
+  const crew = readCrews(core, gang).find(c => c.slot === d.crew);
+  const person = ORDER_DEFS[d.kind].target === 'person' && d.person >= 0;
+  return {
+    type: d.kind, ok: r.ok, crew: crew ? crewName(crew) : d.crew, men: d.manpower,
+    targets: person
+      ? [{ name: personName(core, d.person), index: d.person, ref_number: core.hs_get(TABLE.person, d.person, 0) }]
+      // Buildings: the index is also the site's place in the building list.
+      : d.buildings.map(b => ({ name: buildingName(core, b), index: b, ref_number: b })),
+    minute: core.hs_count(COUNT.minute), week: core.hs_count(COUNT.week),
+  };
+}
+
+export function weekOutcome(core: Exports, gang: number, failText: (l: Line) => string) {
+  const people = core.hs_count(COUNT.people);
+  let dead = 0, beaten = 0, arrested = 0;
+  for (let p = 0; p < people; p++) {
+    const s = STATUSES[core.hs_get(TABLE.person, p, P7.status)];
+    if (s === 'dead') dead++;
+    else if (s === 'beaten') beaten++;
+    else if (s === 'arrested' || s === 'onTrial' || s === 'jailed') arrested++;
+  }
+  return {
+    orders: readLastWeek(core, gang).map(o => ({ type: o.kind, state: o.state,
+      reason: o.fail.kind === 'L_None' ? '' : failText(o.fail), finished: o.finished })),
+    crimes: core.hs_count(LAW_COUNT.crimes), dead, beaten, arrested, cases: readCases(core).length,
+    wages: readGangs(core).map(g => ({ gang: g.id, owed: g.wagesOwed, paid: g.wages, rule: wageRule(g.wagesOwed, g.wages),
+      cash: core.hs_get(TABLE.gang, g.id, GANG_FIELD.cash) })),
+  };
+}

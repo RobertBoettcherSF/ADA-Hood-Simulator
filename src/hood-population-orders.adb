@@ -73,6 +73,8 @@ package body Hood.Population.Orders is
 
    Chase_Reroute_Move : constant Long_Float := 12.0;  --  constants.ts CHASE_REROUTE_MOVE
    Follow_Range : constant Long_Float := 24.0;
+   --  Throw release plus flight in seconds (presentationEvents.ts:2).
+   Throw_Delay : constant Long_Float := 1.6 + 0.65;
    --  v0.7.1 (proposed): a man at work on a walking target keeps working
    --  while he is within this distance (1.2.91 stops at 12 m).
 
@@ -2113,7 +2115,8 @@ package body Hood.Population.Orders is
             Law.Record_Crime (S, C, Main, G, Lead, C_Torch, Here.X, Here.Y, Building => B,
                               Is_Public => O.Is_Public);
             if Ok then
-               Damage.Start_Emergency (S, C, Main, B, Fire => True, Culprit => Lead);
+               Damage.Start_Emergency (S, C, Main, B, Fire => True, Culprit => Lead,
+                                       Delay_S => Throw_Delay);
                Law.Blast_Fear (S, C, G, B, 200);
                Damage.Burn_Building (S, C, B);
                Kit.Effect (S, E_Fire, No_Id, No_Id, Here.X, Here.Y, B);
@@ -2146,7 +2149,8 @@ package body Hood.Population.Orders is
             Law.Record_Crime (S, C, Main, G, Lead, C_Bomb, Here.X, Here.Y, Building => B,
                               Is_Public => O.Is_Public);
             if Ok then
-               Damage.Start_Emergency (S, C, Main, B, Fire => False, Culprit => Lead);
+               Damage.Start_Emergency (S, C, Main, B, Fire => False, Culprit => Lead,
+                                       Delay_S => Throw_Delay);
                Law.Blast_Fear (S, C, G, B, 400);
                Damage.Destroy_Building (S, C, B);
                Kit.Effect (S, E_Explosion, No_Id, No_Id, Here.X, Here.Y, B);

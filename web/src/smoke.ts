@@ -34,13 +34,13 @@ export interface SmokeWeek { week: number; draws: number; cash: number; orders: 
 const MESSAGES = 65;   // ORDER_COUNT.messages
 
 // 1.2.91 numbers its live buildings in order; here the n-th live building.
-function siteOf(core: Exports, rank: number): number {
+export function siteOf(core: Exports, rank: number): number {
   let n = -1;
   for (let b = 0; b < 40000; b++) if (core.hs_get(TABLE.building, b, 6) === 0 && ++n === rank) return b;
   return -1;
 }
 // A person by 1.2.91's number (F_P_Id).
-function personOf(core: Exports, id: number): number {
+export function personOf(core: Exports, id: number): number {
   const n = core.hs_count(COUNT.people);
   for (let p = 0; p < n; p++) if (core.hs_get(TABLE.person, p, 0) === id) return p;
   return -1;
@@ -51,7 +51,12 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
   const weekMs: number[] = [];
   const weeks: SmokeWeek[] = [];
   const setup: Record<string, string | number> = {};
+  // v0.7.1: a crew keeps working on a walking man within the follow range
+  // (DESIGN 6.6, a deviation), so the week-1 assault on a walking citizen now
+  // succeeds and what follows from it is shown for information.
+  const DEVIATES = /^week 1: assault (state|reason)$|^week \d: crimes on file$|^week 2: kill reason$/;
   const add = (label: string, got: string | number, want: string | number, mode: CheckRow['mode'] = 'exact') => {
+    if (mode !== 'info' && DEVIATES.test(label)) { mode = 'info'; label += ' (v0.7.1 follow range)'; }
     const g = String(got), w = String(want);
     const ok = mode === 'info' ? true : mode === '20%'
       ? Math.abs(Number(got) - Number(want)) <= 0.2 * Math.abs(Number(want)) : g === w;

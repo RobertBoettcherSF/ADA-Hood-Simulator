@@ -455,7 +455,7 @@ package body Hood.Population.Walk is
 
    function Step
      (S : in out Population_State; C : Hood.City.City_State; I : Integer_32;
-      Traffic : Boolean) return Boolean
+      Traffic : Boolean; Minutes : Long_Float := 1.0) return Boolean
    is
       pragma Unreferenced (C);
       P : Person_Rec renames S.People (I);
@@ -469,7 +469,7 @@ package body Hood.Population.Walk is
          return True;
       end if;
       P.Halted := False;
-      Budget := (if Car then Drive_Pace (S, I) else Speed (S, I));
+      Budget := (if Car then Drive_Pace (S, I) else Speed (S, I)) * Minutes;
       --  Mid-block on foot: one step toward the next corner, almost always
       --  still short of it (movement.ts:381-394).
       if not Car and then P.Path_Len > 0 then

@@ -589,7 +589,7 @@ package body Hood.Population.Transport is
 
    function Step_Person
      (S : in out Population_State; C : Hood.City.City_State; I : Integer_32;
-      Traffic : Boolean) return Boolean
+      Traffic : Boolean; Minutes : Long_Float := 1.0) return Boolean
    is
       V : constant Integer_32 := S.People (I).Vehicle;
       Arrived : Boolean;
@@ -600,7 +600,7 @@ package body Hood.Population.Transport is
          Sync (S, V);
          return not S.People (I).Walking;
       end if;
-      Arrived := Walk.Step (S, C, I, Traffic);
+      Arrived := Walk.Step (S, C, I, Traffic, Minutes);
       if V = No_Id then
          return Arrived;
       end if;

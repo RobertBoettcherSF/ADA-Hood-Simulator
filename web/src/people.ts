@@ -51,7 +51,7 @@ export interface Gang {
   id: number; colour: number; name: string; player: boolean; profile: number; boss: number; cash: number;
   office: number; officeLot: number; front: number; frontType: number; manager: number; lieutenant: number;
   crew: number[]; pool: number[]; pistols: number; coupes: number; crewPistols: number; crewCoupes: number;
-  wages: number; eliminated: boolean; offered: string[]; protectedCount: number; arms: number[];
+  wages: number; wagesOwed: number; eliminated: boolean; offered: string[]; protectedCount: number; arms: number[];
 }
 
 export function readGangs(core: Exports): Gang[] {
@@ -69,10 +69,11 @@ export function readGangs(core: Exports): Gang[] {
       front, frontType: front >= 0 ? core.hs_get(TABLE.building, front, BUILDING_FIELD.type) : -1,
       manager: f(GANG_FIELD.manager), lieutenant: f(GANG_FIELD.lieutenant), crew, pool,
       pistols: f(GANG_FIELD.pistols), coupes: f(GANG_FIELD.coupes), crewPistols: f(GANG_FIELD.crewPistols),
-      crewCoupes: f(GANG_FIELD.crewCoupes), wages: f(GANG_FIELD.wages), eliminated: f(GANG_FIELD.eliminated) === 1,
+      crewCoupes: f(GANG_FIELD.crewCoupes), wages: f(GANG_FIELD.wages), wagesOwed: f(58), eliminated: f(GANG_FIELD.eliminated) === 1,
       offered: [1, 2, 3, 4].map(o => STANCES[f(GANG_FIELD.offered + o)] ?? 'peace'),
       protectedCount: 0,
       arms: [0, 1, 2, 3, 4, 5].map(k => f(50 + k)),   // item 7: F_G_Arms + Weapon_Kind'Pos
+      // v0.7.1: wagesOwed is F_G_Wages_Owed (58, proposed).
     });
   }
   return gangs;

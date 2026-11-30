@@ -90,7 +90,7 @@ package Hood.Population.Transport with Preelaborate is
    --  streets (a passenger only follows his driver).
    function Step_Person
      (S : in out Population_State; C : Hood.City.City_State; I : Integer_32;
-      Traffic : Boolean) return Boolean;
+      Traffic : Boolean; Minutes : Long_Float := 1.0) return Boolean;
    --  movement.ts stepPerson with the car's bookkeeping (afterTransportStep).
 
    procedure Dismount (S : in out Population_State; I : Integer_32);

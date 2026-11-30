@@ -6,6 +6,7 @@ import { CLASSES, City, DISTRICTS, EMPTY_LAND, FACES } from '../city';
 import { MINUTES_PER_DAY, MINUTES_PER_WEEK } from '../core';
 import { Key, Lang, translate } from '../i18n';
 import { Clock, Gang, Person } from '../people';
+import { wageRule } from '../weekLog';
 import { GANG_COLOURS } from '../street/scene';
 import { CHURCH_NAMES, PARK_NAMES, SKILLS, TYPE_NAMES } from '../tables';
 
@@ -179,7 +180,7 @@ export function GangPanel({ gangs, t, names, onPerson, onClose }: {
             <div><dt>{t('g_manager')}</dt><dd>{man(g.manager)}</dd></div>
             <div><dt>{t('g_front')}</dt><dd>{TYPE_NAMES[g.frontType] ?? '—'}</dd></div>
             <div><dt>{t('g_cash')}</dt><dd>${g.cash.toLocaleString()}</dd></div>
-            <div><dt>{t('g_wages')}</dt><dd>${g.wages.toLocaleString()}</dd></div>
+            <div><dt>{t('g_wages')}</dt><dd>{t('g_wages_line', { owed: g.wagesOwed.toLocaleString(), paid: g.wages.toLocaleString(), rule: t(`wr_${wageRule(g.wagesOwed, g.wages)}` as Key) })}</dd></div>
           </dl>
           <p className="sum">{t('g_kit', { p: g.pistols, c: g.coupes, cp: g.crewPistols, cc: g.crewCoupes })}</p>
           {g.arms && <p className="sum">{t('g_arms', { list: g.arms.map((n, k) => n ? `${n} × ${t(`w_${k}` as Key)}` : '').filter(Boolean).join(', ') || '—' })}</p>}

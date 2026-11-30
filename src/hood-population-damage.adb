@@ -1,3 +1,4 @@
+with Interfaces;
 with Hood.Floats;
 with Hood.Tables;
 with Hood.Population.Kit;
@@ -120,7 +121,8 @@ package body Hood.Population.Damage is
 
    procedure Start_Emergency
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;
-      B : Integer_32; Fire : Boolean; Culprit : Integer_32 := No_Id)
+      B : Integer_32; Fire : Boolean; Culprit : Integer_32 := No_Id;
+      Delay_S : Long_Float := 0.0)
    is
       L : Hood.City.Lot_Rec renames C.Lots (C.Buildings (B).Lot);
       Blk : constant Integer_32 := C.Buildings (B).Block;
@@ -130,7 +132,7 @@ package body Hood.Population.Damage is
       RH : constant Long_Float := Long_Float (Block_Rect_H (C.Blocks (Blk)));
       PX, PY : Long_Float;
       NX, NY : Long_Float := 0.0;
-      Start : constant Long_Float := Long_Float (S.Minute);
+      Start : constant Long_Float := Long_Float (S.Minute) + Delay_S * Minutes_Per_Second;
       Residents : array (1 .. 3) of Integer_32 := [others => No_Id];
       NRes : Integer := 0;
       Burning : Integer_32 := No_Id;
@@ -141,7 +143,13 @@ package body Hood.Population.Damage is
    begin
       Hood.Population.Walk.Door (S, C, B, PX, PY);
       declare
-         F : constant Hood.Tables.Facing := L.Face;
+         --  lot.facing when the city has one, else from the door against
+         --  the lot centre (buildingEmergency.ts:27-28).
+         F : constant Hood.Tables.Facing :=
+           (if not C.Standard then L.Face
+            elsif abs (PX - L.CX) > abs (PY - L.CY) then
+              (if PX < L.CX then Hood.Tables.West else Hood.Tables.East)
+            elsif PY < L.CY then Hood.Tables.North else Hood.Tables.South);
       begin
          case F is
             when Hood.Tables.East  => NX := 1.0;
@@ -336,7 +344,16 @@ package body Hood.Population.Damage is
             end if;
          end loop;
          while Firemen < 2 loop
-            Hood.Population.Setup.Create (S, Main, R_Firefighter, HX, HY, Idx, Female => 0);
+            declare
+               Before : constant Interfaces.Unsigned_32 := Hood.Random.State (Main);
+            begin
+               Hood.Population.Setup.Create (S, Main, R_Firefighter, HX, HY, Idx, Female => 0);
+               --  Create draws straight from the generator; count them here
+               --  (each draw adds 16#6D2B_79F5# to the state, whose inverse
+               --  mod 2**32 is 16#DC58_AA5D#).
+               S.Draws_This_Week := S.Draws_This_Week
+                 + Integer_32 ((Hood.Random.State (Main) - Before) * 16#DC58_AA5D#);
+            end;
             exit when Idx = No_Id;
             Firemen := Firemen + 1;
          end loop;
@@ -483,7 +500,8 @@ package body Hood.Population.Damage is
                         Hood.Population.Transport.Set_Destination (S, C, P, I.BX, I.BY);
                      end if;
                   elsif S.People (P).Walking and then Now > I.Start
-                    and then Hood.Population.Transport.Step_Person (S, C, P, Traffic => True)
+                    and then Hood.Population.Transport.Step_Person
+                      (S, C, P, Traffic => True, Minutes => Long_Float'Min (1.0, Now - I.Start))
                   then
                      if I.Stage = 2 then
                         I.Used := False;

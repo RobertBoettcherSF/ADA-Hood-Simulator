@@ -21,7 +21,9 @@ import { runSmoke } from '../smoke';
 import { StartMenu } from './StartMenu';
 import { CMD, CREW_FIELD, Draft, ORDER_DEFS, ORDER_TABLE, Order, Reply, buildingName, buildingOfLot, cityVersion, command, crewName, newDraft,
   placeName, playerGang, readMessages, readStreets } from '../orders';
-import { TextContext, replyText } from '../orderText';
+import { TextContext, lineText, replyText } from '../orderText';
+import { orderGiven, wageRule, weekOutcome } from '../weekLog';
+import { runAutoCheck } from '../autocheck';
 import { CheckResult, runOrderCheck } from '../orderCheck';
 import { TYPE_NAMES } from '../tables';
 import { GANG_COLOURS } from '../street/scene';
@@ -66,6 +68,7 @@ export function App() {
   const [focus, setFocus] = useState<{ x: number; y: number; n: number } | null>(null);
   const [tickNo, setTickNo] = useState(0);
   const carry = useRef(0);
+  const xRef = useRef<TextContext>(null as unknown as TextContext);
   // Item 5: the start menu, the crews drawer, the job card and the city's version.
   const [menu, setMenu] = useState(true);
   const [started, setStarted] = useState(false);
@@ -142,7 +145,7 @@ export function App() {
         if (core.hs_count(COUNT.phase) === 0) {
           setStateHash(core.hs_state_hash());
           logEvent('week_settled', { week: core.hs_count(COUNT.week) - 1, draws: core.hs_count(COUNT.drawsWeek),
-            wages: readGangs(core).map(g => g.wages), state_hash: core.hs_state_hash() >>> 0 });
+            ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l)), state_hash: core.hs_state_hash() >>> 0 });
           chime(sound, 523.25);
           return;
         }
@@ -165,8 +168,8 @@ export function App() {
     const ms = Math.round(performance.now() - t0);
     refreshPeople(core); setStateHash(core.hs_state_hash());
     logAction('finish_week', week);
-    logEvent('week_settled', { week, ms, draws: core.hs_count(COUNT.drawsWeek), wages: readGangs(core).map(g => g.wages),
-      state_hash: core.hs_state_hash() >>> 0 });
+    logEvent('week_settled', { week, ms, draws: core.hs_count(COUNT.drawsWeek),
+      ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l)), state_hash: core.hs_state_hash() >>> 0 });
     chime(sound, 523.25);
   };
   const showPerson = useCallback((p: number) => {
@@ -244,6 +247,7 @@ export function App() {
     crew: s => (core ? crewName({ nameFirst: core.hs_get(ORDER_TABLE.crews, s, CREW_FIELD.nameFirst) }) : String(s)),
     type: k => TYPE_NAMES[k] ?? '?',
   }), [lang, core, city, streets, gangs, t]);
+  xRef.current = x;
   const lotCentre = useCallback((b: number) => {
     if (!core || !city) return null;
     const l = city.lots[core.hs_get(3, b, 0)];
@@ -310,6 +314,23 @@ export function App() {
     logEvent('smoke_test', { passed: r.passed, failed: r.failed, week_ms: r.weekMs });
     start(core, seed, size);
   };
+  // v0.7.1: smoke, order check and the results scenario in one JSON file.
+  const runAuto = () => {
+    if (!core || !city) return;
+    const seed = city.seed, size = sizeOf(city);
+    logAction('auto_check');
+    const t0 = performance.now();
+    const r = runAutoCheck(core);
+    const blob = new Blob([JSON.stringify({ stamp: STAMP, ...r }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'ada-hood-autocheck.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setSmokeNote(t('d_auto_done', { passed: r.passed, failed: r.failed, ms: Math.round(performance.now() - t0) }));
+    logEvent('auto_check', { passed: r.passed, failed: r.failed });
+    start(core, seed, size);
+  };
   const runCheck = () => {
     if (!core || !city) return;
     const seed = city.seed, size = sizeOf(city);
@@ -335,7 +356,7 @@ export function App() {
       city: city ? { w: city.w, h: city.h, seed: city.seed, city_hash: city.cityHash, structure_hash: city.structureHash,
         rng_after_city: city.rngAfter, counts: city.counts, matches_reference: cityReference(city) !== null } : null,
       selected_lot: lot, selected_person: person, view, step2: step2 ? step2Matches(step2) : null,
-      week: clock, speed, gangs: gangs.map(g => ({ id: g.id, name: g.name, cash: g.cash, wages: g.wages, crew: g.crew.length, pool: g.pool.length })),
+      week: clock, speed, gangs: gangs.map(g => ({ id: g.id, name: g.name, cash: g.cash, wages: g.wages, wages_owed: g.wagesOwed, wage_rule: wageRule(g.wagesOwed, g.wages), crew: g.crew.length, pool: g.pool.length })),
       people: core ? { count: core.hs_count(COUNT.people), hashes: [1, 2, 3, 4].map(k => core.hs_population_hash(k) >>> 0),
         rng_after_setup: (core.hs_count(COUNT.setupLow) | (core.hs_count(COUNT.setupHigh) << 16)) >>> 0,
         rng_after_minute_1: (core.hs_count(COUNT.m1Low) | (core.hs_count(COUNT.m1High) << 16)) >>> 0 } : null,
@@ -388,7 +409,7 @@ export function App() {
         <JobCard t={t} x={x} core={core} crews={ordersView.crews} draft={job} setDraft={setJob}
           selectedBuilding={lot >= 0 ? buildingOfLot(core, city, lot) : -1} selectedBlock={city.lots[lot]?.block ?? -1}
           selectedPerson={person}
-          onIssued={r => { changed(r); setJob(null); }} onClose={() => setJob(null)} />
+          onIssued={r => { if (core && job) logAction('order_given', orderGiven(core, job, r, playerGang(core))); changed(r); setJob(null); }} onClose={() => setJob(null)} />
       )}
       {toast && <p className="toast" role="status" onClick={() => setToast('')}>{toast}</p>}
       {selectedPerson && core && (() => {
@@ -434,7 +455,7 @@ export function App() {
 
       {debug && <DebugDrawer t={t} stamp={STAMP} buildId={core?.hs_build_id() ?? null} stateHash={stateHash} step2={step2} city={city} core={core}
         onClose={() => setDebug(false)} onSound={() => { logAction('test_sound'); chime(sound); }} onCrash={crash}
-        orderCheck={orderCheck} onOrderCheck={runCheck} onSmoke={runSmokeJson} smokeNote={smokeNote} />}
+        orderCheck={orderCheck} onOrderCheck={runCheck} onSmoke={runSmokeJson} onAuto={runAuto} smokeNote={smokeNote} />}
 
       {menu && (
         <StartMenu t={t} canContinue={started && !!city} ready={!!core}
