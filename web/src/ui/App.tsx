@@ -145,7 +145,7 @@ export function App() {
         if (core.hs_count(COUNT.phase) === 0) {
           setStateHash(core.hs_state_hash());
           logEvent('week_settled', { week: core.hs_count(COUNT.week) - 1, draws: core.hs_count(COUNT.drawsWeek),
-            ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l)), state_hash: core.hs_state_hash() >>> 0 });
+            ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l), b => xRef.current.place(b)), state_hash: core.hs_state_hash() >>> 0 });
           chime(sound, 523.25);
           return;
         }
@@ -169,7 +169,7 @@ export function App() {
     refreshPeople(core); setStateHash(core.hs_state_hash());
     logAction('finish_week', week);
     logEvent('week_settled', { week, ms, draws: core.hs_count(COUNT.drawsWeek),
-      ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l)), state_hash: core.hs_state_hash() >>> 0 });
+      ...weekOutcome(core, playerGang(core), l => lineText(xRef.current, l), b => xRef.current.place(b)), state_hash: core.hs_state_hash() >>> 0 });
     chime(sound, 523.25);
   };
   const showPerson = useCallback((p: number) => {

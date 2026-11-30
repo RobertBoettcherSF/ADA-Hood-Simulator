@@ -289,6 +289,7 @@ package body Hood.Population.Week is
       S.Phase := Week_Running;
       S.Minute := 0;
       S.Draws_This_Week := 0;
+      S.Beaten_This_Week := 0;
       S.Message_Count := 0;
       S.Log_Count := 0;  --  sim.ts:171: the week log starts afresh
       Hood.Population.Orders.Begin_Week (S, C);

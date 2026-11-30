@@ -461,6 +461,7 @@ package body Hood.Host_ABI is
          when Count_Effect_Seq => return World.People.Effect_Seq;
          when Count_Fbi_Zeal => return World.People.Fbi_Zeal;
          when Count_Crimes => return World.People.Crime_Count;
+         when Count_Beaten_Week => return World.People.Beaten_This_Week;
          when Count_Walking =>
             for I in 0 .. World.People.Count - 1 loop
                N := N + B2I (World.People.People (I).Walking);

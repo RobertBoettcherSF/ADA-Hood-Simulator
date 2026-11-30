@@ -791,6 +791,7 @@ package body Hood.Population.Setup is
       S.Minute := 0;
       S.Game_Over := False;
       S.Draws_This_Week := 0;
+      S.Beaten_This_Week := 0;
       for K in Integer_32 range 0 .. C.Building_Count - 1 loop
          S.Extra (K) := (Owner_Gang | Protect_Gang => 0,
                          Protect_Weekly | Protect_Base | Collected_Week => 0,

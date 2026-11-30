@@ -13,48 +13,46 @@ import { readCity } from './city';
 import { CMD, CREW_FIELD, ORDER_TABLE, OrderKind, buildingName, command, crewName, issueDraft, newDraft, personName, placeName,
   playerGang, readCrews, readLastWeek, readStreets } from './orders';
 import { TextContext, lineText } from './orderText';
-import { LAW_COUNT, P7, STATUSES, readCases } from './law';
+import { CRIME_FIELD, CRIME_KINDS, CRIME_TABLE, LAW_COUNT, P7, STATUSES, readCases, readCrimeList, siteRank } from './law';
 import { NAMES, TYPE_NAMES } from './tables';
 import { CheckRow } from './orderCheck';
 import { personOf, siteOf } from './smoke';
 import { readGangs } from './people';
 
-export const CRIME_TABLE = 19;     // Table_Crime (src/hood-host_abi.ads)
-const CRIME_FIELD = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, reported: 8, risk: 10 } as const;
-const CRIME_KINDS = ['bribe', 'extort', 'intimidate', 'kidnap', 'raid', 'ambush', 'assault', 'streetAssault', 'bomb', 'kill',
-  'streetKill', 'smashUp', 'torch', 'shootout', 'illegalBusiness', 'taxEvasion', 'racketeering'];
 const BUILDING_STATES = ['trading', 'ceased', 'damaged', 'destroyed', 'empty'];
 const PR_STATE = 10;               // F_Pr_State
 
 type Crime = [string, number | null, number | null, number, number, boolean, number];
 interface Ref { kind: OrderKind; person?: number; site?: number; men: number; state: string; fail: string; results: string[]; fin: number;
-  outcome: string; hp: number | null; crimes: Crime[]; crew: string[]; cases: number; draws: number; cash: number }
+  outcome: string; hp: number | null; crimes: Crime[]; crew: string[]; cases: number; draws: number; cash: number;
+  beatenWeek: number; hpEnd: number | null }
 // The private 1.2.91 run (numbers only): people by 1.2.91 number, sites by live-building rank.
 const REF: Ref[] = [
   { kind: 'kill', person: 9577, men: 4, state: 'done', fail: '', results: ['Marlene Capone is dead.'], fin: 431, outcome: 'dead', hp: 0,
     crimes: [['kill', 9577, null, 17616, 1, true, 314]], crew: ['17616:active:16', '17619:active:0', '17615:active:0', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 252864, cash: 3245 },
+    cases: 0, draws: 252864, cash: 3245, beatenWeek: 0, hpEnd: 0 },
   { kind: 'assault', person: 9699, men: 4, state: 'done', fail: '', results: ['Otto Rizzo took a beating.'], fin: 340, outcome: 'active', hp: 55,
     crimes: [['assault', 9699, null, 17615, 0, false, 174]], crew: ['17616:active:0', '17619:active:0', '17615:active:0', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 253395, cash: 3281 },
+    cases: 0, draws: 253395, cash: 3281, beatenWeek: 1, hpEnd: 90 },
   { kind: 'smashUp', site: 1584, men: 4, state: 'done', fail: '', results: ['Wrecked Residences on Cermak St at Paulina Ave.'], fin: 150, outcome: 'damaged', hp: null,
     crimes: [['smashUp', null, 1584, 17615, 0, false, 147]], crew: ['17616:active:0', '17619:active:0', '17615:active:2', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 253317, cash: 3248 },
+    cases: 0, draws: 253317, cash: 3248, beatenWeek: 0, hpEnd: null },
   { kind: 'bomb', site: 1584, men: 4, state: 'done', fail: '', results: ['Residences on Cermak St at Paulina Ave is a pile of rubble.'], fin: 150, outcome: 'destroyed', hp: null,
     crimes: [['bomb', null, 1584, 17616, 0, false, 234]], crew: ['17616:active:4', '17619:active:0', '17615:active:0', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 252871, cash: 2752 },
+    cases: 0, draws: 252871, cash: 2752, beatenWeek: 0, hpEnd: null },
   { kind: 'torch', site: 1584, men: 4, state: 'done', fail: '', results: ['Put Residences on Cermak St at Paulina Ave to the torch.'], fin: 149, outcome: 'damaged', hp: null,
     crimes: [['torch', null, 1584, 17616, 0, false, 189]], crew: ['17616:active:3', '17619:active:0', '17615:active:0', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 253164, cash: 3253 },
+    cases: 0, draws: 253164, cash: 3253, beatenWeek: 0, hpEnd: null },
   { kind: 'bribe', person: 9700, men: 4, state: 'done', fail: '', results: ['Frank Winslow took the money.'], fin: 28, outcome: 'bribed', hp: 100,
     crimes: [], crew: ['17616:active:0', '17619:active:0', '17615:active:0', '17617:active:0', '17618:active:0'],
-    cases: 0, draws: 251594, cash: 2622 },
+    cases: 0, draws: 251594, cash: 2622, beatenWeek: 0, hpEnd: 100 },
 ];
 // The deviation case: 1.2.91 never reaches him in the week (DESIGN 6.6 table).
 const WALKING = { kind: 'kill' as OrderKind, person: 11216, men: 2, ref: 'failed: There was not enough time in the week to perform the order.' };
 
 export interface ResultsCase { kind: string; target: string; state: string; fail: string; results: string[]; fin: number; outcome: string;
-  hp: number | null; crimes: Crime[]; crew: string[]; cases: number; draws: number; cash: number }
+  hp: number | null; crimes: Crime[]; crew: string[]; cases: number; draws: number; cash: number;
+  beatenWeek: number; hpEnd: number | null; crimeList: string[] }
 export interface ResultsResult { schema: string; rows: CheckRow[]; passed: number; failed: number; cases: ResultsCase[]; weekMs: number[] }
 
 export function runResults(core: Exports, now: () => number = () => performance.now()): ResultsResult {
@@ -83,7 +81,7 @@ export function runResults(core: Exports, now: () => number = () => performance.
     const t0 = now();
     core.hs_tick(2399);                     // the fate is read before the week's end resets it
     const idOf = (q: number) => (q >= 0 ? core.hs_get(TABLE.person, q, 0) : null);
-    const rankOf = (q: number) => { if (q < 0) return null; let n = 0; for (let k = 0; k < q; k++) if (core.hs_get(TABLE.building, k, 6) === 0) n++; return n; };
+    const rankOf = (q: number) => (q < 0 ? null : siteRank(core, q));
     const st = (q: number) => STATUSES[core.hs_get(TABLE.person, q, P7.status)] ?? '?';
     const outcome = kind === 'bribe' ? (core.hs_get(TABLE.person, p, P7.bribedBy) === G ? 'bribed' : 'not bribed')
       : p >= 0 ? st(p) : BUILDING_STATES[core.hs_get(TABLE.premises, b, PR_STATE)] ?? '?';
@@ -97,13 +95,16 @@ export function runResults(core: Exports, now: () => number = () => performance.
         f(CRIME_FIELD.witnesses), f(CRIME_FIELD.reported) === 1, f(CRIME_FIELD.risk)]);
     }
     const nCases = readCases(core).length;
+    const beatenWeek = core.hs_count(LAW_COUNT.beatenWeek);
+    const crimeList = readCrimeList(core, q => personName(core, q), q => placeName(core, city, streets, q)).map(c => `${c.text} (${c.key})`);
     core.hs_finish_week();
+    const hpEnd = p >= 0 ? core.hs_get(TABLE.person, p, P7.hp) : null;
     weekMs.push(Math.round(now() - t0));
     const o = readLastWeek(core, G)[0];
     return { kind, target: p >= 0 ? `${personName(core, p)} #${person}` : `${buildingName(core, b)} (${site})`,
       state: o ? o.state : r.ok ? 'missing' : `refused ${r.kind}`, fail: o && o.fail.kind !== 'L_None' ? lineText(x, o.fail) : '',
       results: o ? o.results.map(l => lineText(x, l)) : [], fin: o ? o.finished : -1, outcome, hp, crimes, crew: crewMen, cases: nCases,
-      draws: core.hs_count(COUNT.drawsWeek), cash: core.hs_get(TABLE.gang, G, GANG_FIELD.cash) };
+      draws: core.hs_count(COUNT.drawsWeek), cash: core.hs_get(TABLE.gang, G, GANG_FIELD.cash), beatenWeek, hpEnd, crimeList };
   };
   for (const ref of REF) {
     const got = play(ref.kind, ref.person, ref.site, ref.men);
@@ -114,7 +115,11 @@ export function runResults(core: Exports, now: () => number = () => performance.
     add(`${n}: results`, got.results.join(' | '), ref.results.join(' | '));
     add(`${n}: finished at minute`, got.fin, ref.fin);
     add(`${n}: target`, got.outcome, ref.outcome);
-    if (ref.hp != null) add(`${n}: target health`, got.hp ?? '-', ref.hp);
+    if (ref.hp != null) add(`${n}: target health at minute 2,399`, got.hp ?? '-', ref.hp);
+    if (ref.hpEnd != null) add(`${n}: target health at week end`, got.hpEnd ?? '-', ref.hpEnd);
+    add(`${n}: beaten this week`, got.beatenWeek, ref.beatenWeek);
+    add(`${n}: crimes listed`, got.crimeList.join('; ') || '-',
+      ref.crimes.map(c => `${c[0]}${c[1] != null ? ` #${c[1]}` : c[2] != null ? ` site ${c[2]}` : ''}`).join('; ') || '-', 'info');
     add(`${n}: crimes on file`, got.crimes.length, ref.crimes.length);
     ref.crimes.forEach((rc, i) => {
       const gc = got.crimes[i];
@@ -134,6 +139,8 @@ export function runResults(core: Exports, now: () => number = () => performance.
   add(`${n}: target`, w.outcome, 'dead');
   add(`${n}: state`, w.state, 'done');
   add(`${n}: crimes on file`, w.crimes.length > 0 ? 'yes' : 'no', 'yes');
+  add(`${n}: target health at week end`, w.hpEnd ?? '-', 0);
+  add(`${n}: crimes listed`, w.crimeList.join('; ') || '-', '-', 'info');
   add(`${n}: 1.2.91 for the same order`, WALKING.ref, '-', 'info');
   const failed = rows.filter(r => !r.ok).length;
   return { schema: 'ada-hood-results/1', rows, passed: rows.length - failed, failed, cases, weekMs };

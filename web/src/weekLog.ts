@@ -3,7 +3,7 @@
 // wages owed against paid in week_settled.
 import { COUNT, Exports, GANG_FIELD, TABLE } from './core';
 import { Draft, Line, ORDER_DEFS, Reply, buildingName, crewName, readCrews, readLastWeek } from './orders';
-import { LAW_COUNT, P7, STATUSES, readCases } from './law';
+import { LAW_COUNT, P7, STATUSES, readCases, readCrimeList } from './law';
 import { personName, readGangs } from './people';
 
 /** Owed against paid and the rule used: full, half, or none (cash too low). */
@@ -25,19 +25,23 @@ export function orderGiven(core: Exports, d: Draft, r: Reply, gang: number) {
   };
 }
 
-export function weekOutcome(core: Exports, gang: number, failText: (l: Line) => string) {
+export function weekOutcome(core: Exports, gang: number, failText: (l: Line) => string, place: (b: number) => string) {
   const people = core.hs_count(COUNT.people);
-  let dead = 0, beaten = 0, arrested = 0;
+  let dead = 0, arrested = 0;
   for (let p = 0; p < people; p++) {
     const s = STATUSES[core.hs_get(TABLE.person, p, P7.status)];
     if (s === 'dead') dead++;
-    else if (s === 'beaten') beaten++;
     else if (s === 'arrested' || s === 'onTrial' || s === 'jailed') arrested++;
   }
   return {
+    // v0.7.2: an assault or kill target's health after the week's end.
     orders: readLastWeek(core, gang).map(o => ({ type: o.kind, state: o.state,
-      reason: o.fail.kind === 'L_None' ? '' : failText(o.fail), finished: o.finished })),
-    crimes: core.hs_count(LAW_COUNT.crimes), dead, beaten, arrested, cases: readCases(core).length,
+      reason: o.fail.kind === 'L_None' ? '' : failText(o.fail), finished: o.finished,
+      ...((o.kind === 'assault' || o.kind === 'kill') && o.person >= 0
+        ? { target: personName(core, o.person), target_health: core.hs_get(TABLE.person, o.person, P7.hp) } : {}) })),
+    crimes: core.hs_count(LAW_COUNT.crimes),
+    crime_list: readCrimeList(core, q => personName(core, q), place).map(c => c.text),
+    dead, beaten_this_week: core.hs_count(LAW_COUNT.beatenWeek), arrested, cases: readCases(core).length,
     wages: readGangs(core).map(g => ({ gang: g.id, owed: g.wagesOwed, paid: g.wages, rule: wageRule(g.wagesOwed, g.wages),
       cash: core.hs_get(TABLE.gang, g.id, GANG_FIELD.cash) })),
   };

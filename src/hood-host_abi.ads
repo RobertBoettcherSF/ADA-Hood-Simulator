@@ -124,6 +124,7 @@ package Hood.Host_ABI is
    Count_Effect_Seq  : constant := 115; --  effects ever made (Table_Effect index = seq mod 256)
    Count_Fbi_Zeal    : constant := 116; --  -1 before the bureau takes an interest
    Count_Crimes      : constant := 117; --  crimes on file
+   Count_Beaten_Week : constant := 118; --  v0.7.2 (proposed): knock-downs this week
 
    function City_Count (What : Integer_32) return Integer_32
      with Export, Convention => C, External_Name => "hs_count";

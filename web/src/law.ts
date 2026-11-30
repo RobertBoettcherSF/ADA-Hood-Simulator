@@ -4,7 +4,32 @@
 import { COUNT, Exports, TABLE } from './core';
 import { ROLES } from './tables';
 
-export const LAW_COUNT = { cases: 114, effectSeq: 115, fbiZeal: 116, crimes: 117 } as const;
+export const LAW_COUNT = { cases: 114, effectSeq: 115, fbiZeal: 116, crimes: 117, beatenWeek: 118 } as const;
+
+// Table_Crime (v0.7.1) and its kinds; beatenWeek is Count_Beaten_Week (v0.7.2), both proposed.
+export const CRIME_TABLE = 19;
+export const CRIME_FIELD = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, reported: 8, risk: 10 } as const;
+export const CRIME_KINDS = ['bribe', 'extort', 'intimidate', 'kidnap', 'raid', 'ambush', 'assault', 'streetAssault', 'bomb', 'kill',
+  'streetKill', 'smashUp', 'torch', 'shootout', 'illegalBusiness', 'taxEvasion', 'racketeering'];
+/** A building's place among the live buildings (1.2.91's site numbering). */
+export function siteRank(core: Exports, b: number): number {
+  let n = 0;
+  for (let k = 0; k < b; k++) if (core.hs_get(TABLE.building, k, 6) === 0) n++;
+  return n;
+}
+export interface CrimeItem { kind: string; victim: string | null; site: string | null; key: string; text: string }
+/** v0.7.2: each crime on file by kind and name; key uses 1.2.91 numbers (#person, site rank). */
+export function readCrimeList(core: Exports, person: (p: number) => string, building: (b: number) => string): CrimeItem[] {
+  const out: CrimeItem[] = [];
+  for (let k = 1; k <= core.hs_count(LAW_COUNT.crimes); k++) {
+    const f = (n: number) => core.hs_get(CRIME_TABLE, k, n);
+    const kind = CRIME_KINDS[f(CRIME_FIELD.kind)] ?? '?', v = f(CRIME_FIELD.victim), b = f(CRIME_FIELD.building);
+    const victim = v >= 0 ? person(v) : null, site = b >= 0 ? building(b) : null;
+    const key = `${kind}${v >= 0 ? ` #${core.hs_get(TABLE.person, v, 0)}` : b >= 0 ? ` site ${siteRank(core, b)}` : ''}`;
+    out.push({ kind, victim, site, key, text: `${kind}: ${victim ?? site ?? '-'}` });
+  }
+  return out;
+}
 export const LAW_TABLE = { case: 16, job: 17, effect: 18 } as const;
 export const P7 = { weapon: 18, hp: 19, wanted: 60, bribedBy: 61, employedBy: 62, jailWeeks: 63, street: 64, retainer: 65,
   canBribe: 66, canEmploy: 67, suspicion: 68, warrant: 69, capturedBy: 70, status: 13, role: 1, gang: 2 } as const;

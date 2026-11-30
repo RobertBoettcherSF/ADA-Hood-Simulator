@@ -10,7 +10,7 @@ import { readCity } from './city';
 import { CMD, CREW_FIELD, ORDER_TABLE, buildingName, command, crewName, issueDraft, newDraft, personName, placeName, playerGang,
   readCrews, readLastWeek, readStreets } from './orders';
 import { TextContext, lineText, replyText } from './orderText';
-import { LAW_COUNT, P7, STATUSES, readCases, readEffects } from './law';
+import { CrimeItem, LAW_COUNT, P7, STATUSES, readCases, readCrimeList, readEffects } from './law';
 import { NAMES, TYPE_NAMES } from './tables';
 import { CheckRow } from './orderCheck';
 
@@ -18,18 +18,24 @@ const REF = {
   setup: { citizen: 14261, rivalHood: 17632, smash: 1586 },
   weeks: [
     { draws: 252487, cash: 4674, orders: [['assault', 'failed', 'There was not enough time in the week to perform the order.'],
-      ['smashUp', 'failed', 'Could not get into Residences on Cermak St at Hermitage Ave.']], crimes: 1, dead: 0, beaten: 0, arrested: 0,
-      cases: 0, messages: 1, citizen: 'active', hood: 'active' },
+      ['smashUp', 'failed', 'Could not get into Residences on Cermak St at Hermitage Ave.']], crimes: 1, dead: 0, beatenWeek: 0, arrested: 0,
+      cases: 0, messages: 1, citizen: 'active', hood: 'active', hp: { assault: 100 }, listed: ['smashUp site 1586'] },
     { draws: 229435, cash: 4173, orders: [['kill', 'failed', 'Searched all week but never found Brendan Dolan.']], crimes: 1, dead: 0,
-      beaten: 0, arrested: 0, cases: 0, messages: 6, citizen: 'active', hood: 'active' },
-    { draws: 228492, cash: 3701, orders: [], crimes: 1, dead: 0, beaten: 0, arrested: 0, cases: 0, messages: 0, citizen: 'active', hood: 'active' },
+      beatenWeek: 0, arrested: 0, cases: 0, messages: 6, citizen: 'active', hood: 'active', hp: { kill: 100 }, listed: ['smashUp site 1586'] },
+    { draws: 228492, cash: 3701, orders: [], crimes: 1, dead: 0, beatenWeek: 0, arrested: 0, cases: 0, messages: 0, citizen: 'active', hood: 'active',
+      hp: {}, listed: ['smashUp site 1586'] },
   ],
-};
+} as { setup: Record<string, number>; weeks: { draws: number; cash: number; orders: string[][]; crimes: number; dead: number; beatenWeek: number;
+  arrested: number; cases: number; messages: number; citizen: string; hood: string; hp: Record<string, number>; listed: string[] }[] };
+// v0.7.2: beatenWeek counts knock-downs during the week (1.2.91: the private
+// run's people going down, counted each minute); hp is each assault or kill
+// target's health after the week's end; listed is each crime on file.
 
 export interface SmokeResult { schema: string; rows: CheckRow[]; passed: number; failed: number;
   weeks: SmokeWeek[]; weekMs: number[]; setup: Record<string, string | number> }
-export interface SmokeWeek { week: number; draws: number; cash: number; orders: string[][]; crimes: number; dead: number; beaten: number;
-  arrested: number; cases: number; messages: number; effects: number; citizen: string; hood: string }
+export interface SmokeWeek { week: number; draws: number; cash: number; orders: string[][]; crimes: number; dead: number; beatenWeek: number;
+  arrested: number; cases: number; messages: number; effects: number; citizen: string; hood: string;
+  targetHealth: Record<string, number>; crimeList: CrimeItem[] }
 
 const MESSAGES = 65;   // ORDER_COUNT.messages
 
@@ -54,7 +60,7 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
   // v0.7.1: a crew keeps working on a walking man within the follow range
   // (DESIGN 6.6, a deviation), so the week-1 assault on a walking citizen now
   // succeeds and what follows from it is shown for information.
-  const DEVIATES = /^week 1: assault (state|reason)$|^week \d: crimes on file$|^week 2: kill reason$/;
+  const DEVIATES = /^week 1: assault (state|reason)$|^week \d: crimes on file$|^week 2: kill reason$|^week 1: beaten this week$|^week 1: assault target health at week end$|^week \d: crimes listed$/;
   const add = (label: string, got: string | number, want: string | number, mode: CheckRow['mode'] = 'exact') => {
     if (mode !== 'info' && DEVIATES.test(label)) { mode = 'info'; label += ' (v0.7.1 follow range)'; }
     const g = String(got), w = String(want);
@@ -94,6 +100,7 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
   order('smashUp', { ...newDraft(crew, 'smashUp'), buildings: [smash] });
   const status = (p: number) => p < 0 ? 'missing' : STATUSES[core.hs_get(TABLE.person, p, P7.status)] ?? '?';
   let seq = 0;
+  const targets: [string, number][] = [['assault', citizen]];
   const week = (n: number) => {
     core.hs_launch_week();
     const t0 = now();
@@ -103,18 +110,21 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
     const made = fx.seq - seq;
     seq = fx.seq;
     const people = core.hs_count(COUNT.people);
-    let dead = 0, beaten = 0, arrested = 0;
+    let dead = 0, arrested = 0;
     for (let p = 0; p < people; p++) {
       const s = STATUSES[core.hs_get(TABLE.person, p, P7.status)];
       if (s === 'dead') dead++;
-      else if (s === 'beaten') beaten++;
       else if (s === 'arrested' || s === 'onTrial' || s === 'jailed') arrested++;
     }
+    const targetHealth: Record<string, number> = {};
+    for (const [kind, p] of targets) targetHealth[kind] = core.hs_get(TABLE.person, p, P7.hp);
+    targets.length = 0;
     const mine = readLastWeek(core, G);
     const w: SmokeWeek = { week: n, draws: core.hs_count(COUNT.drawsWeek), cash: core.hs_get(TABLE.gang, G, GANG_FIELD.cash),
       orders: mine.map(o => [o.kind, o.state, o.fail.kind === 'L_None' ? '' : lineText(x, o.fail)]),
-      crimes: core.hs_count(LAW_COUNT.crimes), dead, beaten, arrested, cases: readCases(core).length,
-      messages: core.hs_count(MESSAGES), effects: made, citizen: status(citizen), hood: status(rivalHood) };
+      crimes: core.hs_count(LAW_COUNT.crimes), dead, beatenWeek: core.hs_count(LAW_COUNT.beatenWeek), arrested, cases: readCases(core).length,
+      messages: core.hs_count(MESSAGES), effects: made, citizen: status(citizen), hood: status(rivalHood), targetHealth,
+      crimeList: readCrimeList(core, q => personName(core, q), q => x.place(q)) };
     weeks.push(w);
     const ref = REF.weeks[n - 1];
     add(`week ${n}: random draws`, w.draws, ref.draws, '20%');
@@ -127,8 +137,10 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
       void i;
     });
     add(`week ${n}: crimes on file`, w.crimes, ref.crimes);
+    add(`week ${n}: crimes listed`, w.crimeList.map(c => `${c.text} (${c.key})`).join('; ') || '-', ref.listed.join('; ') || '-');
     add(`week ${n}: dead`, w.dead, ref.dead);
-    add(`week ${n}: beaten`, w.beaten, ref.beaten);
+    add(`week ${n}: beaten this week`, w.beatenWeek, ref.beatenWeek);
+    for (const [kind, hp] of Object.entries(ref.hp)) add(`week ${n}: ${kind} target health at week end`, w.targetHealth[kind] ?? '-', hp);
     add(`week ${n}: arrested, on trial or jailed`, w.arrested, ref.arrested);
     add(`week ${n}: court cases`, w.cases, ref.cases);
     add(`week ${n}: messages`, w.messages, ref.messages, 'info');
@@ -138,6 +150,7 @@ export function runSmoke(core: Exports, now: () => number = () => performance.no
   };
   week(1);
   order('kill', { ...newDraft(crew, 'kill'), person: rivalHood });
+  targets.push(['kill', rivalHood]);
   week(2);
   week(3);
   const failed = rows.filter(r => !r.ok).length;

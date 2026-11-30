@@ -485,6 +485,7 @@ package body Hood.Population.Law is
    procedure Knock_Down (S : in out Population_State; P : Integer_32) is
    begin
       S.People (P).Status := Beaten;
+      S.Beaten_This_Week := S.Beaten_This_Week + 1;
       S.People (P).Order := No_Id;
       S.People (P).SO := SO_None;
       Hood.Population.Walk.Clear_Destination (S, P);

@@ -658,6 +658,7 @@ package Hood.Population with Preelaborate is
       Rng_After_Setup : Unsigned_32;
       Rng_After_Minute_1 : Unsigned_32;
       Draws_This_Week : Integer_32;
+      Beaten_This_Week : Integer_32;  --  v0.7.2 (proposed): knock-downs since the week began
       --  Item 5
       Building_Count : Integer_32;  --  the city's, for loops over Extra
       Crews          : Crew_Array;
