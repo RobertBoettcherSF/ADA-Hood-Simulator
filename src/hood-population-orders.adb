@@ -72,6 +72,9 @@ package body Hood.Population.Orders is
    end Dist;
 
    Chase_Reroute_Move : constant Long_Float := 12.0;  --  constants.ts CHASE_REROUTE_MOVE
+   Follow_Range : constant Long_Float := 24.0;
+   --  v0.7.1 (proposed): a man at work on a walking target keeps working
+   --  while he is within this distance (1.2.91 stops at 12 m).
 
    --  routing.ts d.
    function Hyp (A, B : Pos) return Long_Float is (Hypot (A.X - B.X, A.Y - B.Y));
@@ -2651,6 +2654,19 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
    end Know;
 
    --  1.2.91 hunt, the finds: who of the crew has him, or No_Id.
+   --  v0.7.1: the distance from a walking target to the nearest man of
+   --  the crew working on him.
+   function Nearest_Of
+     (S : Population_State; Actors : Assigned_List; N : Integer_32; To : Pos) return Long_Float
+   is
+      Best : Long_Float := Long_Float'Last;
+   begin
+      for K in 1 .. Integer (N) loop
+         Best := Long_Float'Min (Best, Dist (Person_Pos (S, Actors (K)), To));
+      end loop;
+      return Best;
+   end Nearest_Of;
+
    procedure Hunt_Finds
      (S : in out Population_State; C : Hood.City.City_State; Main : in out Hood.Random.Mulberry;
       G : Gang_Id; Crew : Assigned_List; N : Integer_32; T : Integer_32; Found : out Integer_32)
@@ -2832,6 +2848,16 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                                  end if;
                               end;
                            end loop;
+                           --  v0.7.1 (proposed, a deviation): a walking man is
+                           --  reached when the nearest man of the crew is within
+                           --  Follow_Range of him.
+                           if D.Target = On_Person and then not O.Hunting
+                             and then O.Target_Person /= No_Id
+                             and then S.People (O.Target_Person).Walking
+                             and then Nearest_Of (S, Actors, N, Tp) <= Follow_Range
+                           then
+                              Arrived := N;
+                           end if;
                            Found_Now := False;
                            if O.Hunting then
                               if O.Target_Person /= No_Id and then S.People (O.Target_Person).Status = Dead then
@@ -2904,7 +2930,7 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                         elsif D.Target = On_Person and then O.Target_Person /= No_Id
                           and then Kit.On_The_Street (S.People (O.Target_Person))
                           and then S.People (O.Target_Person).Walking
-                          and then Dist (Person_Pos (S, Actors (1)), Person_Pos (S, O.Target_Person)) > 12.0
+                          and then Nearest_Of (S, Actors, N, Person_Pos (S, O.Target_Person)) > Follow_Range
                         then
                            --  A man who walks off while they work is followed.
                            O.State := Travelling;
@@ -2913,6 +2939,23 @@ if Fights.Weapon_Of (Actors (K)) /= Fights.No_Weapon then
                               Set_Dest (S, C, Actors (K), Tp);
                            end loop;
                         else
+                           if D.Target = On_Person and then O.Target_Person /= No_Id
+                             and then S.People (O.Target_Person).Walking
+                             and then Nearest_Of (S, Actors, N, Person_Pos (S, O.Target_Person)) > 12.0
+                           then
+                              --  v0.7.1 (proposed, a deviation): he has walked on
+                              --  but is still within Follow_Range, so they walk
+                              --  after him and the work goes on.
+                              Tp := Person_Pos (S, O.Target_Person);
+                              for K in 1 .. Integer (N) loop
+                                 if not S.People (Actors (K)).Walking
+                                   or else Dist ((S.People (Actors (K)).DX, S.People (Actors (K)).DY, True), Tp) > 12.0
+                                 then
+                                    Set_Dest (S, C, Actors (K), Tp);
+                                 end if;
+                                 Ok := Step (S, C, Actors (K));
+                              end loop;
+                           end if;
                            O.Work_Left := O.Work_Left - Integer_64 (N) * Work_Scale;
                            if O.Work_Left <= 0 then
                               Resolve (S, C, Main, Slot, Id, Actors, N, Missed);

@@ -171,6 +171,7 @@ package Hood.Population with Preelaborate is
       Site_Count  : Integer_32;
       Sites       : Site_List;    --  starting-racket choices, in order
       Wages       : Integer_32;   --  paid at the last week's end
+      Wages_Owed  : Integer_32 := 0;  --  v0.7.1: owed at the last week's end
       Eliminated  : Boolean;
       --  Item 5: this week's purchases and protection taken (finances
       --  opened at the week's end, 1.2.91 stage 16), and last week's.

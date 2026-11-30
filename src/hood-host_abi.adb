@@ -681,6 +681,7 @@ package body Hood.Host_ABI is
                   when F_G_Committed   =>
                      return Hood.Population.Orders.Committed_Cash (World.People, C, Index, -1);
                   when F_G_Wages       => return G.Wages;
+                  when F_G_Wages_Owed  => return G.Wages_Owed;
                   when F_G_Eliminated  => return B2I (G.Eliminated);
                   when F_G_Heritage    => return Integer_32 (G.Heritage);
                   when F_G_Evidence    => return Hood.Floats.Round_Int (G.Evidence);
@@ -719,6 +720,7 @@ package body Hood.Host_ABI is
                   when F_Pr_HQ             => return B2I (E.Is_HQ);
                   when F_Pr_Protect_Base   => return E.Protect_Base;
                   when F_Pr_Collected      => return E.Collected_Week;
+                  when F_Pr_State          => return Hood.Population.Building_State'Pos (E.State);
                   when others              => return 0;
                end case;
             end;
@@ -821,6 +823,29 @@ package body Hood.Host_ABI is
                   when F_K_Witness + 1 .. F_K_Witness + 4 => return K.Witnesses (Integer (Field - F_K_Witness));
                   when F_K_Juror + 1 .. F_K_Juror + 6     => return K.Jurors (Integer (Field - F_K_Juror));
                   when others           => return 0;
+               end case;
+            end;
+         when Table_Crime =>
+            if Index not in 1 .. World.People.Crime_Count then
+               return 0;
+            end if;
+            declare
+               K : Hood.Population.Crime_Rec renames World.People.Crimes (Integer (Index));
+            begin
+               case Field is
+                  when F_Cr_Id        => return K.Id;
+                  when F_Cr_Week      => return K.Week;
+                  when F_Cr_Gang      => return Integer_32 (K.Gang);
+                  when F_Cr_Perp      => return K.Perp;
+                  when F_Cr_Kind      => return Hood.Population.Crime_Kind'Pos (K.Kind);
+                  when F_Cr_Building  => return K.Building;
+                  when F_Cr_Victim    => return K.Victim;
+                  when F_Cr_Witnesses => return K.Witness_Count;
+                  when F_Cr_Reported  => return B2I (K.Reported);
+                  when F_Cr_Charge    => return B2I (K.Charge);
+                  when F_Cr_Risk      => return Hood.Floats.Round_Int (K.Risk * 1000.0);
+                  when F_Cr_Order     => return K.Order;
+                  when others         => return 0;
                end case;
             end;
          when Table_Job =>

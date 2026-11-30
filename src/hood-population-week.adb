@@ -460,6 +460,7 @@ package body Hood.Population.Week is
             Paid := (if None then 0 elsif Half then (Owed + 1) / 2 else Owed);
             S.Gangs (G).Cash := S.Gangs (G).Cash - Paid;
             S.Gangs (G).Wages := Paid;
+            S.Gangs (G).Wages_Owed := Owed;
             Hood.Population.Law.Pay_Retainers (S, G);  --  item 7: 0x75DA90, after wages
             for K in 1 .. Count loop
                declare

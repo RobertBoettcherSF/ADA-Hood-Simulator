@@ -149,6 +149,13 @@ package Hood.Host_ABI is
    Table_Case     : constant := 16; --  index 1 .. 128
    Table_Job      : constant := 17; --  index 1 .. 8: the lawyers' errands
    Table_Effect   : constant := 18; --  index 0 .. 255, a ring
+   Table_Crime    : constant := 19; --  v0.7.1: index 1 .. crimes on file (proposed)
+   --  Crime fields (v0.7.1, proposed)
+   F_Cr_Id : constant := 0;  F_Cr_Week : constant := 1;  F_Cr_Gang : constant := 2;
+   F_Cr_Perp : constant := 3;  F_Cr_Kind : constant := 4;  F_Cr_Building : constant := 5;
+   F_Cr_Victim : constant := 6;  F_Cr_Witnesses : constant := 7;  F_Cr_Reported : constant := 8;
+   F_Cr_Charge : constant := 9;  F_Cr_Risk : constant := 10;  --  arrest risk x 1000, rounded
+   F_Cr_Order : constant := 11;
    --  (Table_Crew and the gang's team fields read the gang's first crew.)
 
    --  Block fields
@@ -205,11 +212,13 @@ package Hood.Host_ABI is
    F_G_Payroll : constant := 44;  F_G_Hires : constant := 45;  F_G_Other_Income : constant := 46;
    F_G_Arms : constant := 50;  --  + Weapon_Kind'Pos, in the office
    F_G_Lawyer : constant := 56;  F_G_Lawyer_Free : constant := 57;  --  1 when he can take an errand
+   F_G_Wages_Owed : constant := 58;  --  v0.7.1: owed at the last week's end (proposed)
    F_Pr_Owner_Gang : constant := 0;  F_Pr_Owner_Person : constant := 1;
    F_Pr_Manager : constant := 2;  F_Pr_Protect_Gang : constant := 3;
    F_Pr_Protect_Weekly : constant := 4;  F_Pr_Front_Of : constant := 5;
    F_Pr_Hides : constant := 6;  F_Pr_HQ : constant := 7;
    F_Pr_Protect_Base : constant := 8;  F_Pr_Collected : constant := 9;
+   F_Pr_State : constant := 10;  --  v0.7.1: Building_State'Pos (proposed)
    --  Crew fields
    F_C_Id : constant := 0;  F_C_Gang : constant := 1;  F_C_Lieutenant : constant := 2;
    F_C_Count : constant := 3;  F_C_Pistols : constant := 4;  F_C_Coupes : constant := 5;
