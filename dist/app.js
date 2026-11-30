@@ -1,5 +1,5 @@
-import * as M from "./vendor/three.module.min.js?v=v0.7.1%20b20261130-1336%203e11620";
-const a = window.React, { createElement: Js, Fragment: Zs, useCallback: je, useEffect: ee, useMemo: xe, useReducer: Qs, useRef: Se, useState: z } = a, Un = window.ReactDOM, { createRoot: Vn } = Un, O = {
+import * as N from "./vendor/three.module.min.js?v=v0.7.2%20b20261130-1357%20ad4d592";
+const a = window.React, { createElement: Qs, Fragment: Xs, useCallback: Ge, useEffect: te, useMemo: ze, useReducer: er, useRef: Me, useState: z } = a, Zn = window.ReactDOM, { createRoot: Qn } = Zn, O = {
   blocks: 1,
   merged: 2,
   lots: 3,
@@ -25,7 +25,7 @@ const a = window.React, { createElement: Js, Fragment: Zs, useCallback: je, useE
   walking: 62,
   builtClassBase: 90,
   builtTypes: 99
-}, F = { block: 1, lot: 2, building: 3, person: 5, gang: 6, crew: 7, pool: 8, premises: 9 }, te = {
+}, M = { block: 1, lot: 2, building: 3, person: 5, gang: 6, crew: 7, pool: 8, premises: 9 }, ne = {
   id: 0,
   role: 1,
   gang: 2,
@@ -62,32 +62,32 @@ const a = window.React, { createElement: Js, Fragment: Zs, useCallback: je, useE
   wages: 17,
   eliminated: 18,
   offered: 20
-}, Kn = { protectGang: 3 }, De = { lot: 0, type: 2 }, qt = { cars: 4, fleet: 5, trams: 6 }, Ut = 480, Tt = 2400, Sa = { name: 12, plan: 19 }, Ca = 12, Na = 10;
+}, Xn = { protectGang: 3 }, Ie = { lot: 0, type: 2 }, Ut = { cars: 4, fleet: 5, trams: 6 }, qt = 480, Rt = 2400, Ca = { name: 12, plan: 19 }, Na = 12, Ma = 10;
 class Xt extends Error {
 }
-async function Jn(e, t) {
+async function eo(e, t) {
   let o = null;
   const s = () => {
     if (!o) return "";
-    let l = "";
-    const c = o.hs_error_file_length();
-    for (let m = 1; m <= c; m++) l += String.fromCharCode(o.hs_error_file_char(m));
-    return l;
-  }, n = Uint8Array.from(atob(e), (l) => l.charCodeAt(0)), { instance: r } = await WebAssembly.instantiate(n, {
+    let c = "";
+    const l = o.hs_error_file_length();
+    for (let m = 1; m <= l; m++) c += String.fromCharCode(o.hs_error_file_char(m));
+    return c;
+  }, n = Uint8Array.from(atob(e), (c) => c.charCodeAt(0)), { instance: r } = await WebAssembly.instantiate(n, {
     env: {
-      hs_host_error(l, c) {
-        const m = { code: l, file: s(), line: c };
-        throw t(m), new Xt(`Ada core stopped: ${m.file}:${c}`);
+      hs_host_error(c, l) {
+        const m = { code: c, file: s(), line: l };
+        throw t(m), new Xt(`Ada core stopped: ${m.file}:${l}`);
       }
     }
   });
   return o = r.exports, o;
 }
-const Z = (e) => e >>> 0, Ma = (e) => "0x" + Z(e).toString(16).padStart(8, "0"), oe = 54, kt = 14, yt = 3, Ge = 256, Qa = ["downtown", "commercial", "industrial", "residential", "civic"], Zn = ["urban", "park", "civic", "plaza", "avenue", "water"], Xa = ["empty", "residential", "tenement", "commercial", "industrial", "municipal", "charity", "illegal"], Qn = ["north", "east", "south", "west"], Xn = 192;
-function Xe(e, t) {
+const X = (e) => e >>> 0, La = (e) => "0x" + X(e).toString(16).padStart(8, "0"), re = 54, vt = 14, St = 3, De = 256, Xa = ["downtown", "commercial", "industrial", "residential", "civic"], to = ["urban", "park", "civic", "plaza", "avenue", "water"], en = ["empty", "residential", "tenement", "commercial", "industrial", "municipal", "charity", "illegal"], ao = ["north", "east", "south", "west"], no = 192;
+function at(e, t) {
   const o = (_) => new Int32Array(e.memory.buffer, e.hs_draw_ptr(_), e.hs_draw_len(_)), s = o(1), n = o(2), r = [];
-  for (let _ = 0; _ * Ca < s.length; _++) {
-    const u = _ * Ca;
+  for (let _ = 0; _ * Na < s.length; _++) {
+    const u = _ * Na;
     r.push({
       id: _,
       gx: s[u],
@@ -102,53 +102,53 @@ function Xe(e, t) {
       content: s[u + 9],
       rail: s[u + 10] === 1,
       landmark: s[u + 11],
-      name: e.hs_get(F.block, _, Sa.name),
-      plan: e.hs_get(F.block, _, Sa.plan)
+      name: e.hs_get(M.block, _, Ca.name),
+      plan: e.hs_get(M.block, _, Ca.plan)
     });
   }
-  const l = [];
-  for (let _ = 0; _ * Na < n.length; _++) {
-    const u = _ * Na;
-    l.push({
+  const c = [];
+  for (let _ = 0; _ * Ma < n.length; _++) {
+    const u = _ * Ma;
+    c.push({
       id: _,
       block: n[u],
       index: n[u + 1],
-      x: n[u + 2] / Ge,
-      y: n[u + 3] / Ge,
-      w: n[u + 4] / Ge,
-      h: n[u + 5] / Ge,
+      x: n[u + 2] / De,
+      y: n[u + 3] / De,
+      w: n[u + 4] / De,
+      h: n[u + 5] / De,
       face: n[u + 6],
       type: n[u + 7],
       cls: n[u + 8],
       storeys: n[u + 9]
     });
   }
-  const c = [];
+  const l = [];
   for (let _ = 1; _ <= 4; _++) {
-    const u = e.hs_get(F.gang, _, $.office), i = u >= 0 ? l[e.hs_get(F.building, u, De.lot)] : void 0;
+    const u = e.hs_get(M.gang, _, $.office), i = u >= 0 ? c[e.hs_get(M.building, u, Ie.lot)] : void 0;
     if (!i) continue;
-    const p = i.x + i.w / 2, h = i.y + i.h / 2;
-    c.push({
+    const p = i.x + i.w / 2, g = i.y + i.h / 2;
+    l.push({
       gang: _,
-      colour: e.hs_get(F.gang, _, $.colour),
+      colour: e.hs_get(M.gang, _, $.colour),
       block: i.block,
       lot: i.id,
-      fx: Math.floor(p / (oe / 5)),
-      fy: Math.floor(h / (oe / 5))
+      fx: Math.floor(p / (re / 5)),
+      fy: Math.floor(g / (re / 5))
     });
   }
-  const m = e.hs_count(O.blocksX), w = e.hs_count(O.blocksY);
+  const m = e.hs_count(O.blocksX), k = e.hs_count(O.blocksY);
   return {
     seed: t,
     w: m,
-    h: w,
-    standard: m === 40 && w === 32,
+    h: k,
+    standard: m === 40 && k === 32,
     blocks: r,
-    lots: l,
-    hq: c,
-    cityHash: Z(e.hs_city_hash()),
-    structureHash: Z(e.hs_structure_hash()),
-    rngAfter: Z(e.hs_count(O.rngLow) | e.hs_count(O.rngHigh) << 16),
+    lots: c,
+    hq: l,
+    cityHash: X(e.hs_city_hash()),
+    structureHash: X(e.hs_structure_hash()),
+    rngAfter: X(e.hs_count(O.rngLow) | e.hs_count(O.rngHigh) << 16),
     retries: e.hs_count(O.retries),
     status: e.hs_count(O.status),
     counts: {
@@ -158,30 +158,30 @@ function Xe(e, t) {
       // As generated, before the gangs turned fronts and offices (item 4).
       buildings: e.hs_count(O.buildings),
       typesUsed: e.hs_count(O.builtTypes),
-      classes: Xa.map((_, u) => e.hs_count(O.builtClassBase + u)),
-      districts: Qa.map((_, u) => e.hs_count(O.districtBase + u)),
-      uses: Zn.map((_, u) => e.hs_count(O.useBase + u))
+      classes: en.map((_, u) => e.hs_count(O.builtClassBase + u)),
+      districts: Xa.map((_, u) => e.hs_count(O.districtBase + u)),
+      uses: to.map((_, u) => e.hs_count(O.useBase + u))
     }
   };
 }
-function en(e) {
+function tn(e) {
   return {
-    x: e.gx * oe + kt / 2 + yt,
-    y: e.gy * oe + kt / 2 + yt,
-    w: e.spanX * oe - kt - 2 * yt,
-    h: e.spanY * oe - kt - 2 * yt
+    x: e.gx * re + vt / 2 + St,
+    y: e.gy * re + vt / 2 + St,
+    w: e.spanX * re - vt - 2 * St,
+    h: e.spanY * re - vt - 2 * St
   };
 }
-function eo(e, t, o) {
-  const s = Math.floor(t / oe), n = Math.floor(o / oe);
+function oo(e, t, o) {
+  const s = Math.floor(t / re), n = Math.floor(o / re);
   if (s < 0 || n < 0 || s >= e.w || n >= e.h) return -1;
   let r = e.blocks[n * e.w + s];
   r.merged >= 0 && (r = e.blocks[r.merged]);
-  for (const l of e.lots)
-    if (l.block === r.id && t >= l.x && t <= l.x + l.w && o >= l.y && o <= l.y + l.h) return l.id;
+  for (const c of e.lots)
+    if (c.block === r.id && t >= c.x && t <= c.x + c.w && o >= c.y && o <= c.y + c.h) return c.id;
   return -1;
 }
-const La = ["en-GB", "de", "es", "fr"], tn = {
+const Fa = ["en-GB", "de", "es", "fr"], an = {
   title: "Hood Simulator",
   subtitle: "Saint Volstead, 1932",
   loading: "Loading the Ada core…",
@@ -451,7 +451,7 @@ const La = ["en-GB", "de", "es", "fr"], tn = {
   sk_intimidation: "Intimidation",
   sk_driving: "Driving",
   sk_stealth: "Stealth"
-}, an = {
+}, nn = {
   p_law: "Lawyer",
   law_title: "Lawyer",
   law_none: 'You have no lawyer. Recruit one (Recruit, "as lawyer").',
@@ -547,7 +547,7 @@ const La = ["en-GB", "de", "es", "fr"], tn = {
   wr_full: "full",
   wr_half: "half, cash short",
   wr_none: "cash too low"
-}, to = {
+}, so = {
   title: "Hood Simulator",
   subtitle: "Saint Volstead, 1932",
   loading: "Ada-Kern wird geladen …",
@@ -817,7 +817,7 @@ const La = ["en-GB", "de", "es", "fr"], tn = {
   sk_intimidation: "Einschüchterung",
   sk_driving: "Fahren",
   sk_stealth: "Heimlichkeit"
-}, ao = {
+}, ro = {
   title: "Hood Simulator",
   subtitle: "Saint Volstead, 1932",
   loading: "Cargando el núcleo Ada…",
@@ -1087,7 +1087,7 @@ const La = ["en-GB", "de", "es", "fr"], tn = {
   sk_intimidation: "Intimidación",
   sk_driving: "Conducción",
   sk_stealth: "Sigilo"
-}, no = {
+}, lo = {
   title: "Hood Simulator",
   subtitle: "Saint Volstead, 1932",
   loading: "Chargement du noyau Ada…",
@@ -1357,24 +1357,24 @@ const La = ["en-GB", "de", "es", "fr"], tn = {
   sk_intimidation: "Intimidation",
   sk_driving: "Conduite",
   sk_stealth: "Discrétion"
-}, oo = { "en-GB": { ...tn, ...an }, de: to, es: ao, fr: no }, so = { ...tn, ...an };
+}, io = { "en-GB": { ...an, ...nn }, de: so, es: ro, fr: lo }, co = { ...an, ...nn };
 function ea(e, t, o = {}) {
-  return (oo[e][t] ?? so[t] ?? t).replace(/\{(\w+)\}/g, (s, n) => String(o[n] ?? ""));
+  return (io[e][t] ?? co[t] ?? t).replace(/\{(\w+)\}/g, (s, n) => String(o[n] ?? ""));
 }
-const ro = performance.now(), ra = 500, la = () => Math.round(performance.now() - ro), Mt = [], Lt = [], Ft = [];
-let nn = 0, on = 0;
-function W(e, t) {
-  Mt.length >= ra && (Mt.shift(), nn++), Mt.push({ t_ms: la(), action: e, ...t === void 0 ? {} : { detail: t } });
+const uo = performance.now(), ra = 500, la = () => Math.round(performance.now() - uo), At = [], Tt = [], Bt = [];
+let on = 0, sn = 0;
+function H(e, t) {
+  At.length >= ra && (At.shift(), on++), At.push({ t_ms: la(), action: e, ...t === void 0 ? {} : { detail: t } });
 }
-function ke(e, t) {
-  Lt.length >= ra && (Lt.shift(), on++), Lt.push({ t_ms: la(), event: e, ...t === void 0 ? {} : { detail: t } });
+function ve(e, t) {
+  Tt.length >= ra && (Tt.shift(), sn++), Tt.push({ t_ms: la(), event: e, ...t === void 0 ? {} : { detail: t } });
 }
-function Ze(e, t, o = {}) {
-  Ft.length >= ra && Ft.shift(), Ft.push({ t_ms: la(), kind: e, message: t, ...o });
+function et(e, t, o = {}) {
+  Bt.length >= ra && Bt.shift(), Bt.push({ t_ms: la(), kind: e, message: t, ...o });
 }
-window.addEventListener("error", (e) => Ze("javascript", String(e.message), { file: e.filename, line: e.lineno }));
-window.addEventListener("unhandledrejection", (e) => Ze("javascript", String(e.reason)));
-function Fa(e, t, o) {
+window.addEventListener("error", (e) => et("javascript", String(e.message), { file: e.filename, line: e.lineno }));
+window.addEventListener("unhandledrejection", (e) => et("javascript", String(e.reason)));
+function Aa(e, t, o) {
   const s = {
     schema: "poncelet-report",
     schema_version: 1,
@@ -1385,11 +1385,11 @@ function Fa(e, t, o) {
     test_key: null,
     expected: t,
     state_hash: o.stateHash,
-    action_log: Mt,
-    actions_dropped: nn,
-    events: Lt,
-    events_dropped: on,
-    errors: Ft,
+    action_log: At,
+    actions_dropped: on,
+    events: Tt,
+    events_dropped: sn,
+    errors: Bt,
     environment: {
       user_agent: navigator.userAgent,
       browser_language: navigator.language,
@@ -1402,14 +1402,14 @@ function Fa(e, t, o) {
     },
     custom: o.custom
   }, n = document.createElement("a");
-  n.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: "application/json" })), n.download = `hood-report-${o.stamp.split(" ")[1] ?? "dev"}-${Date.now()}.json`, document.body.appendChild(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 1e3), W("report_downloaded", e);
+  n.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)], { type: "application/json" })), n.download = `hood-report-${o.stamp.split(" ")[1] ?? "dev"}-${Date.now()}.json`, document.body.appendChild(n), n.click(), n.remove(), setTimeout(() => URL.revokeObjectURL(n.href), 1e3), H("report_downloaded", e);
 }
-let qe = null;
-function ye(e, t = 523.25) {
+let Ke = null;
+function Se(e, t = 523.25) {
   if (!e) return;
-  qe ??= new AudioContext();
-  const o = qe.createOscillator(), s = qe.createGain(), n = qe.currentTime;
-  o.type = "sine", o.frequency.value = t, s.gain.setValueAtTime(0, n), s.gain.linearRampToValueAtTime(0.05, n + 0.02), s.gain.exponentialRampToValueAtTime(1e-4, n + 0.3), o.connect(s).connect(qe.destination), o.start(n), o.stop(n + 0.35);
+  Ke ??= new AudioContext();
+  const o = Ke.createOscillator(), s = Ke.createGain(), n = Ke.currentTime;
+  o.type = "sine", o.frequency.value = t, s.gain.setValueAtTime(0, n), s.gain.linearRampToValueAtTime(0.05, n + 0.02), s.gain.exponentialRampToValueAtTime(1e-4, n + 0.3), o.connect(s).connect(Ke.destination), o.start(n), o.stop(n + 0.35);
 }
 function Vt(e, t) {
   try {
@@ -1424,30 +1424,62 @@ function Kt(e, t) {
   } catch {
   }
 }
-const lo = 0.55, io = 11, Aa = 1.5, Ue = 900, co = 240, ia = Math.SQRT2 * Math.tan(Math.PI / 6), At = Math.hypot(1, ia, 1), sn = ia / At;
+const _o = 0.55, mo = 11, Ta = 1.5, Je = 900, po = 240, ia = Math.SQRT2 * Math.tan(Math.PI / 6), Pt = Math.hypot(1, ia, 1), rn = ia / Pt;
 function ca(e) {
-  return co / e;
+  return po / e;
 }
-function uo(e) {
+function ho(e) {
   const t = e ? -1 : 1;
-  return [t / At, ia / At, t / At];
+  return [t / Pt, ia / Pt, t / Pt];
 }
-function _o(e) {
-  return Math.min(io, Math.max(lo, e));
+function go(e) {
+  return Math.min(mo, Math.max(_o, e));
 }
-function mo(e, t, o, s) {
-  const n = ca(e.zoom), r = n * t, l = n * Math.SQRT1_2 / (2 * sn) + r * Math.SQRT1_2 / 2, c = (m, w) => w - l < l ? w / 2 : Math.min(w - l, Math.max(l, m));
-  return { ...e, x: c(e.x, o), z: c(e.z, s) };
+function bo(e, t, o, s) {
+  const n = ca(e.zoom), r = n * t, c = n * Math.SQRT1_2 / (2 * rn) + r * Math.SQRT1_2 / 2, l = (m, k) => k - c < c ? k / 2 : Math.min(k - c, Math.max(c, m));
+  return { ...e, x: l(e.x, o), z: l(e.z, s) };
 }
-function po(e, t, o, s) {
-  const n = ca(e.zoom) / s, r = e.turned ? -1 : 1, l = -t * n, c = o * n / sn;
+function fo(e, t, o, s) {
+  const n = ca(e.zoom) / s, r = e.turned ? -1 : 1, c = -t * n, l = o * n / rn;
   return {
     ...e,
-    x: e.x + (l * r - c * r) * Math.SQRT1_2,
-    z: e.z + (-l * r - c * r) * Math.SQRT1_2
+    x: e.x + (c * r - l * r) * Math.SQRT1_2,
+    z: e.z + (-c * r - l * r) * Math.SQRT1_2
   };
 }
-const be = ["Bakers", "Butchers", "Grocers", "Convenience Store", "Shoe Store", "Tailors", "Book Store", "Printers", "Pawnbrokers", "Jewellers", "Furrier", "Drug Store", "Plumbers", "Cafe", "Milk Bar", "Breakfast Bar", "Restaurant", "Pool Hall", "Gymnasium", "Health Center", "Massage Parlor", "Dance Studio", "Barbers", "Laundry", "Hardware Store", "Auto Shop", "Finance Company", "Accountancy Firm", "Law Offices", "Hotel", "Hotel (Large)", "Department Store", "Bank", "Main Bank", "Newspaper Offices", "Radio Station", "Warehouse", "Foundry", "Mill", "Cannery", "Garage Depot", "Trade Union", "Docks", "Railroad Terminal", "Tenement Block", "Apartment Block", "Residences", "City Hall", "Courthouse", "Police Headquarters", "Hospital", "School", "Library", "Labour Exchange", "Fire House", "F.B.I. Headquarters", "Museum", "Public Baths", "US Post", "Power Plant", "Water Plant", "Residences", "Church", "Orphanage", "Soup Kitchen", "Clothing Bank", "Office", "Speakeasy", "Moonshine Still", "Casino", "Card Games", "Dice Game", "Gambling Den", "Prizefight Ring", "Grifters", "Insider Trading", "Loan Shark", "Counterfeit Press", "Numbers Racket", "Rented Rooms", "Teamsters", "Acupuncture Clinic", "Antiques Dealer", "Art Gallery", "Auction Rooms", "Auto Dealers", "Bailiffs", "Beauty Parlor", "Blacksmiths", "Bridal Parlor", "Cab Company", "Cake Store", "Candy Store", "Carpet Store", "Catering Suppliers", "Cheese Store", "China Store", "Chiropodists", "Clothiers", "Coffin Makers", "Cosmetics Store", "Delicatessen", "Orthodontists", "Detective Agency", "Diamond Merchant", "Doctors", "Dressmakers", "Electrical Suppliers", "Electricians", "Costume Store", "Fishmongers", "Florists", "Fortune Tellers", "French Polishers", "Fruit and Veg. Store", "Funeral Directors", "Furniture Store", "Gardening Suppliers", "Gas Station/Mechanic", "Gift Store", "Gold Merchants", "Golf Store", "Gramophone Store", "Glassware", "Haberdashery", "Hair Salon", "Wig Makers", "Ice Store", "Ice Cream Parlor", "Ladieswear", "Lingerie Store", "Local Store", "Locksmiths", "Lumber Merchant", "Milliners", "Movie Theater", "Music Store", "News Agency", "Nursery Store", "Optometrist", "Perfume Store", "Pest Controllers", "Pet Store", "Photographers", "Piano Store", "Real Estate", "Record Store", "Removals Company", "Saddlers", "Shoe Repairs", "Sign Writers", "Soda Fountain", "Sports Equipment", "Stamp and Coin Dealers", "Stationers", "Tattoo Parlor", "Telegraph Office", "Theater", "Tobacconists", "Toy Store", "Upholsterers", "Watchmakers", "Window Cleaners", "Abattoir", "Builders", "Cement Factory", "Ceramics", "Chandler", "Leather Curers", "Engineers", "Excavators", "Fabricators", "Factory", "Food Processors", "Freight Forwarding", "Furriers", "Glaziers", "Ice House", "Ironmongers", "Joiners", "Junk Yard", "Lumber Yard", "Milk Yard", "Packaging Plant", "Paper Mill", "Sheet Workers", "Steel Mill", "Stone Masons", "Tanners", "Textiles", "Weavers", "Wheelwrights", "Empty land"], ho = ["bakers", "butchers", "grocers", "convenienceStore", "shoeStore", "tailors", "bookStore", "printers", "pawnbroker", "jewellers", "furrier", "drugStore", "plumbers", "cafe", "milkBar", "breakfastBar", "restaurant", "poolHall", "gym", "healthCenter", "massageParlor", "danceStudio", "barbers", "laundry", "hardwareStore", "autoShop", "financeCompany", "accountancy", "lawFirm", "hotelSmall", "hotelLarge", "departmentStore", "bankSmall", "bankLarge", "newspaper", "radioStation", "warehouse", "foundry", "mill", "cannery", "garageDepot", "tradeUnion", "docks", "railroad", "tenementPoor", "tenementMid", "tenementRich", "cityHall", "courthouse", "policeHQ", "hospital", "school", "library", "labourExchange", "firehouse", "fbiHQ", "museum", "publicBaths", "usPost", "powerPlant", "waterPlant", "residence", "church", "orphanage", "soupKitchen", "clothingBank", "office", "speakeasy", "moonshineStill", "casino", "cardGames", "diceGame", "gamblingDen", "prizeFight", "grifters", "insiderTrading", "loanShark", "counterfeitPress", "numbersRacket", "rentedRooms", "teamsters", "acupunctureClinic", "antiquesDealer", "artGallery", "auctionRooms", "autoDealers", "bailiffs", "beautyParlor", "blacksmiths", "bridalParlor", "cabCompany", "cakeStore", "candyStore", "carpetStore", "cateringSuppliers", "cheeseStore", "chinaStore", "chiropodists", "clothiers", "coffinMakers", "cosmeticsStore", "delicatessen", "orthodontists", "detectiveAgency", "diamondMerchant", "doctors", "dressmakers", "electricalSuppliers", "electricians", "costumeStore", "fishmongers", "florists", "fortuneTellers", "frenchPolishers", "fruitAndVegStore", "funeralDirectors", "furnitureStore", "gardeningSuppliers", "gasStationMechanic", "giftStore", "goldMerchants", "golfStore", "gramophoneStore", "glassware", "haberdashery", "hairSalon", "wigMakers", "iceStore", "iceCreamParlor", "ladieswear", "lingerieStore", "localStore", "locksmiths", "lumberMerchant", "milliners", "movieTheater", "musicStore", "newsAgency", "nurseryStore", "optometrist", "perfumeStore", "pestControllers", "petStore", "photographers", "pianoStore", "realEstate", "recordStore", "removalsCompany", "saddlers", "shoeRepairs", "signWriters", "sodaFountain", "sportsEquipment", "stampAndCoinDealers", "stationers", "tattooParlor", "telegraphOffice", "theater", "tobacconists", "toyStore", "upholsterers", "watchmakers", "windowCleaners", "abattoir", "builders", "cementFactory", "ceramics", "chandler", "leatherCurers", "engineers", "excavators", "fabricators", "factory", "foodProcessors", "freightForwarding", "furriers", "glaziers", "iceHouse", "ironmongers", "joiners", "junkYard", "lumberYard", "milkYard", "packagingPlant", "paperMill", "sheetWorkers", "steelMill", "stoneMasons", "tanners", "textiles", "weavers", "wheelwrights", "emptyLand"], go = ["commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "tenement", "tenement", "tenement", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "residential", "charity", "charity", "charity", "charity", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "empty"], bo = [5200, 5600, 6e3, 14200, 6800, 7200, 6600, 8200, 7e3, 12500, 12e3, 7400, 5800, 6200, 5800, 5600, 16800, 7600, 4500, 9e3, 8400, 3800, 4800, 5400, 6600, 9200, 5900, 11e3, 12e3, 13e3, 26e3, 34e3, 22e3, 46e3, 44e3, 44e3, 9e3, 16e3, 14e3, 23800, 11e3, 12e3, 41200, 3e4, 4200, 7e3, 12e3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3e3, 2e3, 6e3, 8e3, 4500, 18e3, 4e3, 3600, 6500, 7e3, 4200, 12e3, 7500, 9500, 5e3, 11e3, 8500, 5800, 8100, 8100, 13900, 10400, 4100, 7e3, 4400, 7e3, 10400, 5800, 4400, 10400, 5800, 5500, 8100, 8100, 5500, 5800, 7e3, 5800, 8100, 5500, 11600, 8100, 8100, 5800, 5500, 4100, 5800, 4400, 4600, 5500, 5800, 5800, 11600, 5800, 4400, 7e3, 8100, 4600, 5800, 2900, 5800, 5800, 4600, 4400, 5800, 8100, 7e3, 13900, 5500, 5800, 5800, 11600, 4400, 5500, 5800, 8100, 7e3, 4400, 4100, 5800, 5500, 8100, 5500, 10400, 4100, 4100, 5500, 5800, 5800, 4100, 4400, 2900, 5500, 9300, 4100, 4100, 5500, 10400, 4100, 5800, 16200, 16200, 16200, 31900, 16200, 20900, 16200, 31900, 16200, 20900, 16200, 31900, 16200, 2300, 16200, 16200, 2300, 5800, 16200, 16200, 20900, 20900, 31900, 16200, 16200, 20900, 16200, 16200, 0], fo = ["Volstead Green", "Hinge Oak", "Lantern Park", "Cinder Gardens"], wo = ["St. Michael’s", "St. Mary’s", "St. Joseph’s", "St. Patrick’s"], Et = ["Wabash", "Clark", "Dearborn", "State", "Halsted", "Ashland", "Racine", "Morgan", "Sangamon", "Peoria", "Carpenter", "Laflin", "Wood", "Paulina", "Hermitage", "Wolcott", "Damen", "Leavitt", "Oakley", "Claremont"], vt = ["Madison", "Monroe", "Adams", "Jackson", "Van Buren", "Harrison", "Polk", "Taylor", "Roosevelt", "Maxwell", "Cermak", "Archer", "Pershing", "Garfield", "Lawrence", "Belmont", "Fullerton", "Diversey", "Addison", "Irving"], nt = ["Alphonse", "Vito", "Salvatore", "Frank", "Johnny", "Tommy", "Angelo", "Rocco", "Carmine", "Dominic", "Enzo", "Gino", "Luigi", "Marco", "Nico", "Paulie", "Sal", "Tony", "Vinnie", "Bugsy", "Dutch", "Lefty", "Moe", "Jake", "Abe", "Sam", "Meyer", "Solly", "Hymie", "Sean", "Declan", "Patrick", "Liam", "Eamon", "Rory", "Mickey", "Fergus", "Brendan", "Walter", "Harold", "Clarence", "Chester", "Herbert", "Raymond", "Ernest", "Floyd", "Otto", "Klaus", "Heinrich", "Wilhelm", "Stefan", "Anton", "Ludwig", "Amos", "Cyrus", "Silas", "Homer", "Virgil", "Emmett", "Wilbur", "Elmer", "Orville", "Rosa", "Concetta", "Maria", "Angelina", "Lucia", "Carmela", "Gina", "Nina", "Sofia", "Bridget", "Maureen", "Nora", "Colleen", "Kathleen", "Siobhan", "Aileen", "Ruth", "Esther", "Sadie", "Belle", "Pearl", "Mabel", "Hazel", "Edna", "Vera", "Opal", "Dorothy", "Gladys", "Mildred", "Beatrice", "Constance", "Harriet", "Florence", "Greta", "Ilse", "Anneliese", "Hilde", "Marlene", "Lillian", "Wilma", "Norma", "Thelma", "Bessie", "Myrtle", "Ada", "Capone", "Moretti", "Bellini", "Ricci", "Costa", "Rinaldi", "Marino", "Gallo", "Fontana", "Genovese", "Lombardi", "Barbieri", "Vitale", "Ferrante", "Bruno", "Greco", "Rizzo", "OConnell", "Doyle", "Kelly", "Sullivan", "Murphy", "Flanagan", "Gallagher", "Quinn", "Byrne", "Donnelly", "Fitzgerald", "Rourke", "Maguire", "Brennan", "Rosenberg", "Goldstein", "Weiss", "Kaplan", "Lansky", "Bernstein", "Shapiro", "Roth", "Schmidt", "Braun", "Wagner", "Keller", "Hoffman", "Zimmer", "Krause", "Bauer", "Kowalski", "Nowak", "Wozniak", "Zielinski", "Jankowski", "Whitaker", "Ashford", "Carmichael", "Blackwood", "Hollis", "Vance", "Sterling", "Marsh", "Doyle", "Crane", "Hargrove", "Pemberton", "Locke", "Radcliffe", "Winslow", "Petrov", "Sokolov", "Ivanov", "Volkov", "Papadakis", "Stavros", "Kostas", "Scarface", "The Enforcer", "Bugs", "Baby Face", "Pretty Boy", "Lucky", "The Waiter", "Machine Gun", "The Chin", "Three Fingers", "The Cigar", "Ice Pick", "Knuckles", "The Weasel", "Fats", "Slim", "The Ghost", "Nails", "Trigger", "Whitey", "Doc", "The Butcher", "Sleepy", "Cricket", "Half-Moon", "Tick-Tock", "Silk", "Curly", "Moretti", "OConnell", "Rosenberg", "Vanetti", "Delgado", "Kowalski", "Bellini", "Doyle", "Marchetti", "Sullivan", "Weiss", "Corvino", "Clarence", "Amos", "Floyd", "Ellis", "Jesse", "Otis", "Rufus", "Willie", "Booker", "Luther", "Calvin", "Odell", "Pearl", "Bessie", "Hazel", "Mattie", "Viola", "Ida", "Lula", "Minnie", "Washington", "Jefferson", "Coleman", "Freeman", "Banks", "Tillman", "Haywood", "Hollins", "Mosley", "Gaines", "Pruitt", "Dawson", "Walter", "Clarence", "Chester", "Harold", "Herbert", "Leonard", "Raymond", "Everett", "Howard", "Lloyd", "Russell", "Wesley", "Dorothy", "Mildred", "Edna", "Gladys", "Irene", "Myrtle", "Agnes", "Vera", "Whitaker", "Carmichael", "Pemberton", "Ashford", "Blakely", "Hollis", "Prescott", "Thornton", "Granger", "Whitfield", "Kendall", "Hartley", "Henry", "Walter", "Eddie", "Tommy", "Albert", "Johnny", "Frank", "Sam", "George", "Harry", "Mae", "Lillian", "Rose", "Ruby", "Grace", "Alice", "Lee", "Wong", "Chin", "Chan", "Fong", "Lum", "Yee", "Quan", "Moy", "Louie", "Otto", "Heinrich", "Ludwig", "Fritz", "Hans", "Karl", "Werner", "Max", "Franz", "Wilhelm", "Emil", "Gustav", "Greta", "Hilde", "Ilse", "Frieda", "Marta", "Klara", "Liesl", "Erna", "Schmidt", "Keller", "Bauer", "Wagner", "Weber", "Hoffmann", "Kruger", "Fischer", "Becker", "Schulz", "Vogel", "Braun", "Nikos", "Kostas", "Yannis", "Dimitri", "Spiros", "Christos", "Vasilis", "Andreas", "Petros", "Stelios", "Eleni", "Sophia", "Katerina", "Despina", "Irini", "Anastasia", "Papadakis", "Stavros", "Kostas", "Pappas", "Karras", "Demos", "Galanis", "Vlahos", "Manos", "Lykos", "Declan", "Brendan", "Mickey", "Fergus", "Seamus", "Liam", "Cormac", "Dermot", "Owen", "Paddy", "Kieran", "Ronan", "Bridget", "Maureen", "Nora", "Siobhan", "Kathleen", "Peggy", "Eileen", "Molly", "Doyle", "Flanagan", "Maguire", "OConnell", "Sullivan", "Callahan", "Brennan", "Keane", "Murphy", "Quinlan", "Dolan", "Hennessy", "Salvatore", "Rocco", "Carmine", "Vito", "Angelo", "Enzo", "Luigi", "Marco", "Paolo", "Domenico", "Sal", "Nunzio", "Tony", "Frankie", "Gino", "Aldo", "Concetta", "Rosa", "Carmela", "Lucia", "Gina", "Teresa", "Filomena", "Angela", "Moretti", "Rinaldi", "Ferrante", "Vanetti", "Corvino", "Bellini", "Marchetti", "Ricci", "Costa", "Lombardi", "Esposito", "Greco", "Russo", "Romano", "Santoro", "Meyer", "Abe", "Solly", "Moe", "Izzy", "Benny", "Hymie", "Sam", "Lou", "Morris", "Irving", "Nat", "Esther", "Sadie", "Ruth", "Miriam", "Rivka", "Bella", "Fanny", "Goldie", "Rosenberg", "Kaplan", "Shapiro", "Weiss", "Goldberg", "Levine", "Feldman", "Siegel", "Abrams", "Horowitz", "Adler", "Bernstein", "Miguel", "Rafael", "Ernesto", "Jose", "Luis", "Ramon", "Alfonso", "Joaquin", "Arturo", "Ignacio", "Guadalupe", "Rosa", "Elena", "Consuelo", "Dolores", "Lupita", "Carmen", "Juana", "Delgado", "Ramirez", "Castillo", "Morales", "Herrera", "Navarro", "Fuentes", "Ortega", "Salazar", "Mendoza", "Stefan", "Anton", "Kazimierz", "Jan", "Tadeusz", "Wojciech", "Jozef", "Marek", "Leon", "Bronislaw", "Wanda", "Halina", "Jadwiga", "Zofia", "Irena", "Stasia", "Kowalski", "Nowak", "Zielinski", "Wisniewski", "Lewandowski", "Kaminski", "Mazur", "Sobczak", "Pawlak", "Dudek"], rn = ["boss", "lieutenant", "hood", "accountant", "lawyer", "citizen", "owner", "police", "firefighter", "policeChief", "fbi", "fbiHead", "judge", "da", "mayor", "reporter", "clergy", "snitch"], ln = ["intelligence", "organization", "business", "firearms", "fists", "knives", "arson", "explosives", "intimidation", "driving", "stealth"], ot = { effectSeq: 115, fbiZeal: 116, crimes: 117 }, da = { case: 16, job: 17, effect: 18 }, V = {
+const we = ["Bakers", "Butchers", "Grocers", "Convenience Store", "Shoe Store", "Tailors", "Book Store", "Printers", "Pawnbrokers", "Jewellers", "Furrier", "Drug Store", "Plumbers", "Cafe", "Milk Bar", "Breakfast Bar", "Restaurant", "Pool Hall", "Gymnasium", "Health Center", "Massage Parlor", "Dance Studio", "Barbers", "Laundry", "Hardware Store", "Auto Shop", "Finance Company", "Accountancy Firm", "Law Offices", "Hotel", "Hotel (Large)", "Department Store", "Bank", "Main Bank", "Newspaper Offices", "Radio Station", "Warehouse", "Foundry", "Mill", "Cannery", "Garage Depot", "Trade Union", "Docks", "Railroad Terminal", "Tenement Block", "Apartment Block", "Residences", "City Hall", "Courthouse", "Police Headquarters", "Hospital", "School", "Library", "Labour Exchange", "Fire House", "F.B.I. Headquarters", "Museum", "Public Baths", "US Post", "Power Plant", "Water Plant", "Residences", "Church", "Orphanage", "Soup Kitchen", "Clothing Bank", "Office", "Speakeasy", "Moonshine Still", "Casino", "Card Games", "Dice Game", "Gambling Den", "Prizefight Ring", "Grifters", "Insider Trading", "Loan Shark", "Counterfeit Press", "Numbers Racket", "Rented Rooms", "Teamsters", "Acupuncture Clinic", "Antiques Dealer", "Art Gallery", "Auction Rooms", "Auto Dealers", "Bailiffs", "Beauty Parlor", "Blacksmiths", "Bridal Parlor", "Cab Company", "Cake Store", "Candy Store", "Carpet Store", "Catering Suppliers", "Cheese Store", "China Store", "Chiropodists", "Clothiers", "Coffin Makers", "Cosmetics Store", "Delicatessen", "Orthodontists", "Detective Agency", "Diamond Merchant", "Doctors", "Dressmakers", "Electrical Suppliers", "Electricians", "Costume Store", "Fishmongers", "Florists", "Fortune Tellers", "French Polishers", "Fruit and Veg. Store", "Funeral Directors", "Furniture Store", "Gardening Suppliers", "Gas Station/Mechanic", "Gift Store", "Gold Merchants", "Golf Store", "Gramophone Store", "Glassware", "Haberdashery", "Hair Salon", "Wig Makers", "Ice Store", "Ice Cream Parlor", "Ladieswear", "Lingerie Store", "Local Store", "Locksmiths", "Lumber Merchant", "Milliners", "Movie Theater", "Music Store", "News Agency", "Nursery Store", "Optometrist", "Perfume Store", "Pest Controllers", "Pet Store", "Photographers", "Piano Store", "Real Estate", "Record Store", "Removals Company", "Saddlers", "Shoe Repairs", "Sign Writers", "Soda Fountain", "Sports Equipment", "Stamp and Coin Dealers", "Stationers", "Tattoo Parlor", "Telegraph Office", "Theater", "Tobacconists", "Toy Store", "Upholsterers", "Watchmakers", "Window Cleaners", "Abattoir", "Builders", "Cement Factory", "Ceramics", "Chandler", "Leather Curers", "Engineers", "Excavators", "Fabricators", "Factory", "Food Processors", "Freight Forwarding", "Furriers", "Glaziers", "Ice House", "Ironmongers", "Joiners", "Junk Yard", "Lumber Yard", "Milk Yard", "Packaging Plant", "Paper Mill", "Sheet Workers", "Steel Mill", "Stone Masons", "Tanners", "Textiles", "Weavers", "Wheelwrights", "Empty land"], wo = ["bakers", "butchers", "grocers", "convenienceStore", "shoeStore", "tailors", "bookStore", "printers", "pawnbroker", "jewellers", "furrier", "drugStore", "plumbers", "cafe", "milkBar", "breakfastBar", "restaurant", "poolHall", "gym", "healthCenter", "massageParlor", "danceStudio", "barbers", "laundry", "hardwareStore", "autoShop", "financeCompany", "accountancy", "lawFirm", "hotelSmall", "hotelLarge", "departmentStore", "bankSmall", "bankLarge", "newspaper", "radioStation", "warehouse", "foundry", "mill", "cannery", "garageDepot", "tradeUnion", "docks", "railroad", "tenementPoor", "tenementMid", "tenementRich", "cityHall", "courthouse", "policeHQ", "hospital", "school", "library", "labourExchange", "firehouse", "fbiHQ", "museum", "publicBaths", "usPost", "powerPlant", "waterPlant", "residence", "church", "orphanage", "soupKitchen", "clothingBank", "office", "speakeasy", "moonshineStill", "casino", "cardGames", "diceGame", "gamblingDen", "prizeFight", "grifters", "insiderTrading", "loanShark", "counterfeitPress", "numbersRacket", "rentedRooms", "teamsters", "acupunctureClinic", "antiquesDealer", "artGallery", "auctionRooms", "autoDealers", "bailiffs", "beautyParlor", "blacksmiths", "bridalParlor", "cabCompany", "cakeStore", "candyStore", "carpetStore", "cateringSuppliers", "cheeseStore", "chinaStore", "chiropodists", "clothiers", "coffinMakers", "cosmeticsStore", "delicatessen", "orthodontists", "detectiveAgency", "diamondMerchant", "doctors", "dressmakers", "electricalSuppliers", "electricians", "costumeStore", "fishmongers", "florists", "fortuneTellers", "frenchPolishers", "fruitAndVegStore", "funeralDirectors", "furnitureStore", "gardeningSuppliers", "gasStationMechanic", "giftStore", "goldMerchants", "golfStore", "gramophoneStore", "glassware", "haberdashery", "hairSalon", "wigMakers", "iceStore", "iceCreamParlor", "ladieswear", "lingerieStore", "localStore", "locksmiths", "lumberMerchant", "milliners", "movieTheater", "musicStore", "newsAgency", "nurseryStore", "optometrist", "perfumeStore", "pestControllers", "petStore", "photographers", "pianoStore", "realEstate", "recordStore", "removalsCompany", "saddlers", "shoeRepairs", "signWriters", "sodaFountain", "sportsEquipment", "stampAndCoinDealers", "stationers", "tattooParlor", "telegraphOffice", "theater", "tobacconists", "toyStore", "upholsterers", "watchmakers", "windowCleaners", "abattoir", "builders", "cementFactory", "ceramics", "chandler", "leatherCurers", "engineers", "excavators", "fabricators", "factory", "foodProcessors", "freightForwarding", "furriers", "glaziers", "iceHouse", "ironmongers", "joiners", "junkYard", "lumberYard", "milkYard", "packagingPlant", "paperMill", "sheetWorkers", "steelMill", "stoneMasons", "tanners", "textiles", "weavers", "wheelwrights", "emptyLand"], ko = ["commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "tenement", "tenement", "tenement", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "municipal", "residential", "charity", "charity", "charity", "charity", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "illegal", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "commercial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "industrial", "empty"], yo = [5200, 5600, 6e3, 14200, 6800, 7200, 6600, 8200, 7e3, 12500, 12e3, 7400, 5800, 6200, 5800, 5600, 16800, 7600, 4500, 9e3, 8400, 3800, 4800, 5400, 6600, 9200, 5900, 11e3, 12e3, 13e3, 26e3, 34e3, 22e3, 46e3, 44e3, 44e3, 9e3, 16e3, 14e3, 23800, 11e3, 12e3, 41200, 3e4, 4200, 7e3, 12e3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3e3, 2e3, 6e3, 8e3, 4500, 18e3, 4e3, 3600, 6500, 7e3, 4200, 12e3, 7500, 9500, 5e3, 11e3, 8500, 5800, 8100, 8100, 13900, 10400, 4100, 7e3, 4400, 7e3, 10400, 5800, 4400, 10400, 5800, 5500, 8100, 8100, 5500, 5800, 7e3, 5800, 8100, 5500, 11600, 8100, 8100, 5800, 5500, 4100, 5800, 4400, 4600, 5500, 5800, 5800, 11600, 5800, 4400, 7e3, 8100, 4600, 5800, 2900, 5800, 5800, 4600, 4400, 5800, 8100, 7e3, 13900, 5500, 5800, 5800, 11600, 4400, 5500, 5800, 8100, 7e3, 4400, 4100, 5800, 5500, 8100, 5500, 10400, 4100, 4100, 5500, 5800, 5800, 4100, 4400, 2900, 5500, 9300, 4100, 4100, 5500, 10400, 4100, 5800, 16200, 16200, 16200, 31900, 16200, 20900, 16200, 31900, 16200, 20900, 16200, 31900, 16200, 2300, 16200, 16200, 2300, 5800, 16200, 16200, 20900, 20900, 31900, 16200, 16200, 20900, 16200, 16200, 0], Eo = ["Volstead Green", "Hinge Oak", "Lantern Park", "Cinder Gardens"], vo = ["St. Michael’s", "St. Mary’s", "St. Joseph’s", "St. Patrick’s"], Ct = ["Wabash", "Clark", "Dearborn", "State", "Halsted", "Ashland", "Racine", "Morgan", "Sangamon", "Peoria", "Carpenter", "Laflin", "Wood", "Paulina", "Hermitage", "Wolcott", "Damen", "Leavitt", "Oakley", "Claremont"], Nt = ["Madison", "Monroe", "Adams", "Jackson", "Van Buren", "Harrison", "Polk", "Taylor", "Roosevelt", "Maxwell", "Cermak", "Archer", "Pershing", "Garfield", "Lawrence", "Belmont", "Fullerton", "Diversey", "Addison", "Irving"], lt = ["Alphonse", "Vito", "Salvatore", "Frank", "Johnny", "Tommy", "Angelo", "Rocco", "Carmine", "Dominic", "Enzo", "Gino", "Luigi", "Marco", "Nico", "Paulie", "Sal", "Tony", "Vinnie", "Bugsy", "Dutch", "Lefty", "Moe", "Jake", "Abe", "Sam", "Meyer", "Solly", "Hymie", "Sean", "Declan", "Patrick", "Liam", "Eamon", "Rory", "Mickey", "Fergus", "Brendan", "Walter", "Harold", "Clarence", "Chester", "Herbert", "Raymond", "Ernest", "Floyd", "Otto", "Klaus", "Heinrich", "Wilhelm", "Stefan", "Anton", "Ludwig", "Amos", "Cyrus", "Silas", "Homer", "Virgil", "Emmett", "Wilbur", "Elmer", "Orville", "Rosa", "Concetta", "Maria", "Angelina", "Lucia", "Carmela", "Gina", "Nina", "Sofia", "Bridget", "Maureen", "Nora", "Colleen", "Kathleen", "Siobhan", "Aileen", "Ruth", "Esther", "Sadie", "Belle", "Pearl", "Mabel", "Hazel", "Edna", "Vera", "Opal", "Dorothy", "Gladys", "Mildred", "Beatrice", "Constance", "Harriet", "Florence", "Greta", "Ilse", "Anneliese", "Hilde", "Marlene", "Lillian", "Wilma", "Norma", "Thelma", "Bessie", "Myrtle", "Ada", "Capone", "Moretti", "Bellini", "Ricci", "Costa", "Rinaldi", "Marino", "Gallo", "Fontana", "Genovese", "Lombardi", "Barbieri", "Vitale", "Ferrante", "Bruno", "Greco", "Rizzo", "OConnell", "Doyle", "Kelly", "Sullivan", "Murphy", "Flanagan", "Gallagher", "Quinn", "Byrne", "Donnelly", "Fitzgerald", "Rourke", "Maguire", "Brennan", "Rosenberg", "Goldstein", "Weiss", "Kaplan", "Lansky", "Bernstein", "Shapiro", "Roth", "Schmidt", "Braun", "Wagner", "Keller", "Hoffman", "Zimmer", "Krause", "Bauer", "Kowalski", "Nowak", "Wozniak", "Zielinski", "Jankowski", "Whitaker", "Ashford", "Carmichael", "Blackwood", "Hollis", "Vance", "Sterling", "Marsh", "Doyle", "Crane", "Hargrove", "Pemberton", "Locke", "Radcliffe", "Winslow", "Petrov", "Sokolov", "Ivanov", "Volkov", "Papadakis", "Stavros", "Kostas", "Scarface", "The Enforcer", "Bugs", "Baby Face", "Pretty Boy", "Lucky", "The Waiter", "Machine Gun", "The Chin", "Three Fingers", "The Cigar", "Ice Pick", "Knuckles", "The Weasel", "Fats", "Slim", "The Ghost", "Nails", "Trigger", "Whitey", "Doc", "The Butcher", "Sleepy", "Cricket", "Half-Moon", "Tick-Tock", "Silk", "Curly", "Moretti", "OConnell", "Rosenberg", "Vanetti", "Delgado", "Kowalski", "Bellini", "Doyle", "Marchetti", "Sullivan", "Weiss", "Corvino", "Clarence", "Amos", "Floyd", "Ellis", "Jesse", "Otis", "Rufus", "Willie", "Booker", "Luther", "Calvin", "Odell", "Pearl", "Bessie", "Hazel", "Mattie", "Viola", "Ida", "Lula", "Minnie", "Washington", "Jefferson", "Coleman", "Freeman", "Banks", "Tillman", "Haywood", "Hollins", "Mosley", "Gaines", "Pruitt", "Dawson", "Walter", "Clarence", "Chester", "Harold", "Herbert", "Leonard", "Raymond", "Everett", "Howard", "Lloyd", "Russell", "Wesley", "Dorothy", "Mildred", "Edna", "Gladys", "Irene", "Myrtle", "Agnes", "Vera", "Whitaker", "Carmichael", "Pemberton", "Ashford", "Blakely", "Hollis", "Prescott", "Thornton", "Granger", "Whitfield", "Kendall", "Hartley", "Henry", "Walter", "Eddie", "Tommy", "Albert", "Johnny", "Frank", "Sam", "George", "Harry", "Mae", "Lillian", "Rose", "Ruby", "Grace", "Alice", "Lee", "Wong", "Chin", "Chan", "Fong", "Lum", "Yee", "Quan", "Moy", "Louie", "Otto", "Heinrich", "Ludwig", "Fritz", "Hans", "Karl", "Werner", "Max", "Franz", "Wilhelm", "Emil", "Gustav", "Greta", "Hilde", "Ilse", "Frieda", "Marta", "Klara", "Liesl", "Erna", "Schmidt", "Keller", "Bauer", "Wagner", "Weber", "Hoffmann", "Kruger", "Fischer", "Becker", "Schulz", "Vogel", "Braun", "Nikos", "Kostas", "Yannis", "Dimitri", "Spiros", "Christos", "Vasilis", "Andreas", "Petros", "Stelios", "Eleni", "Sophia", "Katerina", "Despina", "Irini", "Anastasia", "Papadakis", "Stavros", "Kostas", "Pappas", "Karras", "Demos", "Galanis", "Vlahos", "Manos", "Lykos", "Declan", "Brendan", "Mickey", "Fergus", "Seamus", "Liam", "Cormac", "Dermot", "Owen", "Paddy", "Kieran", "Ronan", "Bridget", "Maureen", "Nora", "Siobhan", "Kathleen", "Peggy", "Eileen", "Molly", "Doyle", "Flanagan", "Maguire", "OConnell", "Sullivan", "Callahan", "Brennan", "Keane", "Murphy", "Quinlan", "Dolan", "Hennessy", "Salvatore", "Rocco", "Carmine", "Vito", "Angelo", "Enzo", "Luigi", "Marco", "Paolo", "Domenico", "Sal", "Nunzio", "Tony", "Frankie", "Gino", "Aldo", "Concetta", "Rosa", "Carmela", "Lucia", "Gina", "Teresa", "Filomena", "Angela", "Moretti", "Rinaldi", "Ferrante", "Vanetti", "Corvino", "Bellini", "Marchetti", "Ricci", "Costa", "Lombardi", "Esposito", "Greco", "Russo", "Romano", "Santoro", "Meyer", "Abe", "Solly", "Moe", "Izzy", "Benny", "Hymie", "Sam", "Lou", "Morris", "Irving", "Nat", "Esther", "Sadie", "Ruth", "Miriam", "Rivka", "Bella", "Fanny", "Goldie", "Rosenberg", "Kaplan", "Shapiro", "Weiss", "Goldberg", "Levine", "Feldman", "Siegel", "Abrams", "Horowitz", "Adler", "Bernstein", "Miguel", "Rafael", "Ernesto", "Jose", "Luis", "Ramon", "Alfonso", "Joaquin", "Arturo", "Ignacio", "Guadalupe", "Rosa", "Elena", "Consuelo", "Dolores", "Lupita", "Carmen", "Juana", "Delgado", "Ramirez", "Castillo", "Morales", "Herrera", "Navarro", "Fuentes", "Ortega", "Salazar", "Mendoza", "Stefan", "Anton", "Kazimierz", "Jan", "Tadeusz", "Wojciech", "Jozef", "Marek", "Leon", "Bronislaw", "Wanda", "Halina", "Jadwiga", "Zofia", "Irena", "Stasia", "Kowalski", "Nowak", "Zielinski", "Wisniewski", "Lewandowski", "Kaminski", "Mazur", "Sobczak", "Pawlak", "Dudek"], ln = ["boss", "lieutenant", "hood", "accountant", "lawyer", "citizen", "owner", "police", "firefighter", "policeChief", "fbi", "fbiHead", "judge", "da", "mayor", "reporter", "clergy", "snitch"], cn = ["intelligence", "organization", "business", "firearms", "fists", "knives", "arson", "explosives", "intimidation", "driving", "stealth"], ye = { effectSeq: 115, fbiZeal: 116, crimes: 117, beatenWeek: 118 }, dn = 19, be = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, reported: 8, risk: 10 }, un = [
+  "bribe",
+  "extort",
+  "intimidate",
+  "kidnap",
+  "raid",
+  "ambush",
+  "assault",
+  "streetAssault",
+  "bomb",
+  "kill",
+  "streetKill",
+  "smashUp",
+  "torch",
+  "shootout",
+  "illegalBusiness",
+  "taxEvasion",
+  "racketeering"
+];
+function _n(e, t) {
+  let o = 0;
+  for (let s = 0; s < t; s++) e.hs_get(M.building, s, 6) === 0 && o++;
+  return o;
+}
+function da(e, t, o) {
+  const s = [];
+  for (let n = 1; n <= e.hs_count(ye.crimes); n++) {
+    const r = (i) => e.hs_get(dn, n, i), c = un[r(be.kind)] ?? "?", l = r(be.victim), m = r(be.building), k = l >= 0 ? t(l) : null, _ = m >= 0 ? o(m) : null, u = `${c}${l >= 0 ? ` #${e.hs_get(M.person, l, 0)}` : m >= 0 ? ` site ${_n(e, m)}` : ""}`;
+    s.push({ kind: c, victim: k, site: _, key: u, text: `${c}: ${k ?? _ ?? "-"}` });
+  }
+  return s;
+}
+const ua = { case: 16, job: 17, effect: 18 }, J = {
   weapon: 18,
   hp: 19,
   wanted: 60,
@@ -1463,27 +1495,27 @@ const be = ["Bakers", "Butchers", "Grocers", "Convenience Store", "Shoe Store", 
   status: 13,
   role: 1,
   gang: 2
-}, Ta = { lawyer: 56, lawyerFree: 57 }, et = ["active", "arrested", "onTrial", "jailed", "kidnapped", "beaten", "dead"], ko = ["awaiting", "onTrial", "dismissed", "acquitted", "convicted"], yo = ["shot", "hit", "death", "fire", "explosion", "throw", "blow"], Ba = 256;
-function cn(e, t) {
-  const o = (s) => e.hs_get(F.person, t, s);
+}, Ba = { lawyer: 56, lawyerFree: 57 }, nt = ["active", "arrested", "onTrial", "jailed", "kidnapped", "beaten", "dead"], So = ["awaiting", "onTrial", "dismissed", "acquitted", "convicted"], Co = ["shot", "hit", "death", "fire", "explosion", "throw", "blow"], Pa = 256;
+function mn(e, t) {
+  const o = (s) => e.hs_get(M.person, t, s);
   return {
-    status: et[o(V.status)] ?? "active",
-    weapon: o(V.weapon),
-    hp: o(V.hp),
-    wanted: o(V.wanted),
-    bribedBy: o(V.bribedBy),
-    employedBy: o(V.employedBy),
-    jailWeeks: o(V.jailWeeks),
-    street: o(V.street),
-    retainer: o(V.retainer),
-    warrant: o(V.warrant) === 1,
-    capturedBy: o(V.capturedBy)
+    status: nt[o(J.status)] ?? "active",
+    weapon: o(J.weapon),
+    hp: o(J.hp),
+    wanted: o(J.wanted),
+    bribedBy: o(J.bribedBy),
+    employedBy: o(J.employedBy),
+    jailWeeks: o(J.jailWeeks),
+    street: o(J.street),
+    retainer: o(J.retainer),
+    warrant: o(J.warrant) === 1,
+    capturedBy: o(J.capturedBy)
   };
 }
-function Rt(e) {
+function jt(e) {
   const t = [];
   for (let o = 1; o <= 128; o++) {
-    const s = (n) => e.hs_get(da.case, o, n);
+    const s = (n) => e.hs_get(ua.case, o, n);
     s(0) === 1 && t.push({
       slot: o,
       id: s(1),
@@ -1491,7 +1523,7 @@ function Rt(e) {
       gang: s(3),
       crime: s(4),
       weeks: s(9),
-      status: ko[s(10)] ?? "awaiting",
+      status: So[s(10)] ?? "awaiting",
       judge: s(5),
       judgeBribed: s(11) === 1,
       strength: s(12),
@@ -1500,44 +1532,44 @@ function Rt(e) {
   }
   return t;
 }
-function Eo(e, t) {
+function No(e, t) {
   const o = [];
   for (let s = 1; s <= 16; s++) {
-    const n = (r) => e.hs_get(da.job, s, r);
+    const n = (r) => e.hs_get(ua.job, s, r);
     n(0) !== 1 || n(1) !== t || o.push({
       slot: s,
       kind: n(2),
       person: n(3),
-      targets: Array.from({ length: n(4) }, (r, l) => n(11 + l)),
+      targets: Array.from({ length: n(4) }, (r, c) => n(11 + c)),
       cursor: n(5),
       working: n(6) === 1
     });
   }
   return o;
 }
-function vo(e, t) {
+function Mo(e, t) {
   const o = e.hs_count(O.people), s = { bribe: [], employ: [], wanted: [] };
   for (let n = 0; n < o; n++) {
-    const r = (l) => e.hs_get(F.person, n, l);
-    r(V.canBribe) === 1 && s.bribe.push(n), r(V.canEmploy) === 1 && s.employ.push(n), r(V.gang) === t && (r(V.wanted) > 0 || r(V.warrant) === 1) && r(V.status) !== 6 && s.wanted.push(n);
+    const r = (c) => e.hs_get(M.person, n, c);
+    r(J.canBribe) === 1 && s.bribe.push(n), r(J.canEmploy) === 1 && s.employ.push(n), r(J.gang) === t && (r(J.wanted) > 0 || r(J.warrant) === 1) && r(J.status) !== 6 && s.wanted.push(n);
   }
   return s;
 }
-const So = (e, t) => rn[e.hs_get(F.person, t, V.role)] ?? "";
-function dn(e, t) {
-  const o = e.hs_count(ot.effectSeq), s = Math.max(t, o - Ba), n = [];
+const Lo = (e, t) => ln[e.hs_get(M.person, t, J.role)] ?? "";
+function pn(e, t) {
+  const o = e.hs_count(ye.effectSeq), s = Math.max(t, o - Pa), n = [];
   for (let r = s; r < o; r++) {
-    const l = (c) => e.hs_get(da.effect, r % Ba, c);
-    n.push({ kind: yo[l(0)] ?? "shot", minute: l(1), from: l(2), to: l(3), x: l(4) / 256, y: l(5) / 256, a: l(6) });
+    const c = (l) => e.hs_get(ua.effect, r % Pa, l);
+    n.push({ kind: Co[c(0)] ?? "shot", minute: c(1), from: c(2), to: c(3), x: c(4) / 256, y: c(5) / 256, a: c(6) });
   }
   return { effects: n, seq: o };
 }
-function Co(e, t) {
+function Fo(e, t) {
   if (t) return "civilian";
   const o = e * 17 + 3;
   return o % 9 !== 0 ? "civilian" : o % 45 === 0 ? "paddy" : "police";
 }
-const Bt = ["#5d5240", "#c49a6c", "#9b5a48", "#5f8fa8", "#7c7a74", "#e0d9c6", "#a08cc0", "#7a3b3b"], Pa = ["#8a8478", "#4f6e3a", "#9b9688", "#a99f8a", "#47474a", "#2e4f66"], Le = ["#c0392b", "#2e8b57", "#2f5fb3", "#d9822b"], No = "#3a3937", Ra = 2830392, Oa = 4.2, Ee = 0.3, Ya = 0.8, ve = oe / 5, Jt = 1.8, ja = 0.9, xa = [4.4, 1.9, 1.5], Mo = [6.5, 2.3, 2.6], Lo = [11, 2.4, 3.2], Fo = [[4, 1.8, 1.3], [4.4, 1.9, 1.5], [6.5, 2.3, 2.6]], Ga = ["#2b2b2b", "#5a2a27", "#2f3e57", "#44513a", "#6b6155", "#8a7f6a", "#3d3d45", "#7a6040"], Ao = "#5b4a35", To = "#9b5143", Bo = [
+const Ot = ["#5d5240", "#c49a6c", "#9b5a48", "#5f8fa8", "#7c7a74", "#e0d9c6", "#a08cc0", "#7a3b3b"], Ra = ["#8a8478", "#4f6e3a", "#9b9688", "#a99f8a", "#47474a", "#2e4f66"], Ae = ["#c0392b", "#2e8b57", "#2f5fb3", "#d9822b"], Ao = "#3a3937", Oa = 2830392, Ya = 4.2, Ce = 0.3, ja = 0.8, Ne = re / 5, Jt = 1.8, xa = 0.9, Ga = [4.4, 1.9, 1.5], To = [6.5, 2.3, 2.6], Bo = [11, 2.4, 3.2], Po = [[4, 1.8, 1.3], [4.4, 1.9, 1.5], [6.5, 2.3, 2.6]], za = ["#2b2b2b", "#5a2a27", "#2f3e57", "#44513a", "#6b6155", "#8a7f6a", "#3d3d45", "#7a6040"], Ro = "#5b4a35", Oo = "#9b5143", Yo = [
   "#f1d58f",
   "#f1d58f",
   "#f1d58f",
@@ -1556,7 +1588,7 @@ const Bt = ["#5d5240", "#c49a6c", "#9b5a48", "#5f8fa8", "#7c7a74", "#e0d9c6", "#
   "#e5c84a",
   "#f4f0e6",
   "#6f8f6a"
-], Po = "#121a2c", Ro = "#1d1d1d", za = {
+], jo = "#121a2c", xo = "#1d1d1d", Da = {
   shot: ["#ffe08a", 0.6, 500],
   hit: ["#d13b2e", 0.9, 900],
   death: ["#7a1010", 1.4, 2500],
@@ -1565,12 +1597,12 @@ const Bt = ["#5d5240", "#c49a6c", "#9b5a48", "#5f8fa8", "#7c7a74", "#e0d9c6", "#
   throw: ["#c9c2b4", 0.8, 900],
   blow: ["#f4f0e6", 0.6, 500]
 };
-class Oo {
+class Go {
   renderer;
-  scene = new M.Scene();
-  camera = new M.OrthographicCamera(-1, 1, 1, -1, 1, 4e3);
+  scene = new N.Scene();
+  camera = new N.OrthographicCamera(-1, 1, 1, -1, 1, 4e3);
   city = null;
-  group = new M.Group();
+  group = new N.Group();
   buildings = null;
   lotOfInstance = [];
   outline;
@@ -1582,52 +1614,52 @@ class Oo {
   gangColour = [0, 0, 1, 2, 3];
   ring;
   markers = null;
-  raycaster = new M.Raycaster();
-  view = { x: 0, z: 0, zoom: Aa, turned: !1 };
+  raycaster = new N.Raycaster();
+  view = { x: 0, z: 0, zoom: Ta, turned: !1 };
   frame = 0;
-  flashes = new M.Group();
+  flashes = new N.Group();
   constructor(t) {
-    this.renderer = new M.WebGLRenderer({ canvas: t, antialias: !0 }), this.renderer.setPixelRatio(Math.min(2, devicePixelRatio)), this.scene.background = new M.Color(Ra), this.scene.fog = new M.Fog(Ra, Ue + 300, Ue + 2600), this.scene.add(new M.HemisphereLight(15262420, 3814184, 1.6));
-    const o = new M.DirectionalLight(16773852, 1.8);
-    o.position.set(-300, 600, -150), this.scene.add(o), this.scene.add(this.group), this.outline = new M.LineSegments(
-      new M.EdgesGeometry(new M.BoxGeometry(1, 1, 1)),
-      new M.LineBasicMaterial({ color: 16769674 })
-    ), this.outline.visible = !1, this.scene.add(this.outline), this.ring = new M.Mesh(new M.RingGeometry(1.4, 2.2, 24), new M.MeshBasicMaterial({ color: 16769674, side: M.DoubleSide })), this.ring.rotation.x = -Math.PI / 2, this.ring.visible = !1, this.scene.add(this.ring);
+    this.renderer = new N.WebGLRenderer({ canvas: t, antialias: !0 }), this.renderer.setPixelRatio(Math.min(2, devicePixelRatio)), this.scene.background = new N.Color(Oa), this.scene.fog = new N.Fog(Oa, Je + 300, Je + 2600), this.scene.add(new N.HemisphereLight(15262420, 3814184, 1.6));
+    const o = new N.DirectionalLight(16773852, 1.8);
+    o.position.set(-300, 600, -150), this.scene.add(o), this.scene.add(this.group), this.outline = new N.LineSegments(
+      new N.EdgesGeometry(new N.BoxGeometry(1, 1, 1)),
+      new N.LineBasicMaterial({ color: 16769674 })
+    ), this.outline.visible = !1, this.scene.add(this.outline), this.ring = new N.Mesh(new N.RingGeometry(1.4, 2.2, 24), new N.MeshBasicMaterial({ color: 16769674, side: N.DoubleSide })), this.ring.rotation.x = -Math.PI / 2, this.ring.visible = !1, this.scene.add(this.ring);
   }
   setCity(t) {
     const o = !!this.city && this.city.seed === t.seed && this.city.w === t.w && this.city.h === t.h;
     this.city = t;
     for (const u of [...this.group.children])
-      this.group.remove(u), u instanceof M.Mesh && (u.geometry.dispose(), u.material.dispose());
-    const s = t.w * oe, n = t.h * oe, r = new M.Mesh(
-      new M.PlaneGeometry(s + 400, n + 400),
-      new M.MeshLambertMaterial({ color: No })
+      this.group.remove(u), u instanceof N.Mesh && (u.geometry.dispose(), u.material.dispose());
+    const s = t.w * re, n = t.h * re, r = new N.Mesh(
+      new N.PlaneGeometry(s + 400, n + 400),
+      new N.MeshLambertMaterial({ color: Ao })
     );
     r.rotation.x = -Math.PI / 2, r.position.set(s / 2, 0, n / 2), this.group.add(r);
-    const l = t.blocks.filter((u) => u.merged < 0), c = new M.InstancedMesh(new M.BoxGeometry(1, 1, 1), new M.MeshLambertMaterial(), l.length), m = new M.Matrix4(), w = new M.Color();
-    l.forEach((u, i) => {
-      const p = en(u), g = u.use === 4 || u.use === 5 ? 0.05 : Ee;
-      m.makeScale(p.w, g, p.h).setPosition(p.x + p.w / 2, g / 2, p.y + p.h / 2), c.setMatrixAt(i, m), c.setColorAt(i, w.set(Pa[u.use] ?? Pa[0]));
-    }), this.group.add(c), this.lotOfInstance = t.lots.map((u) => u.id);
-    const _ = new M.InstancedMesh(new M.BoxGeometry(1, 1, 1), new M.MeshLambertMaterial(), t.lots.length);
+    const c = t.blocks.filter((u) => u.merged < 0), l = new N.InstancedMesh(new N.BoxGeometry(1, 1, 1), new N.MeshLambertMaterial(), c.length), m = new N.Matrix4(), k = new N.Color();
+    c.forEach((u, i) => {
+      const p = tn(u), b = u.use === 4 || u.use === 5 ? 0.05 : Ce;
+      m.makeScale(p.w, b, p.h).setPosition(p.x + p.w / 2, b / 2, p.y + p.h / 2), l.setMatrixAt(i, m), l.setColorAt(i, k.set(Ra[u.use] ?? Ra[0]));
+    }), this.group.add(l), this.lotOfInstance = t.lots.map((u) => u.id);
+    const _ = new N.InstancedMesh(new N.BoxGeometry(1, 1, 1), new N.MeshLambertMaterial(), t.lots.length);
     t.lots.forEach((u, i) => {
-      const h = u.cls === 0 ? 0.25 : Math.max(1, u.storeys) * Oa, g = Math.max(0.5, u.w - 2 * Ya), b = Math.max(0.5, u.h - 2 * Ya);
-      m.makeScale(g, h, b).setPosition(u.x + u.w / 2, Ee + h / 2, u.y + u.h / 2), _.setMatrixAt(i, m), _.setColorAt(i, w.set(Bt[u.cls] ?? Bt[0]));
+      const g = u.cls === 0 ? 0.25 : Math.max(1, u.storeys) * Ya, b = Math.max(0.5, u.w - 2 * ja), f = Math.max(0.5, u.h - 2 * ja);
+      m.makeScale(b, g, f).setPosition(u.x + u.w / 2, Ce + g / 2, u.y + u.h / 2), _.setMatrixAt(i, m), _.setColorAt(i, k.set(Ot[u.cls] ?? Ot[0]));
     }), this.buildings = _, this.group.add(_);
     for (const u of t.hq) {
-      const i = new M.MeshLambertMaterial({ color: Le[u.colour % 4] }), p = new M.Mesh(new M.CylinderGeometry(0.6, 0.6, 40, 8), i);
-      p.position.set(u.fx * ve + ve / 2, 20, u.fy * ve + ve / 2), this.group.add(p);
-      const h = new M.Mesh(new M.BoxGeometry(12, 7, 0.4), i.clone());
-      h.position.set(u.fx * ve + ve / 2 + 6.5, 36, u.fy * ve + ve / 2), this.group.add(h);
+      const i = new N.MeshLambertMaterial({ color: Ae[u.colour % 4] }), p = new N.Mesh(new N.CylinderGeometry(0.6, 0.6, 40, 8), i);
+      p.position.set(u.fx * Ne + Ne / 2, 20, u.fy * Ne + Ne / 2), this.group.add(p);
+      const g = new N.Mesh(new N.BoxGeometry(12, 7, 0.4), i.clone());
+      g.position.set(u.fx * Ne + Ne / 2 + 6.5, 36, u.fy * Ne + Ne / 2), this.group.add(g);
     }
-    this.walkers = null, this.cars = this.fleet = this.trams = null, this.ring.visible = !1, this.outline.visible = !1, o || (this.view = { x: s / 2, z: n / 2, zoom: Aa, turned: !1 }), this.update();
+    this.walkers = null, this.cars = this.fleet = this.trams = null, this.ring.visible = !1, this.outline.visible = !1, o || (this.view = { x: s / 2, z: n / 2, zoom: Ta, turned: !1 }), this.update();
   }
   /** Item 5: pins over order sites (metres; the job card's in gold, given orders in the gang's colour). */
   setMarkers(t) {
     if (this.markers && (this.scene.remove(this.markers), this.markers.geometry.dispose(), this.markers.material.dispose(), this.markers = null), t.length) {
-      const o = new M.InstancedMesh(new M.ConeGeometry(2.2, 7, 10).rotateX(Math.PI), new M.MeshBasicMaterial(), t.length), s = new M.Matrix4(), n = new M.Color();
-      t.forEach((r, l) => {
-        s.makeTranslation(r.x, 34, r.y), o.setMatrixAt(l, s), o.setColorAt(l, n.set(r.colour));
+      const o = new N.InstancedMesh(new N.ConeGeometry(2.2, 7, 10).rotateX(Math.PI), new N.MeshBasicMaterial(), t.length), s = new N.Matrix4(), n = new N.Color();
+      t.forEach((r, c) => {
+        s.makeTranslation(r.x, 34, r.y), o.setMatrixAt(c, s), o.setColorAt(c, n.set(r.colour));
       }), this.markers = o, this.scene.add(o);
     }
     this.render();
@@ -1638,89 +1670,89 @@ class Oo {
     const n = t.length / 5;
     if (!this.walkers || this.walkers.instanceMatrix.count < n) {
       this.walkers && (this.group.remove(this.walkers), this.walkers.geometry.dispose(), this.walkers.material.dispose());
-      const m = new M.CylinderGeometry(ja / 2, ja / 2, Jt, 6);
-      m.translate(0, Jt / 2 + Ee, 0), this.walkers = new M.InstancedMesh(m, new M.MeshLambertMaterial(), Math.max(n, 1)), this.walkers.frustumCulled = !1, this.group.add(this.walkers);
+      const m = new N.CylinderGeometry(xa / 2, xa / 2, Jt, 6);
+      m.translate(0, Jt / 2 + Ce, 0), this.walkers = new N.InstancedMesh(m, new N.MeshLambertMaterial(), Math.max(n, 1)), this.walkers.frustumCulled = !1, this.group.add(this.walkers);
     }
     this.gangColour = o;
-    const r = new M.Matrix4(), l = new M.Color();
-    let c = 0;
+    const r = new N.Matrix4(), c = new N.Color();
+    let l = 0;
     this.personOfInstance.length = 0;
     for (let m = 0; m < n; m++) {
-      const w = m * 5, _ = t[w + 4];
+      const k = m * 5, _ = t[k + 4];
       if (_ !== 0 && _ !== 4) continue;
-      r.makeTranslation(t[w] / 256, 0, t[w + 1] / 256), _ === 4 && r.scale(new M.Vector3(1.6, 0.2, 1.6)), this.walkers.setMatrixAt(c, r);
-      const u = t[w + 3];
-      this.walkers.setColorAt(c++, l.set(u > 0 ? Le[(this.gangColour[u] ?? 0) % 4] : Bo[t[w + 2]] ?? "#ffffff")), this.personOfInstance.push(m), m === s && this.ring.position.set(t[w] / 256, Ee + 0.05, t[w + 1] / 256);
+      r.makeTranslation(t[k] / 256, 0, t[k + 1] / 256), _ === 4 && r.scale(new N.Vector3(1.6, 0.2, 1.6)), this.walkers.setMatrixAt(l, r);
+      const u = t[k + 3];
+      this.walkers.setColorAt(l++, c.set(u > 0 ? Ae[(this.gangColour[u] ?? 0) % 4] : Yo[t[k + 2]] ?? "#ffffff")), this.personOfInstance.push(m), m === s && this.ring.position.set(t[k] / 256, Ce + 0.05, t[k + 1] / 256);
     }
-    return this.ring.visible = s >= 0 && s < n && (t[s * 5 + 4] === 0 || t[s * 5 + 4] === 4), this.walkers.count = c, this.walkers.instanceMatrix.needsUpdate = !0, this.walkers.instanceColor && (this.walkers.instanceColor.needsUpdate = !0), this.walkers.computeBoundingSphere(), this.render(), c;
+    return this.ring.visible = s >= 0 && s < n && (t[s * 5 + 4] === 0 || t[s * 5 + 4] === 4), this.walkers.count = l, this.walkers.instanceMatrix.needsUpdate = !0, this.walkers.instanceColor && (this.walkers.instanceColor.needsUpdate = !0), this.walkers.computeBoundingSphere(), this.render(), l;
   }
   /** Item 6: one instanced box layer, grown as needed. */
   boxes(t, o) {
     if (t && t.instanceMatrix.count >= o) return t;
     t && (this.group.remove(t), t.geometry.dispose(), t.material.dispose());
-    const s = new M.BoxGeometry(1, 1, 1);
+    const s = new N.BoxGeometry(1, 1, 1);
     s.translate(0, 0.5, 0);
-    const n = new M.InstancedMesh(s, new M.MeshLambertMaterial(), Math.max(o, 1) + 16);
+    const n = new N.InstancedMesh(s, new N.MeshLambertMaterial(), Math.max(o, 1) + 16);
     return n.frustumCulled = !1, this.group.add(n), n;
   }
   /** Item 6: the city's cars (x, y, heading, truck, colour, halted), the gang
    * cars (x, y, kind, gang, crew, riders, heading) and the trams (x, y,
    * direction x, y, on the map, line), positions in 1/256 m. */
   setVehicles(t, o, s, n) {
-    const r = new M.Matrix4(), l = new M.Quaternion(), c = new M.Vector3(), m = new M.Vector3(), w = new M.Vector3(0, 1, 0), _ = new M.Color(), u = (f, k, T, y, H, Y, C) => {
-      l.setFromAxisAngle(w, H), c.set(Y[0], Y[2], Y[1]), m.set(T, Ee, y), f.setMatrixAt(k, r.compose(m, l, c)), f.setColorAt(k, _.set(C));
-    }, i = (f) => -f * Math.PI / 2, p = t.length / 6;
+    const r = new N.Matrix4(), c = new N.Quaternion(), l = new N.Vector3(), m = new N.Vector3(), k = new N.Vector3(0, 1, 0), _ = new N.Color(), u = (w, y, A, E, W, R, U) => {
+      c.setFromAxisAngle(k, W), l.set(R[0], R[2], R[1]), m.set(A, Ce, E), w.setMatrixAt(y, r.compose(m, c, l)), w.setColorAt(y, _.set(U));
+    }, i = (w) => -w * Math.PI / 2, p = t.length / 6;
     this.cars = this.boxes(this.cars, p);
-    for (let f = 0; f < p; f++) {
-      const k = f * 6, T = t[k + 3] === 1, y = Co(f, T);
+    for (let w = 0; w < p; w++) {
+      const y = w * 6, A = t[y + 3] === 1, E = Fo(w, A);
       u(
         this.cars,
-        f,
-        t[k] / 256,
-        t[k + 1] / 256,
-        i(t[k + 2]),
-        T ? Mo : xa,
-        T ? Ao : y === "police" ? Po : y === "paddy" ? Ro : Ga[t[k + 4] % Ga.length]
+        w,
+        t[y] / 256,
+        t[y + 1] / 256,
+        i(t[y + 2]),
+        A ? To : Ga,
+        A ? Ro : E === "police" ? jo : E === "paddy" ? xo : za[t[y + 4] % za.length]
       );
     }
     this.cars.count = p;
-    const h = o.length / 7;
-    this.fleet = this.boxes(this.fleet, h);
-    for (let f = 0; f < h; f++) {
-      const k = f * 7, T = o[k + 6];
+    const g = o.length / 7;
+    this.fleet = this.boxes(this.fleet, g);
+    for (let w = 0; w < g; w++) {
+      const y = w * 7, A = o[y + 6];
       u(
         this.fleet,
-        f,
-        o[k] / 256,
-        o[k + 1] / 256,
-        i(T < 0 ? 0 : T),
-        Fo[o[k + 2]] ?? xa,
-        Le[(n[o[k + 3]] ?? 0) % 4]
+        w,
+        o[y] / 256,
+        o[y + 1] / 256,
+        i(A < 0 ? 0 : A),
+        Po[o[y + 2]] ?? Ga,
+        Ae[(n[o[y + 3]] ?? 0) % 4]
       );
     }
-    this.fleet.count = h;
-    const g = s.length / 6;
-    this.trams = this.boxes(this.trams, g);
-    let b = 0;
-    for (let f = 0; f < g; f++) {
-      const k = f * 6;
-      s[k + 4] === 1 && u(this.trams, b++, s[k] / 256, s[k + 1] / 256, -Math.atan2(s[k + 3], s[k + 2]), Lo, To);
+    this.fleet.count = g;
+    const b = s.length / 6;
+    this.trams = this.boxes(this.trams, b);
+    let f = 0;
+    for (let w = 0; w < b; w++) {
+      const y = w * 6;
+      s[y + 4] === 1 && u(this.trams, f++, s[y] / 256, s[y + 1] / 256, -Math.atan2(s[y + 3], s[y + 2]), Bo, Oo);
     }
-    this.trams.count = b;
-    for (const f of [this.cars, this.fleet, this.trams])
-      f.instanceMatrix.needsUpdate = !0, f.instanceColor && (f.instanceColor.needsUpdate = !0);
+    this.trams.count = f;
+    for (const w of [this.cars, this.fleet, this.trams])
+      w.instanceMatrix.needsUpdate = !0, w.instanceColor && (w.instanceColor.needsUpdate = !0);
     this.render();
   }
   /** Item 7: a short flash for each new effect (shots, blows, deaths, fires, blasts, throws). */
   addEffects(t) {
     this.flashes.parent || this.group.add(this.flashes);
     for (const o of t.slice(-48)) {
-      const [s, n, r] = za[o.kind] ?? za.shot, l = new M.Mesh(
-        new M.SphereGeometry(n, 10, 8),
-        new M.MeshBasicMaterial({ color: s, transparent: !0, opacity: 0.75 })
+      const [s, n, r] = Da[o.kind] ?? Da.shot, c = new N.Mesh(
+        new N.SphereGeometry(n, 10, 8),
+        new N.MeshBasicMaterial({ color: s, transparent: !0, opacity: 0.75 })
       );
-      l.position.set(o.x, Ee + 1.2 + n * 0.3, o.y), this.flashes.add(l), setTimeout(() => {
-        this.flashes.remove(l), l.geometry.dispose(), l.material.dispose(), this.render();
+      c.position.set(o.x, Ce + 1.2 + n * 0.3, o.y), this.flashes.add(c), setTimeout(() => {
+        this.flashes.remove(c), c.geometry.dispose(), c.material.dispose(), this.render();
       }, r);
     }
     this.render();
@@ -1731,8 +1763,8 @@ class Oo {
       this.outline.visible = !1, this.render();
       return;
     }
-    const s = o.cls === 0 ? 0.6 : Math.max(1, o.storeys) * Oa + 0.4;
-    this.outline.scale.set(o.w, s, o.h), this.outline.position.set(o.x + o.w / 2, Ee + s / 2, o.y + o.h / 2), this.outline.visible = !0, this.render();
+    const s = o.cls === 0 ? 0.6 : Math.max(1, o.storeys) * Ya + 0.4;
+    this.outline.scale.set(o.w, s, o.h), this.outline.position.set(o.x + o.w / 2, Ce + s / 2, o.y + o.h / 2), this.outline.visible = !0, this.render();
   }
   size() {
     const t = this.renderer.domElement;
@@ -1742,17 +1774,17 @@ class Oo {
   update() {
     if (!this.city) return;
     const { w: t, h: o } = this.size();
-    this.renderer.setSize(t, o, !1), this.view = mo({ ...this.view, zoom: _o(this.view.zoom) }, t / o, this.city.w * oe, this.city.h * oe);
+    this.renderer.setSize(t, o, !1), this.view = bo({ ...this.view, zoom: go(this.view.zoom) }, t / o, this.city.w * re, this.city.h * re);
     const s = ca(this.view.zoom), n = s * (t / o);
     Object.assign(this.camera, { left: -n / 2, right: n / 2, top: s / 2, bottom: -s / 2 }), this.camera.updateProjectionMatrix();
-    const [r, l, c] = uo(this.view.turned);
-    this.camera.position.set(this.view.x + r * Ue, l * Ue, this.view.z + c * Ue), this.camera.lookAt(this.view.x, 0, this.view.z), this.render();
+    const [r, c, l] = ho(this.view.turned);
+    this.camera.position.set(this.view.x + r * Je, c * Je, this.view.z + l * Je), this.camera.lookAt(this.view.x, 0, this.view.z), this.render();
   }
   render() {
     cancelAnimationFrame(this.frame), this.frame = requestAnimationFrame(() => this.renderer.render(this.scene, this.camera));
   }
   drag(t, o) {
-    this.view = po(this.view, t, o, this.size().h), this.update();
+    this.view = fo(this.view, t, o, this.size().h), this.update();
   }
   zoomBy(t) {
     this.view = { ...this.view, zoom: this.view.zoom * t }, this.update();
@@ -1767,14 +1799,14 @@ class Oo {
    * pixels) or else a lot; -1 for nothing. */
   pick(t, o) {
     if (!this.buildings) return { person: -1, lot: -1 };
-    const s = this.renderer.domElement.getBoundingClientRect(), n = new M.Vector2((t - s.left) / s.width * 2 - 1, -((o - s.top) / s.height) * 2 + 1);
+    const s = this.renderer.domElement.getBoundingClientRect(), n = new N.Vector2((t - s.left) / s.width * 2 - 1, -((o - s.top) / s.height) * 2 + 1);
     if (this.walkers && this.walkers.count > 0) {
-      const l = new M.Matrix4(), c = new M.Vector3();
-      let m = -1, w = 64;
+      const c = new N.Matrix4(), l = new N.Vector3();
+      let m = -1, k = 64;
       for (let _ = 0; _ < this.walkers.count; _++) {
-        this.walkers.getMatrixAt(_, l), c.setFromMatrixPosition(l).setY(Ee + Jt / 2).project(this.camera);
-        const u = (c.x - n.x) * s.width / 2, i = (c.y - n.y) * s.height / 2, p = u * u + i * i;
-        p < w && (w = p, m = _);
+        this.walkers.getMatrixAt(_, c), l.setFromMatrixPosition(c).setY(Ce + Jt / 2).project(this.camera);
+        const u = (l.x - n.x) * s.width / 2, i = (l.y - n.y) * s.height / 2, p = u * u + i * i;
+        p < k && (k = p, m = _);
       }
       if (m >= 0) return { person: this.personOfInstance[m], lot: -1 };
     }
@@ -1786,45 +1818,45 @@ class Oo {
     cancelAnimationFrame(this.frame), this.renderer.dispose();
   }
 }
-const Yo = ["#d8c59a", "#cdbf9f", "#a9a49a", "#c8b9a0", "#bfc3c7"], jo = "#7d9a5d", xo = "#5f86a3", Go = "#8f8a80", zo = "#d6ccb4", Do = "#e9dfc6", $o = "#b9ad93";
-function Io({ city: e, selected: t, onSelect: o, label: s, markers: n }) {
-  const r = Se(null), l = Se({ scale: 1, ox: 0, oy: 0 });
-  ee(() => {
+const zo = ["#d8c59a", "#cdbf9f", "#a9a49a", "#c8b9a0", "#bfc3c7"], Do = "#7d9a5d", $o = "#5f86a3", Io = "#8f8a80", Wo = "#d6ccb4", Ho = "#e9dfc6", Uo = "#b9ad93";
+function qo({ city: e, selected: t, onSelect: o, label: s, markers: n }) {
+  const r = Me(null), c = Me({ scale: 1, ox: 0, oy: 0 });
+  te(() => {
     const m = r.current;
     if (!m) return;
-    const w = () => {
+    const k = () => {
       const u = Math.min(2, devicePixelRatio), i = m.clientWidth, p = m.clientHeight;
       m.width = Math.round(i * u), m.height = Math.round(p * u);
-      const h = m.getContext("2d");
-      if (!h) return;
-      const g = e.w * oe, b = e.h * oe, f = 24, k = Math.min((i - 2 * f) / g, (p - 2 * f) / b), T = (i - g * k) / 2, y = (p - b * k) / 2;
-      l.current = { scale: k, ox: T, oy: y }, h.setTransform(u * k, 0, 0, u * k, u * T, u * y), h.fillStyle = Do, h.fillRect(-f / k, -f / k, g + 2 * f / k, b + 2 * f / k), h.fillStyle = $o, h.fillRect(0, 0, g, b);
-      for (const Y of e.blocks) {
-        if (Y.merged >= 0) continue;
-        const C = en(Y);
-        h.fillStyle = Y.use === 1 ? jo : Y.use === 5 ? xo : Y.use === 4 ? Go : Y.use === 3 ? zo : Yo[Y.district], h.fillRect(C.x - 2, C.y - 2, C.w + 4, C.h + 4);
+      const g = m.getContext("2d");
+      if (!g) return;
+      const b = e.w * re, f = e.h * re, w = 24, y = Math.min((i - 2 * w) / b, (p - 2 * w) / f), A = (i - b * y) / 2, E = (p - f * y) / 2;
+      c.current = { scale: y, ox: A, oy: E }, g.setTransform(u * y, 0, 0, u * y, u * A, u * E), g.fillStyle = Ho, g.fillRect(-w / y, -w / y, b + 2 * w / y, f + 2 * w / y), g.fillStyle = Uo, g.fillRect(0, 0, b, f);
+      for (const R of e.blocks) {
+        if (R.merged >= 0) continue;
+        const U = tn(R);
+        g.fillStyle = R.use === 1 ? Do : R.use === 5 ? $o : R.use === 4 ? Io : R.use === 3 ? Wo : zo[R.district], g.fillRect(U.x - 2, U.y - 2, U.w + 4, U.h + 4);
       }
-      for (const Y of e.lots)
-        h.fillStyle = Bt[Y.cls] ?? Bt[0], h.globalAlpha = Y.cls === 0 ? 0.35 : 0.9, h.fillRect(Y.x + 0.6, Y.y + 0.6, Math.max(0.5, Y.w - 1.2), Math.max(0.5, Y.h - 1.2));
-      h.globalAlpha = 1;
-      const H = e.lots[t];
-      H && (h.strokeStyle = "#1b1208", h.lineWidth = 2.5 / k, h.strokeRect(H.x - 1, H.y - 1, H.w + 2, H.h + 2));
-      for (const Y of n)
-        h.fillStyle = Y.colour, h.strokeStyle = "#1b1208", h.lineWidth = 1 / k, h.beginPath(), h.arc(Y.x, Y.y, 6 / k, 0, Math.PI * 2), h.fill(), h.stroke();
-      for (const Y of e.hq) {
-        const C = (Y.fx + 0.5) * (oe / 5), E = (Y.fy + 0.5) * (oe / 5), v = 9 / k;
-        h.fillStyle = "#1b1208", h.fillRect(C - 0.6 / k, E - 2.2 * v, 1.2 / k, 2.2 * v), h.fillStyle = Le[Y.colour % 4], h.beginPath(), h.moveTo(C, E - 2.2 * v), h.lineTo(C + 1.6 * v, E - 1.7 * v), h.lineTo(C, E - 1.2 * v), h.fill();
+      for (const R of e.lots)
+        g.fillStyle = Ot[R.cls] ?? Ot[0], g.globalAlpha = R.cls === 0 ? 0.35 : 0.9, g.fillRect(R.x + 0.6, R.y + 0.6, Math.max(0.5, R.w - 1.2), Math.max(0.5, R.h - 1.2));
+      g.globalAlpha = 1;
+      const W = e.lots[t];
+      W && (g.strokeStyle = "#1b1208", g.lineWidth = 2.5 / y, g.strokeRect(W.x - 1, W.y - 1, W.w + 2, W.h + 2));
+      for (const R of n)
+        g.fillStyle = R.colour, g.strokeStyle = "#1b1208", g.lineWidth = 1 / y, g.beginPath(), g.arc(R.x, R.y, 6 / y, 0, Math.PI * 2), g.fill(), g.stroke();
+      for (const R of e.hq) {
+        const U = (R.fx + 0.5) * (re / 5), h = (R.fy + 0.5) * (re / 5), v = 9 / y;
+        g.fillStyle = "#1b1208", g.fillRect(U - 0.6 / y, h - 2.2 * v, 1.2 / y, 2.2 * v), g.fillStyle = Ae[R.colour % 4], g.beginPath(), g.moveTo(U, h - 2.2 * v), g.lineTo(U + 1.6 * v, h - 1.7 * v), g.lineTo(U, h - 1.2 * v), g.fill();
       }
     };
-    w();
-    const _ = new ResizeObserver(w);
+    k();
+    const _ = new ResizeObserver(k);
     return _.observe(m), () => _.disconnect();
   }, [e, t, n]);
-  const c = (m) => {
-    const w = m.currentTarget.getBoundingClientRect(), _ = l.current;
-    o(eo(e, (m.clientX - w.left - _.ox) / _.scale, (m.clientY - w.top - _.oy) / _.scale));
+  const l = (m) => {
+    const k = m.currentTarget.getBoundingClientRect(), _ = c.current;
+    o(oo(e, (m.clientX - k.left - _.ox) / _.scale, (m.clientY - k.top - _.oy) / _.scale));
   };
-  return /* @__PURE__ */ a.createElement("canvas", { className: "city-plan", ref: r, onClick: c, "aria-label": s });
+  return /* @__PURE__ */ a.createElement("canvas", { className: "city-plan", ref: r, onClick: l, "aria-label": s });
 }
 const ta = [
   2087000994,
@@ -1847,7 +1879,7 @@ const ta = [
   2227219457,
   2140019606,
   4173634592
-], un = [48, 31, 59, 54, 80, 33, 22, 63, 76, 45, 72, 89, 91, 73, 21, 13, 95, 51, 49, 97], _n = [
+], hn = [48, 31, 59, 54, 80, 33, 22, 63, 76, 45, 72, 89, 91, 73, 21, 13, 95, 51, 49, 97], gn = [
   6347,
   31496,
   30113,
@@ -1868,121 +1900,121 @@ const ta = [
   5001,
   1002,
   15126
-], aa = [13824, 2764, 1280, 362, 46341, 65536, 128, 5, 38500], Ho = [
+], aa = [13824, 2764, 1280, 362, 46341, 65536, 128, 5, 38500], Vo = [
   { w: 36, h: 28, seed: 1932, rng: 787968811, city: 130389902, structure: 2172434479, blocks: 1008, merged: 140, lots: 8769, buildings: 8769, types: 164, hq: [] },
   { w: 40, h: 32, seed: 1932, rng: 1183664769, city: 162525796, structure: 3010893233, blocks: 1280, merged: 22, lots: 4580, buildings: 4580, types: 170, hq: [[13, 10], [31, 4], [7, 20], [36, 25]] },
   { w: 44, h: 35, seed: 1932, rng: 214220379, city: 1231309806, structure: 2436981367, blocks: 1540, merged: 209, lots: 13488, buildings: 13488, types: 166, hq: [] },
   { w: 40, h: 32, seed: 187, rng: 1183663024, city: 2335500783, structure: 2753879728, blocks: 1280, merged: 20, lots: 4733, buildings: 4733, types: 170, hq: [[11, 9], [29, 4], [9, 17], [25, 23]] }
-], Wo = [
+], Ko = [
   { w: 40, h: 32, seed: 1932, people: 8479, rngSetup: 532198006, rngMinute1: 3184470837, hashes: [762905189, 59061474, 867735307, 2325457386] },
   { w: 44, h: 35, seed: 1932, people: 20879, rngSetup: 3696518514, rngMinute1: 2775660613, hashes: [4085821087, 1945027344, 3513816520, 825993883] }
-], ze = { seed: 1932, auto: 1932, w: 44, h: 35 };
+], $e = { seed: 1932, auto: 1932, w: 44, h: 35 };
 function na(e) {
-  const t = [ta, un, _n];
+  const t = [ta, hn, gn];
   return {
-    random: e.streams.reduce((o, s, n) => o + s.filter((r, l) => r === t[n][l]).length, 0),
+    random: e.streams.reduce((o, s, n) => o + s.filter((r, c) => r === t[n][c]).length, 0),
     checks: e.checks.filter((o, s) => o === aa[s]).length
   };
 }
-function mn(e) {
-  return Ho.find((t) => t.w === e.w && t.h === e.h && t.seed === e.seed) ?? null;
+function bn(e) {
+  return Vo.find((t) => t.w === e.w && t.h === e.h && t.seed === e.seed) ?? null;
 }
-const St = ({ v: e, expect: t }) => /* @__PURE__ */ a.createElement("td", { className: e === t ? "ok" : "bad" }, e);
-function qo({ t: e, stamp: t, buildId: o, stateHash: s, step2: n, city: r, core: l, onClose: c, onSound: m, onCrash: w, orderCheck: _, onOrderCheck: u, onSmoke: i, onAuto: p, smokeNote: h }) {
-  const g = r ? Wo.find((E) => E.w === r.w && E.h === r.h && E.seed === r.seed) ?? null : null, b = (E, v) => l ? Z(l.hs_count(E) | l.hs_count(v) << 16) : 0, f = l && r ? [
-    [e("d_people"), l.hs_count(O.people), g?.people ?? null],
-    [e("d_rng"), b(O.setupLow, O.setupHigh), g?.rngSetup ?? null],
-    ...["people", "positions", "opinions", "names"].map((E, v) => [`${E} hash`, Z(l.hs_population_hash(v + 1)), g?.hashes[v] ?? null]),
+const Mt = ({ v: e, expect: t }) => /* @__PURE__ */ a.createElement("td", { className: e === t ? "ok" : "bad" }, e);
+function Jo({ t: e, stamp: t, buildId: o, stateHash: s, step2: n, city: r, core: c, onClose: l, onSound: m, onCrash: k, orderCheck: _, onOrderCheck: u, onSmoke: i, onAuto: p, smokeNote: g }) {
+  const b = r ? Ko.find((h) => h.w === r.w && h.h === r.h && h.seed === r.seed) ?? null : null, f = (h, v) => c ? X(c.hs_count(h) | c.hs_count(v) << 16) : 0, w = c && r ? [
+    [e("d_people"), c.hs_count(O.people), b?.people ?? null],
+    [e("d_rng"), f(O.setupLow, O.setupHigh), b?.rngSetup ?? null],
+    ...["people", "positions", "opinions", "names"].map((h, v) => [`${h} hash`, X(c.hs_population_hash(v + 1)), b?.hashes[v] ?? null]),
     // Shown once week 1 has run its first minute (0 before).
-    [e("d_minute1"), b(O.m1Low, O.m1High), g?.rngMinute1 ?? null]
-  ] : [], k = f.filter(([, E, v]) => v !== null && Z(E) === Z(v)).length, T = r ? mn(r) : null, y = r ? [
-    [e("d_rng"), r.rngAfter, T?.rng ?? null],
-    [e("d_city"), r.cityHash, T?.city ?? null],
-    [e("d_structure"), r.structureHash, T?.structure ?? null],
-    ["blocks", r.counts.blocks, T?.blocks ?? null],
-    ["merged", r.counts.merged, T?.merged ?? null],
-    ["lots", r.counts.lots, T?.lots ?? null],
-    ["buildings", r.counts.buildings, T?.buildings ?? null],
-    ["types", r.counts.typesUsed, T?.types ?? null],
-    ...T?.hq.length ? T.hq.map((E, v) => {
-      const G = r.hq[v] ? r.blocks[r.hq[v].block] : null;
-      return [`HQ ${v + 1} (gx·100 + gy)`, G ? G.gx * 100 + G.gy : -1, E[0] * 100 + E[1]];
+    [e("d_minute1"), f(O.m1Low, O.m1High), b?.rngMinute1 ?? null]
+  ] : [], y = w.filter(([, h, v]) => v !== null && X(h) === X(v)).length, A = r ? bn(r) : null, E = r ? [
+    [e("d_rng"), r.rngAfter, A?.rng ?? null],
+    [e("d_city"), r.cityHash, A?.city ?? null],
+    [e("d_structure"), r.structureHash, A?.structure ?? null],
+    ["blocks", r.counts.blocks, A?.blocks ?? null],
+    ["merged", r.counts.merged, A?.merged ?? null],
+    ["lots", r.counts.lots, A?.lots ?? null],
+    ["buildings", r.counts.buildings, A?.buildings ?? null],
+    ["types", r.counts.typesUsed, A?.types ?? null],
+    ...A?.hq.length ? A.hq.map((h, v) => {
+      const Y = r.hq[v] ? r.blocks[r.hq[v].block] : null;
+      return [`HQ ${v + 1} (gx·100 + gy)`, Y ? Y.gx * 100 + Y.gy : -1, h[0] * 100 + h[1]];
     }) : []
-  ] : [], H = y.filter(([, E, v]) => v !== null && Z(E) === Z(v)).length, Y = n ? na(n) : null, C = [ta, un, _n];
-  return /* @__PURE__ */ a.createElement("aside", { className: "drawer", "aria-label": e("d_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, e("d_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: c, "aria-label": e("d_close") }, "×")), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step5")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_order_note")), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !l || !r, onClick: u }, e("d_order_check")), /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !l || !r, onClick: p }, e("d_auto"))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_auto_note")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_smoke_note")), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !l || !r, onClick: i }, e("d_smoke"))), h && /* @__PURE__ */ a.createElement("p", { className: "sum" }, h), _ && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_order_sum", { n: _.passed, m: _.rows.length, ms: _.weekMs.join(", ") })), /* @__PURE__ */ a.createElement("div", { className: "scroll" }, /* @__PURE__ */ a.createElement("table", { className: "checks" }, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_check")), /* @__PURE__ */ a.createElement("th", null, e("col_ada")), /* @__PURE__ */ a.createElement("th", null, "1.2.91"), /* @__PURE__ */ a.createElement("th", null))), /* @__PURE__ */ a.createElement("tbody", null, _.rows.map((E, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("th", null, E.label), /* @__PURE__ */ a.createElement("td", { className: E.mode === "info" ? "" : E.ok ? "ok" : "bad" }, E.got), /* @__PURE__ */ a.createElement("td", null, E.want), /* @__PURE__ */ a.createElement("td", null, E.mode === "20%" ? "±20 %" : E.mode === "info" ? "info" : "=")))))))), l && r && /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step4")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, g ? e("d_match", { n: k, m: f.length }) : e("d_no_ref")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, f.map(([E, v, G]) => /* @__PURE__ */ a.createElement("tr", { key: E }, /* @__PURE__ */ a.createElement("th", null, E), G === null ? /* @__PURE__ */ a.createElement("td", null, Z(v)) : /* @__PURE__ */ a.createElement(St, { v: Z(v), expect: Z(G) }), /* @__PURE__ */ a.createElement("td", null, G === null ? "" : Z(G))))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step3")), r && /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_counts", {
+  ] : [], W = E.filter(([, h, v]) => v !== null && X(h) === X(v)).length, R = n ? na(n) : null, U = [ta, hn, gn];
+  return /* @__PURE__ */ a.createElement("aside", { className: "drawer", "aria-label": e("d_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, e("d_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: l, "aria-label": e("d_close") }, "×")), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step5")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_order_note")), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !c || !r, onClick: u }, e("d_order_check")), /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !c || !r, onClick: p }, e("d_auto"))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_auto_note")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_smoke_note")), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", disabled: !c || !r, onClick: i }, e("d_smoke"))), g && /* @__PURE__ */ a.createElement("p", { className: "sum" }, g), _ && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_order_sum", { n: _.passed, m: _.rows.length, ms: _.weekMs.join(", ") })), /* @__PURE__ */ a.createElement("div", { className: "scroll" }, /* @__PURE__ */ a.createElement("table", { className: "checks" }, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_check")), /* @__PURE__ */ a.createElement("th", null, e("col_ada")), /* @__PURE__ */ a.createElement("th", null, "1.2.91"), /* @__PURE__ */ a.createElement("th", null))), /* @__PURE__ */ a.createElement("tbody", null, _.rows.map((h, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("th", null, h.label), /* @__PURE__ */ a.createElement("td", { className: h.mode === "info" ? "" : h.ok ? "ok" : "bad" }, h.got), /* @__PURE__ */ a.createElement("td", null, h.want), /* @__PURE__ */ a.createElement("td", null, h.mode === "20%" ? "±20 %" : h.mode === "info" ? "info" : "=")))))))), c && r && /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step4")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, b ? e("d_match", { n: y, m: w.length }) : e("d_no_ref")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, w.map(([h, v, Y]) => /* @__PURE__ */ a.createElement("tr", { key: h }, /* @__PURE__ */ a.createElement("th", null, h), Y === null ? /* @__PURE__ */ a.createElement("td", null, X(v)) : /* @__PURE__ */ a.createElement(Mt, { v: X(v), expect: X(Y) }), /* @__PURE__ */ a.createElement("td", null, Y === null ? "" : X(Y))))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step3")), r && /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("d_counts", {
     b: r.counts.blocks,
     m: r.counts.merged,
     l: r.counts.lots,
     n: r.counts.buildings,
     t: r.counts.typesUsed,
     r: r.retries
-  })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, T ? e("d_match", { n: H, m: y.length }) : e("d_no_ref")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, y.map(([E, v, G]) => /* @__PURE__ */ a.createElement("tr", { key: E }, /* @__PURE__ */ a.createElement("th", null, E), G === null ? /* @__PURE__ */ a.createElement("td", null, Z(v)) : /* @__PURE__ */ a.createElement(St, { v: Z(v), expect: Z(G) }), /* @__PURE__ */ a.createElement("td", null, G === null ? "" : Z(G))))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step1")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_stamp")), /* @__PURE__ */ a.createElement("td", null, t)), /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_build_id")), /* @__PURE__ */ a.createElement("td", null, o ?? "…")), /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_state")), /* @__PURE__ */ a.createElement("td", null, s === null ? "…" : `${Ma(s)} (${Z(s)})`)))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: m }, e("test_sound")), /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: w }, e("crash_test")))), n && Y && /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step2")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("random_sum", { n: Y.random, m: 60 })), /* @__PURE__ */ a.createElement("div", { className: "scroll" }, /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_i")), /* @__PURE__ */ a.createElement("th", null, e("col_main")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")), /* @__PURE__ */ a.createElement("th", null, e("col_int")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")), /* @__PURE__ */ a.createElement("th", null, e("col_plan")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")))), /* @__PURE__ */ a.createElement("tbody", null, ta.map((E, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("td", null, v + 1), [0, 1, 2].map((G) => /* @__PURE__ */ a.createElement(a.Fragment, { key: G }, /* @__PURE__ */ a.createElement(St, { v: n.streams[G][v], expect: C[G][v] }), /* @__PURE__ */ a.createElement("td", null, C[G][v])))))))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("numbers_sum", { n: Y.checks, m: n.checks.length })), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_check")), /* @__PURE__ */ a.createElement("th", null, e("col_ada")), /* @__PURE__ */ a.createElement("th", null, e("col_exp")))), /* @__PURE__ */ a.createElement("tbody", null, n.checks.map((E, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("th", null, e(`c${v + 1}`)), /* @__PURE__ */ a.createElement(St, { v: E, expect: aa[v] }), /* @__PURE__ */ a.createElement("td", null, aa[v]))))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("grid_sum", { w: n.gw, h: n.gh, n: n.gw * n.gh })), /* @__PURE__ */ a.createElement("div", { className: "grid-sample", "aria-hidden": "true" }, n.pattern.map((E, v) => /* @__PURE__ */ a.createElement("i", { key: v, className: E === 1 ? "b" : E === 0 ? "s" : "x" }))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("grid_legend")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("world_sum", {
-    seed: ze.seed,
-    auto: ze.auto,
+  })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, A ? e("d_match", { n: W, m: E.length }) : e("d_no_ref")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, E.map(([h, v, Y]) => /* @__PURE__ */ a.createElement("tr", { key: h }, /* @__PURE__ */ a.createElement("th", null, h), Y === null ? /* @__PURE__ */ a.createElement("td", null, X(v)) : /* @__PURE__ */ a.createElement(Mt, { v: X(v), expect: X(Y) }), /* @__PURE__ */ a.createElement("td", null, Y === null ? "" : X(Y))))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step1")), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("tbody", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_stamp")), /* @__PURE__ */ a.createElement("td", null, t)), /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_build_id")), /* @__PURE__ */ a.createElement("td", null, o ?? "…")), /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("d_state")), /* @__PURE__ */ a.createElement("td", null, s === null ? "…" : `${La(s)} (${X(s)})`)))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: m }, e("test_sound")), /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: k }, e("crash_test")))), n && R && /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("d_step2")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("random_sum", { n: R.random, m: 60 })), /* @__PURE__ */ a.createElement("div", { className: "scroll" }, /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_i")), /* @__PURE__ */ a.createElement("th", null, e("col_main")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")), /* @__PURE__ */ a.createElement("th", null, e("col_int")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")), /* @__PURE__ */ a.createElement("th", null, e("col_plan")), /* @__PURE__ */ a.createElement("th", null, e("col_ref")))), /* @__PURE__ */ a.createElement("tbody", null, ta.map((h, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("td", null, v + 1), [0, 1, 2].map((Y) => /* @__PURE__ */ a.createElement(a.Fragment, { key: Y }, /* @__PURE__ */ a.createElement(Mt, { v: n.streams[Y][v], expect: U[Y][v] }), /* @__PURE__ */ a.createElement("td", null, U[Y][v])))))))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("numbers_sum", { n: R.checks, m: n.checks.length })), /* @__PURE__ */ a.createElement("table", null, /* @__PURE__ */ a.createElement("thead", null, /* @__PURE__ */ a.createElement("tr", null, /* @__PURE__ */ a.createElement("th", null, e("col_check")), /* @__PURE__ */ a.createElement("th", null, e("col_ada")), /* @__PURE__ */ a.createElement("th", null, e("col_exp")))), /* @__PURE__ */ a.createElement("tbody", null, n.checks.map((h, v) => /* @__PURE__ */ a.createElement("tr", { key: v }, /* @__PURE__ */ a.createElement("th", null, e(`c${v + 1}`)), /* @__PURE__ */ a.createElement(Mt, { v: h, expect: aa[v] }), /* @__PURE__ */ a.createElement("td", null, aa[v]))))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("grid_sum", { w: n.gw, h: n.gh, n: n.gw * n.gh })), /* @__PURE__ */ a.createElement("div", { className: "grid-sample", "aria-hidden": "true" }, n.pattern.map((h, v) => /* @__PURE__ */ a.createElement("i", { key: v, className: h === 1 ? "b" : h === 0 ? "s" : "x" }))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("grid_legend")), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("world_sum", {
+    seed: $e.seed,
+    auto: $e.auto,
     w: n.gw,
     h: n.gh,
-    hash: `${Ma(n.worldHash)} (${Z(n.worldHash)})`
+    hash: `${La(n.worldHash)} (${X(n.worldHash)})`
   }))));
 }
-const Uo = ["alliance", "peace", "ceasefire", "aggression", "war"], Vo = 255;
-function Ko(e) {
+const Zo = ["alliance", "peace", "ceasefire", "aggression", "war"], Qo = 255;
+function Xo(e) {
   return new Int32Array(e.memory.buffer, e.hs_draw_ptr(3), e.hs_draw_len(3)).slice();
 }
-function Jo(e) {
+function es(e) {
   const t = (o) => new Int32Array(e.memory.buffer, e.hs_draw_ptr(o), e.hs_draw_len(o)).slice();
-  return { cars: t(qt.cars), fleet: t(qt.fleet), trams: t(qt.trams) };
+  return { cars: t(Ut.cars), fleet: t(Ut.fleet), trams: t(Ut.trams) };
 }
-function pe(e, t) {
-  const o = e.hs_get(F.person, t, te.nameLength);
+function ie(e, t) {
+  const o = e.hs_get(M.person, t, ne.nameLength);
   let s = "";
   for (let n = 1; n <= o; n++) s += String.fromCharCode(e.hs_name_char(t, n));
   return s;
 }
-function Da(e, t) {
+function $a(e, t) {
   if (t < 0 || t >= e.hs_count(O.people)) return null;
-  const o = (s) => e.hs_get(F.person, t, s);
+  const o = (s) => e.hs_get(M.person, t, s);
   return {
     index: t,
-    id: o(te.id),
-    name: pe(e, t),
-    role: rn[o(te.role)],
-    gang: o(te.gang),
-    female: o(te.female) === 1,
-    skills: ln.map((s, n) => o(te.skill + n)),
-    pay: o(te.pay),
-    demand: o(te.demand),
-    loyalty: o(te.loyalty) / Vo,
-    building: o(te.building),
-    x: o(te.x) / Ge,
-    y: o(te.y) / Ge,
-    walking: o(te.walking) === 1,
-    hostility: o(te.hostility),
-    fear: o(te.fear),
-    opinion: [1, 2, 3, 4].map((s) => o(te.opinion + s))
+    id: o(ne.id),
+    name: ie(e, t),
+    role: ln[o(ne.role)],
+    gang: o(ne.gang),
+    female: o(ne.female) === 1,
+    skills: cn.map((s, n) => o(ne.skill + n)),
+    pay: o(ne.pay),
+    demand: o(ne.demand),
+    loyalty: o(ne.loyalty) / Qo,
+    building: o(ne.building),
+    x: o(ne.x) / De,
+    y: o(ne.y) / De,
+    walking: o(ne.walking) === 1,
+    hostility: o(ne.hostility),
+    fear: o(ne.fear),
+    opinion: [1, 2, 3, 4].map((s) => o(ne.opinion + s))
   };
 }
-function ua(e) {
+function _a(e) {
   const t = [];
   for (let o = 1; o <= 4; o++) {
-    const s = (m) => e.hs_get(F.gang, o, m), n = s($.office), r = s($.front), l = [], c = [];
-    for (let m = 1; m <= s($.crewCount); m++) l.push(e.hs_get(F.crew, o, m));
-    for (let m = 1; m <= s($.poolCount); m++) c.push(e.hs_get(F.pool, o, m));
+    const s = (m) => e.hs_get(M.gang, o, m), n = s($.office), r = s($.front), c = [], l = [];
+    for (let m = 1; m <= s($.crewCount); m++) c.push(e.hs_get(M.crew, o, m));
+    for (let m = 1; m <= s($.poolCount); m++) l.push(e.hs_get(M.pool, o, m));
     t.push({
       id: o,
       colour: s($.colour),
-      name: nt[s($.surname)] ?? "?",
+      name: lt[s($.surname)] ?? "?",
       player: s($.player) === 1,
       profile: s($.profile),
       boss: s($.boss),
       cash: s($.cash),
       office: n,
-      officeLot: n >= 0 ? e.hs_get(F.building, n, De.lot) : -1,
+      officeLot: n >= 0 ? e.hs_get(M.building, n, Ie.lot) : -1,
       front: r,
-      frontType: r >= 0 ? e.hs_get(F.building, r, De.type) : -1,
+      frontType: r >= 0 ? e.hs_get(M.building, r, Ie.type) : -1,
       manager: s($.manager),
       lieutenant: s($.lieutenant),
-      crew: l,
-      pool: c,
+      crew: c,
+      pool: l,
       pistols: s($.pistols),
       coupes: s($.coupes),
       crewPistols: s($.crewPistols),
@@ -1990,7 +2022,7 @@ function ua(e) {
       wages: s($.wages),
       wagesOwed: s(58),
       eliminated: s($.eliminated) === 1,
-      offered: [1, 2, 3, 4].map((m) => Uo[s($.offered + m)] ?? "peace"),
+      offered: [1, 2, 3, 4].map((m) => Zo[s($.offered + m)] ?? "peace"),
       protectedCount: 0,
       arms: [0, 1, 2, 3, 4, 5].map((m) => s(50 + m))
       // item 7: F_G_Arms + Weapon_Kind'Pos
@@ -1999,13 +2031,13 @@ function ua(e) {
   }
   return t;
 }
-function Zo(e, t, o) {
+function ts(e, t, o) {
   for (let s = 0; s < t; s++) {
-    const n = e.hs_get(F.premises, s, Kn.protectGang);
+    const n = e.hs_get(M.premises, s, Xn.protectGang);
     n >= 1 && n <= 4 && o[n - 1].protectedCount++;
   }
 }
-function Qo(e) {
+function as(e) {
   return {
     week: e.hs_count(O.week),
     minute: e.hs_count(O.minute),
@@ -2014,7 +2046,7 @@ function Qo(e) {
     walking: e.hs_count(O.walking)
   };
 }
-const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol: 100, avenueRow: 104 }, re = { crews: 10, gangCrews: 11, order: 12, last: 13, message: 14, preview: 15 }, ae = {
+const We = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol: 100, avenueRow: 104 }, le = { crews: 10, gangCrews: 11, order: 12, last: 13, message: 14, preview: 15 }, oe = {
   id: 0,
   lieutenant: 2,
   count: 3,
@@ -2062,7 +2094,7 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   block: 200,
   person: 220,
   result: 300
-}, he = { building: 1, block: 2, point: 3, amount: 4, level: 5, business: 6, front: 7, repeat: 8, person: 9, isPublic: 10 }, K = {
+}, ge = { building: 1, block: 2, point: 3, amount: 4, level: 5, business: 6, front: 7, repeat: 8, person: 9, isPublic: 10 }, Z = {
   cancel: 1,
   setPay: 2,
   sack: 3,
@@ -2078,14 +2110,14 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   streetOrder: 13,
   lawyerJob: 14,
   cancelLawyer: 15
-}, pn = [
+}, fn = [
   { kind: 0, key: "pistol", cost: 100 },
   { kind: 1, key: "shotgun", cost: 750 },
   { kind: 2, key: "rifle", cost: 750 },
   { kind: 3, key: "tommy", cost: 2e3 },
   { kind: 4, key: "twinPistols", cost: 3e3 },
   { kind: 5, key: "explosives", cost: 500 }
-], Xo = [{ kind: 0, cost: 5e3, seats: 2 }, { kind: 1, cost: 3e3, seats: 4 }, { kind: 2, cost: 3e3, seats: 10 }], $a = 4, es = 13, ts = 3, as = 13, Ae = [
+], ns = [{ kind: 0, cost: 5e3, seats: 2 }, { kind: 1, cost: 3e3, seats: 4 }, { kind: 2, cost: 3e3, seats: 10 }], Ia = 4, os = 13, ss = 3, rs = 13, Be = [
   "buy",
   "setUp",
   "run",
@@ -2111,7 +2143,7 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   "bomb",
   "kill",
   "ambush"
-], tt = {
+], ot = {
   buy: { target: "building", max: 2, group: "business" },
   setUp: { target: "building", max: 2, group: "business" },
   run: { target: "building", max: 2, group: "business" },
@@ -2137,7 +2169,7 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   bomb: { target: "building", max: 4, group: "violent" },
   kill: { target: "person", max: 4, group: "violent" },
   ambush: { target: "area", max: 4, group: "violent" }
-}, ns = ["queued", "travelling", "waiting", "executing", "done", "failed", "cancelled"], st = [
+}, ls = ["queued", "travelling", "waiting", "executing", "done", "failed", "cancelled"], it = [
   "L_None",
   "L_Bought",
   "L_Opened",
@@ -2294,7 +2326,7 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   "G_Bribed",
   "G_Employed",
   "G_New_Lieutenant"
-], hn = [
+], wn = [
   "Y_None",
   "Y_Accepted",
   "Y_Cancelled",
@@ -2348,48 +2380,48 @@ const $e = { last: 64, messages: 65, cityVersion: 66, playerGang: 68, avenueCol:
   "Y_Job_Already",
   "Y_Rivals_Only",
   "Y_Buy_Explosives"
-], os = hn.indexOf("Y_Done"), Qe = (e, t) => ({
-  kind: st[e(t)] ?? "L_None",
+], is = wn.indexOf("Y_Done"), tt = (e, t) => ({
+  kind: it[e(t)] ?? "L_None",
   a: e(t + 1),
   b: e(t + 2),
   c: e(t + 3),
   d: e(t + 4)
-}), ce = (e) => e.hs_count($e.playerGang);
-function fe(e, t) {
-  const o = [], s = e.hs_get(re.gangCrews, t, 0);
+}), ue = (e) => e.hs_count(We.playerGang);
+function ke(e, t) {
+  const o = [], s = e.hs_get(le.gangCrews, t, 0);
   for (let n = 1; n <= s; n++) {
-    const r = e.hs_get(re.gangCrews, t, n);
+    const r = e.hs_get(le.gangCrews, t, n);
     if (r < 0) continue;
-    const l = (w) => e.hs_get(re.crews, r, w), c = l(ae.count), m = l(ae.orderCount);
+    const c = (k) => e.hs_get(le.crews, r, k), l = c(oe.count), m = c(oe.orderCount);
     o.push({
       slot: r,
-      id: l(ae.id),
-      lieutenant: l(ae.lieutenant),
-      nameFirst: l(ae.nameFirst),
-      members: Array.from({ length: c }, (w, _) => l(ae.member + _ + 1)),
-      orders: Array.from({ length: m }, (w, _) => l(ae.order + _ + 1)),
-      timeUsed: l(ae.timeUsed),
-      men: l(ae.men),
-      pistols: l(ae.pistols),
-      coupes: l(ae.coupes),
-      speedsters: l(ae.speedsters),
-      trucks: l(ae.trucks),
-      arms: pn.map((w) => l(es + w.kind))
+      id: c(oe.id),
+      lieutenant: c(oe.lieutenant),
+      nameFirst: c(oe.nameFirst),
+      members: Array.from({ length: l }, (k, _) => c(oe.member + _ + 1)),
+      orders: Array.from({ length: m }, (k, _) => c(oe.order + _ + 1)),
+      timeUsed: c(oe.timeUsed),
+      men: c(oe.men),
+      pistols: c(oe.pistols),
+      coupes: c(oe.coupes),
+      speedsters: c(oe.speedsters),
+      trucks: c(oe.trucks),
+      arms: fn.map((k) => c(os + k.kind))
     });
   }
   return o;
 }
-function ge(e) {
-  return `${nt[e.nameFirst] ?? "?"}'s Crew`;
+function fe(e) {
+  return `${lt[e.nameFirst] ?? "?"}'s Crew`;
 }
-function _a(e, t, o) {
-  const s = (r) => e.hs_get(t, o, r), n = (r, l) => Array.from({ length: l }, (c, m) => s(r + m));
+function ma(e, t, o) {
+  const s = (r) => e.hs_get(t, o, r), n = (r, c) => Array.from({ length: c }, (l, m) => s(r + m));
   return {
     slot: o,
     id: s(D.id),
     crew: s(D.crew),
-    kind: Ae[s(D.kind)],
-    state: ns[s(D.state)],
+    kind: Be[s(D.kind)],
+    state: ls[s(D.state)],
     manpower: s(D.manpower),
     repeat: s(D.repeat) === 1,
     amount: s(D.amount),
@@ -2407,22 +2439,22 @@ function _a(e, t, o) {
     finished: s(D.finished),
     cost: s(D.cost),
     person: s(D.personTarget),
-    fail: Qe(s, D.fail),
-    waiting: Qe(s, D.waiting),
-    results: Array.from({ length: s(D.results) }, (r, l) => Qe(s, D.result + 5 * l))
+    fail: tt(s, D.fail),
+    waiting: tt(s, D.waiting),
+    results: Array.from({ length: s(D.results) }, (r, c) => tt(s, D.result + 5 * c))
   };
 }
-const gn = (e, t) => _a(e, re.order, t);
-function rt(e, t) {
+const kn = (e, t) => ma(e, le.order, t);
+function ct(e, t) {
   const o = [];
-  for (let s = 0; s < e.hs_count($e.last); s++)
-    e.hs_get(re.last, s, D.gang) === t && o.push(_a(e, re.last, s));
+  for (let s = 0; s < e.hs_count(We.last); s++)
+    e.hs_get(le.last, s, D.gang) === t && o.push(ma(e, le.last, s));
   return o;
 }
-function ss(e) {
-  return Array.from({ length: e.hs_count($e.messages) }, (t, o) => Qe((s) => e.hs_get(re.message, o + 1, s), 0));
+function cs(e) {
+  return Array.from({ length: e.hs_count(We.messages) }, (t, o) => tt((s) => e.hs_get(le.message, o + 1, s), 0));
 }
-const Ce = (e, t) => ({
+const Le = (e, t) => ({
   crew: e,
   kind: t,
   manpower: 1,
@@ -2437,22 +2469,22 @@ const Ce = (e, t) => ({
   person: -1,
   isPublic: !1
 });
-function bn(e, t) {
-  e.hs_order_begin(t.crew, Ae.indexOf(t.kind), t.manpower);
-  for (const o of t.buildings) e.hs_order_add(he.building, o, 0);
-  for (const o of t.blocks) e.hs_order_add(he.block, o, 0);
-  t.point && e.hs_order_add(he.point, t.point.x, t.point.y), t.amount !== -1 && e.hs_order_add(he.amount, t.amount, 0), t.level !== -1 && e.hs_order_add(he.level, t.level, 0), t.business !== -1 && e.hs_order_add(he.business, t.business, 0), t.front !== -1 && e.hs_order_add(he.front, t.front, 0), t.repeat && e.hs_order_add(he.repeat, 1, 0), t.person >= 0 && e.hs_order_add(he.person, t.person, 0), t.isPublic && e.hs_order_add(he.isPublic, 1, 0);
+function yn(e, t) {
+  e.hs_order_begin(t.crew, Be.indexOf(t.kind), t.manpower);
+  for (const o of t.buildings) e.hs_order_add(ge.building, o, 0);
+  for (const o of t.blocks) e.hs_order_add(ge.block, o, 0);
+  t.point && e.hs_order_add(ge.point, t.point.x, t.point.y), t.amount !== -1 && e.hs_order_add(ge.amount, t.amount, 0), t.level !== -1 && e.hs_order_add(ge.level, t.level, 0), t.business !== -1 && e.hs_order_add(ge.business, t.business, 0), t.front !== -1 && e.hs_order_add(ge.front, t.front, 0), t.repeat && e.hs_order_add(ge.repeat, 1, 0), t.person >= 0 && e.hs_order_add(ge.person, t.person, 0), t.isPublic && e.hs_order_add(ge.isPublic, 1, 0);
 }
-function fn(e, t) {
-  if (bn(e, t), e.hs_order_preview() !== 1) return null;
-  const o = (s) => e.hs_get(re.preview, 0, s);
-  return { order: _a(e, re.preview, 0), hasTime: o(D.hasTime) === 1, staffing: Qe(o, D.staffing) };
+function En(e, t) {
+  if (yn(e, t), e.hs_order_preview() !== 1) return null;
+  const o = (s) => e.hs_get(le.preview, 0, s);
+  return { order: ma(e, le.preview, 0), hasTime: o(D.hasTime) === 1, staffing: tt(o, D.staffing) };
 }
-function wn(e, t) {
+function vn(e, t) {
   const o = e.hs_reply(5);
   return {
-    kind: hn[t] ?? "Y_None",
-    ok: t >= 1 && t <= os,
+    kind: wn[t] ?? "Y_None",
+    ok: t >= 1 && t <= is,
     a: e.hs_reply(1),
     b: e.hs_reply(2),
     c: e.hs_reply(3),
@@ -2461,108 +2493,111 @@ function wn(e, t) {
     slot: e.hs_reply(6)
   };
 }
-function Ot(e, t) {
-  return bn(e, t), wn(e, e.hs_order_issue());
+function xt(e, t) {
+  return yn(e, t), vn(e, e.hs_order_issue());
 }
-function le(e, t, o, s = 0) {
-  return wn(e, e.hs_command(t, o, s));
+function ce(e, t, o, s = 0) {
+  return vn(e, e.hs_command(t, o, s));
 }
-function Yt(e) {
+function Gt(e) {
   const t = (o) => [0, 1, 2, 3].map((s) => e.hs_count(o + s)).filter((s) => s >= 0);
-  return { cols: t($e.avenueCol), rows: t($e.avenueRow) };
+  return { cols: t(We.avenueCol), rows: t(We.avenueRow) };
 }
 function Zt(e, t) {
   const o = e.cols.includes(t - 1) ? t - 1 : t;
-  return `${Et[(o % Et.length + Et.length) % Et.length]} Ave`;
+  return `${Ct[(o % Ct.length + Ct.length) % Ct.length]} Ave`;
 }
 function Qt(e, t) {
   const o = e.rows.includes(t - 1) ? t - 1 : t;
-  return `${vt[(o % vt.length + vt.length) % vt.length]} St`;
+  return `${Nt[(o % Nt.length + Nt.length) % Nt.length]} St`;
 }
-function Te(e, t) {
-  return t < 0 ? "nowhere" : e.hs_get(F.building, t, ts) === 0 ? "Empty land" : be[e.hs_get(F.building, t, De.type)] ?? "unknown";
+function Pe(e, t) {
+  return t < 0 ? "nowhere" : e.hs_get(M.building, t, ss) === 0 ? "Empty land" : we[e.hs_get(M.building, t, Ie.type)] ?? "unknown";
 }
-function jt(e, t, o, s) {
-  const n = Te(e, s), r = t.lots[e.hs_get(F.building, s, De.lot)], l = r ? t.blocks[r.block] : void 0;
-  if (!r || !l) return n;
-  if (!t.standard && (l.use === 2 || e.hs_get(F.block, l.id, as) >= 0)) {
-    const i = ["north", "east", "south", "west"][r.face], p = l.gx + (i === "east" ? l.spanX : 0), h = l.gy + (i === "south" ? l.spanY : 0);
-    return `${n} on ${i === "east" || i === "west" ? Zt(o, p) : Qt(o, h)}`;
+function st(e, t, o, s) {
+  const n = Pe(e, s), r = t.lots[e.hs_get(M.building, s, Ie.lot)], c = r ? t.blocks[r.block] : void 0;
+  if (!r || !c) return n;
+  if (!t.standard && (c.use === 2 || e.hs_get(M.block, c.id, rs) >= 0)) {
+    const i = ["north", "east", "south", "west"][r.face], p = c.gx + (i === "east" ? c.spanX : 0), g = c.gy + (i === "south" ? c.spanY : 0);
+    return `${n} on ${i === "east" || i === "west" ? Zt(o, p) : Qt(o, g)}`;
   }
-  const m = r.index % 3, w = Math.floor(r.index / 3), _ = m === 2 ? l.gx + 1 : l.gx, u = w === 2 ? l.gy + 1 : l.gy;
-  return w === 1 && m !== 1 ? `${n} on ${Zt(o, _)} at ${Qt(o, u)}` : `${n} on ${Qt(o, u)} at ${Zt(o, _)}`;
+  const m = r.index % 3, k = Math.floor(r.index / 3), _ = m === 2 ? c.gx + 1 : c.gx, u = k === 2 ? c.gy + 1 : c.gy;
+  return k === 1 && m !== 1 ? `${n} on ${Zt(o, _)} at ${Qt(o, u)}` : `${n} on ${Qt(o, u)} at ${Zt(o, _)}`;
 }
-function Ia(e, t, o) {
-  return o >= 0 && o < t.lots.length ? e.hs_get(F.lot, o, 7) : -1;
+function Wa(e, t, o) {
+  return o >= 0 && o < t.lots.length ? e.hs_get(M.lot, o, 7) : -1;
 }
-const Ha = (e) => e.hs_count($e.cityVersion);
-function ma(e, t) {
+const Ha = (e) => e.hs_count(We.cityVersion);
+function pa(e, t) {
   return t >= e ? "full" : t === 0 ? "none" : "half";
 }
-function rs(e, t, o, s) {
-  const n = fe(e, s).find((l) => l.slot === t.crew), r = tt[t.kind].target === "person" && t.person >= 0;
+function ds(e, t, o, s) {
+  const n = ke(e, s).find((c) => c.slot === t.crew), r = ot[t.kind].target === "person" && t.person >= 0;
   return {
     type: t.kind,
     ok: o.ok,
-    crew: n ? ge(n) : t.crew,
+    crew: n ? fe(n) : t.crew,
     men: t.manpower,
-    targets: r ? [{ name: pe(e, t.person), index: t.person, ref_number: e.hs_get(F.person, t.person, 0) }] : t.buildings.map((l) => ({ name: Te(e, l), index: l, ref_number: l })),
+    targets: r ? [{ name: ie(e, t.person), index: t.person, ref_number: e.hs_get(M.person, t.person, 0) }] : t.buildings.map((c) => ({ name: Pe(e, c), index: c, ref_number: c })),
     minute: e.hs_count(O.minute),
     week: e.hs_count(O.week)
   };
 }
-function Wa(e, t, o) {
-  const s = e.hs_count(O.people);
-  let n = 0, r = 0, l = 0;
-  for (let c = 0; c < s; c++) {
-    const m = et[e.hs_get(F.person, c, V.status)];
-    m === "dead" ? n++ : m === "beaten" ? r++ : (m === "arrested" || m === "onTrial" || m === "jailed") && l++;
+function Ua(e, t, o, s) {
+  const n = e.hs_count(O.people);
+  let r = 0, c = 0;
+  for (let l = 0; l < n; l++) {
+    const m = nt[e.hs_get(M.person, l, J.status)];
+    m === "dead" ? r++ : (m === "arrested" || m === "onTrial" || m === "jailed") && c++;
   }
   return {
-    orders: rt(e, t).map((c) => ({
-      type: c.kind,
-      state: c.state,
-      reason: c.fail.kind === "L_None" ? "" : o(c.fail),
-      finished: c.finished
+    // v0.7.2: an assault or kill target's health after the week's end.
+    orders: ct(e, t).map((l) => ({
+      type: l.kind,
+      state: l.state,
+      reason: l.fail.kind === "L_None" ? "" : o(l.fail),
+      finished: l.finished,
+      ...(l.kind === "assault" || l.kind === "kill") && l.person >= 0 ? { target: ie(e, l.person), target_health: e.hs_get(M.person, l.person, J.hp) } : {}
     })),
-    crimes: e.hs_count(ot.crimes),
-    dead: n,
-    beaten: r,
-    arrested: l,
-    cases: Rt(e).length,
-    wages: ua(e).map((c) => ({
-      gang: c.id,
-      owed: c.wagesOwed,
-      paid: c.wages,
-      rule: ma(c.wagesOwed, c.wages),
-      cash: e.hs_get(F.gang, c.id, $.cash)
+    crimes: e.hs_count(ye.crimes),
+    crime_list: da(e, (l) => ie(e, l), s).map((l) => l.text),
+    dead: r,
+    beaten_this_week: e.hs_count(ye.beatenWeek),
+    arrested: c,
+    cases: jt(e).length,
+    wages: _a(e).map((l) => ({
+      gang: l.id,
+      owed: l.wagesOwed,
+      paid: l.wages,
+      rule: pa(l.wagesOwed, l.wages),
+      cash: e.hs_get(M.gang, l.id, $.cash)
     }))
   };
 }
-function ls({ city: e, lot: t, t: o, onClose: s, gangs: n }) {
+function us({ city: e, lot: t, t: o, onClose: s, gangs: n }) {
   const r = e.lots[t];
   if (!r) return /* @__PURE__ */ a.createElement("aside", { className: "card building-card idle" }, /* @__PURE__ */ a.createElement("p", null, o("card_none")));
-  const l = e.blocks[r.block], c = e.hq.find((u) => u.lot === r.id), w = (r.type === be.indexOf("Church") && l.name >= 0 ? wo[l.name] : null) ?? be[r.type] ?? be[Xn], _ = (u, i) => /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, o(u)), /* @__PURE__ */ a.createElement("dd", null, i));
-  return /* @__PURE__ */ a.createElement("aside", { className: "card building-card", "aria-live": "polite" }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", "data-cls": r.cls }), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("h3", null, w), /* @__PURE__ */ a.createElement("div", { className: "sub" }, o(`cls_${Xa[r.cls]}`), " · ", o(`dist_${Qa[l.district]}`))), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: s, "aria-label": o("card_close") }, "×")), /* @__PURE__ */ a.createElement("dl", null, _("card_value", l.landValue), _("card_squalor", l.squalor), _("card_block", `${l.gx}, ${l.gy}${l.spanX * l.spanY > 1 ? ` (${l.spanX} × ${l.spanY})` : ""}`), _("card_plot", r.index), _("card_storeys", r.storeys), _("card_faces", o(`face_${Qn[r.face]}`))), c && /* @__PURE__ */ a.createElement("p", { className: "note" }, o("card_hq", { name: n[c.gang - 1]?.name ?? c.gang })), l.use === 1 && l.name >= 0 && /* @__PURE__ */ a.createElement("p", { className: "note" }, fo[l.name]));
+  const c = e.blocks[r.block], l = e.hq.find((u) => u.lot === r.id), k = (r.type === we.indexOf("Church") && c.name >= 0 ? vo[c.name] : null) ?? we[r.type] ?? we[no], _ = (u, i) => /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, o(u)), /* @__PURE__ */ a.createElement("dd", null, i));
+  return /* @__PURE__ */ a.createElement("aside", { className: "card building-card", "aria-live": "polite" }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", "data-cls": r.cls }), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("h3", null, k), /* @__PURE__ */ a.createElement("div", { className: "sub" }, o(`cls_${en[r.cls]}`), " · ", o(`dist_${Xa[c.district]}`))), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: s, "aria-label": o("card_close") }, "×")), /* @__PURE__ */ a.createElement("dl", null, _("card_value", c.landValue), _("card_squalor", c.squalor), _("card_block", `${c.gx}, ${c.gy}${c.spanX * c.spanY > 1 ? ` (${c.spanX} × ${c.spanY})` : ""}`), _("card_plot", r.index), _("card_storeys", r.storeys), _("card_faces", o(`face_${ao[r.face]}`))), l && /* @__PURE__ */ a.createElement("p", { className: "note" }, o("card_hq", { name: n[l.gang - 1]?.name ?? l.gang })), c.use === 1 && c.name >= 0 && /* @__PURE__ */ a.createElement("p", { className: "note" }, Eo[c.name]));
 }
-const is = [
+const _s = [
   ["p_money", 8],
   ["p_rivals", 9],
   ["p_reports", 10],
   ["p_auto", 11]
 ];
-function cs({ t: e, gangsOpen: t, onGangs: o, ordersOpen: s, onOrders: n, lawOpen: r, onLaw: l }) {
-  return /* @__PURE__ */ a.createElement("nav", { className: "journal", "aria-label": "Journal" }, /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": t, onClick: o }, /* @__PURE__ */ a.createElement("span", null, e("p_gangs"))), /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": s, onClick: n }, /* @__PURE__ */ a.createElement("span", null, e("p_orders"))), /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": r, onClick: l }, /* @__PURE__ */ a.createElement("span", null, e("p_police"))), is.map(([c, m]) => /* @__PURE__ */ a.createElement("button", { key: c, disabled: !0, title: e("later_title", { n: m }) }, /* @__PURE__ */ a.createElement("span", null, e(c)), /* @__PURE__ */ a.createElement("small", null, e("later", { n: m })))));
+function ms({ t: e, gangsOpen: t, onGangs: o, ordersOpen: s, onOrders: n, lawOpen: r, onLaw: c }) {
+  return /* @__PURE__ */ a.createElement("nav", { className: "journal", "aria-label": "Journal" }, /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": t, onClick: o }, /* @__PURE__ */ a.createElement("span", null, e("p_gangs"))), /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": s, onClick: n }, /* @__PURE__ */ a.createElement("span", null, e("p_orders"))), /* @__PURE__ */ a.createElement("button", { className: "live", "aria-pressed": r, onClick: c }, /* @__PURE__ */ a.createElement("span", null, e("p_police"))), _s.map(([l, m]) => /* @__PURE__ */ a.createElement("button", { key: l, disabled: !0, title: e("later_title", { n: m }) }, /* @__PURE__ */ a.createElement("span", null, e(l)), /* @__PURE__ */ a.createElement("small", null, e("later", { n: m })))));
 }
-const ds = [1, 2, 4, 8, 0];
-function kn(e, t) {
-  const o = Math.min(t, Tt - 1), s = Math.floor(o / Ut), n = t >= Tt ? Ut : o % Ut, r = 8 + Math.floor(n / 60), l = n % 60;
-  return { day: e(`day${s}`), time: `${r}:${String(l).padStart(2, "0")}` };
+const ps = [1, 2, 4, 8, 0];
+function Sn(e, t) {
+  const o = Math.min(t, Rt - 1), s = Math.floor(o / qt), n = t >= Rt ? qt : o % qt, r = 8 + Math.floor(n / 60), c = n % 60;
+  return { day: e(`day${s}`), time: `${r}:${String(c).padStart(2, "0")}` };
 }
-function us({ t: e, clock: t, speed: o, onSpeed: s, onLaunch: n, onFinish: r, paused: l, onPause: c }) {
+function hs({ t: e, clock: t, speed: o, onSpeed: s, onLaunch: n, onFinish: r, paused: c, onPause: l }) {
   if (!t) return null;
-  const { day: m, time: w } = kn(e, t.minute), _ = Math.floor(t.minute * 100 / Tt);
-  return /* @__PURE__ */ a.createElement("div", { className: "card week-clock", "aria-live": "off" }, /* @__PURE__ */ a.createElement("div", { className: "clock-line" }, /* @__PURE__ */ a.createElement("strong", null, e("clock_line", { w: t.week, day: t.running ? m : e("planning"), time: t.running ? w : "" })), /* @__PURE__ */ a.createElement("small", null, e("walking_now", { n: t.walking.toLocaleString() }))), /* @__PURE__ */ a.createElement(
+  const { day: m, time: k } = Sn(e, t.minute), _ = Math.floor(t.minute * 100 / Rt);
+  return /* @__PURE__ */ a.createElement("div", { className: "card week-clock", "aria-live": "off" }, /* @__PURE__ */ a.createElement("div", { className: "clock-line" }, /* @__PURE__ */ a.createElement("strong", null, e("clock_line", { w: t.week, day: t.running ? m : e("planning"), time: t.running ? k : "" })), /* @__PURE__ */ a.createElement("small", null, e("walking_now", { n: t.walking.toLocaleString() }))), /* @__PURE__ */ a.createElement(
     "div",
     {
       className: "week-bar",
@@ -2575,20 +2610,20 @@ function us({ t: e, clock: t, speed: o, onSpeed: s, onLaunch: n, onFinish: r, pa
     },
     [0, 1, 2, 3, 4].map((u) => /* @__PURE__ */ a.createElement("i", { key: u })),
     /* @__PURE__ */ a.createElement("b", { style: { width: `${_}%` } })
-  ), t.gameOver ? /* @__PURE__ */ a.createElement("p", { className: "note" }, e("game_over")) : /* @__PURE__ */ a.createElement("div", { className: "clock-buttons" }, t.running ? /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("button", { className: "main", "aria-pressed": l, onClick: c }, e("pause")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: r }, e("finish"))) : /* @__PURE__ */ a.createElement("button", { className: "main", onClick: n }, e("launch")), /* @__PURE__ */ a.createElement("span", { className: "speeds", "aria-label": e("speed") }, ds.map((u) => /* @__PURE__ */ a.createElement("button", { key: u, "aria-pressed": o === u, onClick: () => s(u) }, u === 0 ? e("speed_max") : `${u}×`)))));
+  ), t.gameOver ? /* @__PURE__ */ a.createElement("p", { className: "note" }, e("game_over")) : /* @__PURE__ */ a.createElement("div", { className: "clock-buttons" }, t.running ? /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("button", { className: "main", "aria-pressed": c, onClick: l }, e("pause")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: r }, e("finish"))) : /* @__PURE__ */ a.createElement("button", { className: "main", onClick: n }, e("launch")), /* @__PURE__ */ a.createElement("span", { className: "speeds", "aria-label": e("speed") }, ps.map((u) => /* @__PURE__ */ a.createElement("button", { key: u, "aria-pressed": o === u, onClick: () => s(u) }, u === 0 ? e("speed_max") : `${u}×`)))));
 }
-const _s = (e) => "★".repeat(Math.floor(e / 2)) + (e % 2 ? "½" : "");
-function ms({ person: e, gangs: t, t: o, onClose: s, extra: n, children: r }) {
-  const l = e.gang > 0 ? t[e.gang - 1] : null, c = (w, _) => /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, o(w)), /* @__PURE__ */ a.createElement("dd", null, _)), m = e.walking ? o("pc_walking") : e.building >= 0 ? o("pc_inside") : o("pc_standing");
-  return /* @__PURE__ */ a.createElement("aside", { className: "card building-card person-card", "aria-live": "polite" }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", style: { background: l ? Le[l.colour % 4] : "#b9ab8f", borderRadius: "50%" } }), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("h3", null, e.name), /* @__PURE__ */ a.createElement("div", { className: "sub" }, o(`role_${e.role}`), " · #", e.id)), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: s, "aria-label": o("pc_close") }, "×")), /* @__PURE__ */ a.createElement("dl", null, c("pc_gang", l ? o("g_name", { name: l.name }) : o("pc_none")), c("pc_where", m), l && e.role !== "boss" && c("pc_pay", `$${e.pay}`), l && e.role !== "boss" && c("pc_demand", `$${e.demand}`), l && c("pc_loyalty", `${e.loyalty.toFixed(2)} %`), l && c("pc_attitude", `${e.hostility} / ${e.fear}`), n && c("pc_status", o(`ps_${n.status}`)), n && n.status !== "dead" && c("pc_health", `${n.hp}`), n && l && c("pc_weapon", n.weapon >= 0 ? o(`w_${n.weapon}`) : o("pc_unarmed")), n && (n.wanted > 0 || n.warrant) && c("pc_wanted", `${n.wanted}${n.warrant ? " · FBI" : ""}`), n && n.status === "jailed" && c("pc_jail", o("pc_jail_weeks", { n: n.jailWeeks })), n && n.bribedBy > 0 && c("pc_bribed", o("g_name", { name: t[n.bribedBy - 1]?.name ?? n.bribedBy })), n && n.employedBy > 0 && c("pc_employed", o("g_name", { name: t[n.employedBy - 1]?.name ?? n.employedBy })), n && n.street > 0 && c("pc_street", o(`so_${["none", "kill", "assault", "tail", "goTo"][n.street]}`))), r, /* @__PURE__ */ a.createElement("h4", null, o("pc_skills")), /* @__PURE__ */ a.createElement("dl", { className: "skills" }, ln.map((w, _) => /* @__PURE__ */ a.createElement("div", { key: w }, /* @__PURE__ */ a.createElement("dt", null, o(`sk_${w}`)), /* @__PURE__ */ a.createElement("dd", null, _s(e.skills[_]))))));
+const gs = (e) => "★".repeat(Math.floor(e / 2)) + (e % 2 ? "½" : "");
+function bs({ person: e, gangs: t, t: o, onClose: s, extra: n, children: r }) {
+  const c = e.gang > 0 ? t[e.gang - 1] : null, l = (k, _) => /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, o(k)), /* @__PURE__ */ a.createElement("dd", null, _)), m = e.walking ? o("pc_walking") : e.building >= 0 ? o("pc_inside") : o("pc_standing");
+  return /* @__PURE__ */ a.createElement("aside", { className: "card building-card person-card", "aria-live": "polite" }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", style: { background: c ? Ae[c.colour % 4] : "#b9ab8f", borderRadius: "50%" } }), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("h3", null, e.name), /* @__PURE__ */ a.createElement("div", { className: "sub" }, o(`role_${e.role}`), " · #", e.id)), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: s, "aria-label": o("pc_close") }, "×")), /* @__PURE__ */ a.createElement("dl", null, l("pc_gang", c ? o("g_name", { name: c.name }) : o("pc_none")), l("pc_where", m), c && e.role !== "boss" && l("pc_pay", `$${e.pay}`), c && e.role !== "boss" && l("pc_demand", `$${e.demand}`), c && l("pc_loyalty", `${e.loyalty.toFixed(2)} %`), c && l("pc_attitude", `${e.hostility} / ${e.fear}`), n && l("pc_status", o(`ps_${n.status}`)), n && n.status !== "dead" && l("pc_health", `${n.hp}`), n && c && l("pc_weapon", n.weapon >= 0 ? o(`w_${n.weapon}`) : o("pc_unarmed")), n && (n.wanted > 0 || n.warrant) && l("pc_wanted", `${n.wanted}${n.warrant ? " · FBI" : ""}`), n && n.status === "jailed" && l("pc_jail", o("pc_jail_weeks", { n: n.jailWeeks })), n && n.bribedBy > 0 && l("pc_bribed", o("g_name", { name: t[n.bribedBy - 1]?.name ?? n.bribedBy })), n && n.employedBy > 0 && l("pc_employed", o("g_name", { name: t[n.employedBy - 1]?.name ?? n.employedBy })), n && n.street > 0 && l("pc_street", o(`so_${["none", "kill", "assault", "tail", "goTo"][n.street]}`))), r, /* @__PURE__ */ a.createElement("h4", null, o("pc_skills")), /* @__PURE__ */ a.createElement("dl", { className: "skills" }, cn.map((k, _) => /* @__PURE__ */ a.createElement("div", { key: k }, /* @__PURE__ */ a.createElement("dt", null, o(`sk_${k}`)), /* @__PURE__ */ a.createElement("dd", null, gs(e.skills[_]))))));
 }
-function ps({ gangs: e, t, names: o, onPerson: s, onClose: n }) {
-  const r = (c) => c >= 0 ? /* @__PURE__ */ a.createElement("button", { className: "link", key: c, onClick: () => s(c) }, o(c)) : /* @__PURE__ */ a.createElement("span", { key: "none" }, "—"), l = e.findIndex((c) => c.player);
-  return /* @__PURE__ */ a.createElement("aside", { className: "drawer gang-panel", "aria-label": t("g_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, t("g_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: n, "aria-label": t("pc_close") }, "×")), e.map((c) => /* @__PURE__ */ a.createElement("section", { key: c.id }, /* @__PURE__ */ a.createElement("h3", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", style: { background: Le[c.colour % 4] } }), " ", t("g_name", { name: c.name }), /* @__PURE__ */ a.createElement("small", null, " · ", c.player ? t("g_player") : t("g_rival", { p: c.profile }), c.eliminated ? ` · ${t("g_out")}` : "")), /* @__PURE__ */ a.createElement("dl", null, /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_boss")), /* @__PURE__ */ a.createElement("dd", null, r(c.boss))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_lt")), /* @__PURE__ */ a.createElement("dd", null, r(c.lieutenant))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_crew")), /* @__PURE__ */ a.createElement("dd", null, c.crew.length ? c.crew.map(r) : "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_pool")), /* @__PURE__ */ a.createElement("dd", null, c.pool.length ? c.pool.map(r) : "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_manager")), /* @__PURE__ */ a.createElement("dd", null, r(c.manager))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_front")), /* @__PURE__ */ a.createElement("dd", null, be[c.frontType] ?? "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_cash")), /* @__PURE__ */ a.createElement("dd", null, "$", c.cash.toLocaleString())), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_wages")), /* @__PURE__ */ a.createElement("dd", null, t("g_wages_line", { owed: c.wagesOwed.toLocaleString(), paid: c.wages.toLocaleString(), rule: t(`wr_${ma(c.wagesOwed, c.wages)}`) })))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_kit", { p: c.pistols, c: c.coupes, cp: c.crewPistols, cc: c.crewCoupes })), c.arms && /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_arms", { list: c.arms.map((m, w) => m ? `${m} × ${t(`w_${w}`)}` : "").filter(Boolean).join(", ") || "—" })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_protects", { n: c.protectedCount })), !c.player && l >= 0 && /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_offers", { s: t(`st_${c.offered[l]}`) })))));
+function fs({ gangs: e, t, names: o, onPerson: s, onClose: n }) {
+  const r = (l) => l >= 0 ? /* @__PURE__ */ a.createElement("button", { className: "link", key: l, onClick: () => s(l) }, o(l)) : /* @__PURE__ */ a.createElement("span", { key: "none" }, "—"), c = e.findIndex((l) => l.player);
+  return /* @__PURE__ */ a.createElement("aside", { className: "drawer gang-panel", "aria-label": t("g_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, t("g_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: n, "aria-label": t("pc_close") }, "×")), e.map((l) => /* @__PURE__ */ a.createElement("section", { key: l.id }, /* @__PURE__ */ a.createElement("h3", null, /* @__PURE__ */ a.createElement("span", { className: "swatch", style: { background: Ae[l.colour % 4] } }), " ", t("g_name", { name: l.name }), /* @__PURE__ */ a.createElement("small", null, " · ", l.player ? t("g_player") : t("g_rival", { p: l.profile }), l.eliminated ? ` · ${t("g_out")}` : "")), /* @__PURE__ */ a.createElement("dl", null, /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_boss")), /* @__PURE__ */ a.createElement("dd", null, r(l.boss))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_lt")), /* @__PURE__ */ a.createElement("dd", null, r(l.lieutenant))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_crew")), /* @__PURE__ */ a.createElement("dd", null, l.crew.length ? l.crew.map(r) : "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_pool")), /* @__PURE__ */ a.createElement("dd", null, l.pool.length ? l.pool.map(r) : "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_manager")), /* @__PURE__ */ a.createElement("dd", null, r(l.manager))), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_front")), /* @__PURE__ */ a.createElement("dd", null, we[l.frontType] ?? "—")), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_cash")), /* @__PURE__ */ a.createElement("dd", null, "$", l.cash.toLocaleString())), /* @__PURE__ */ a.createElement("div", null, /* @__PURE__ */ a.createElement("dt", null, t("g_wages")), /* @__PURE__ */ a.createElement("dd", null, t("g_wages_line", { owed: l.wagesOwed.toLocaleString(), paid: l.wages.toLocaleString(), rule: t(`wr_${pa(l.wagesOwed, l.wages)}`) })))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_kit", { p: l.pistols, c: l.coupes, cp: l.crewPistols, cc: l.crewCoupes })), l.arms && /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_arms", { list: l.arms.map((m, k) => m ? `${m} × ${t(`w_${k}`)}` : "").filter(Boolean).join(", ") || "—" })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_protects", { n: l.protectedCount })), !l.player && c >= 0 && /* @__PURE__ */ a.createElement("p", { className: "sum" }, t("g_offers", { s: t(`st_${l.offered[c]}`) })))));
 }
-const Fe = { small: [36, 28], standard: [40, 32], large: [44, 35] };
-function hs({ lang: e, seed: t, size: o, onStart: s, onCancel: n }) {
-  const r = (i, p) => ea(e, i, p), [l, c] = a.useState(String(t)), [m, w] = a.useState(o), _ = /^\d{1,10}$/.test(l.trim()) ? Number(l.trim()) : NaN, u = Number.isInteger(_) && _ <= 4294967295;
+const Te = { small: [36, 28], standard: [40, 32], large: [44, 35] };
+function ws({ lang: e, seed: t, size: o, onStart: s, onCancel: n }) {
+  const r = (i, p) => ea(e, i, p), [c, l] = a.useState(String(t)), [m, k] = a.useState(o), _ = /^\d{1,10}$/.test(c.trim()) ? Number(c.trim()) : NaN, u = Number.isInteger(_) && _ <= 4294967295;
   return /* @__PURE__ */ a.createElement(
     "div",
     {
@@ -2602,75 +2637,75 @@ function hs({ lang: e, seed: t, size: o, onStart: s, onCancel: n }) {
     },
     /* @__PURE__ */ a.createElement("form", { className: "box", onSubmit: (i) => {
       i.preventDefault(), u && s(_, m);
-    } }, /* @__PURE__ */ a.createElement("h2", { id: "ng-title" }, r("ng_title")), /* @__PURE__ */ a.createElement("label", null, r("ng_seed"), /* @__PURE__ */ a.createElement("input", { autoFocus: !0, inputMode: "numeric", value: l, onChange: (i) => c(i.target.value), "aria-invalid": !u })), !u && /* @__PURE__ */ a.createElement("p", { className: "warn" }, r("seed_bad")), /* @__PURE__ */ a.createElement("fieldset", null, /* @__PURE__ */ a.createElement("legend", null, r("ng_size")), Object.keys(Fe).map((i) => /* @__PURE__ */ a.createElement("label", { key: i, className: "choice" }, /* @__PURE__ */ a.createElement("input", { type: "radio", name: "size", checked: m === i, onChange: () => w(i) }), r(i), " ", /* @__PURE__ */ a.createElement("small", null, r("size_note", { w: Fe[i][0], h: Fe[i][1] }))))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { type: "button", className: "main", onClick: n }, r("cancel")), /* @__PURE__ */ a.createElement("button", { type: "submit", className: "main", disabled: !u }, r("ng_start"))))
+    } }, /* @__PURE__ */ a.createElement("h2", { id: "ng-title" }, r("ng_title")), /* @__PURE__ */ a.createElement("label", null, r("ng_seed"), /* @__PURE__ */ a.createElement("input", { autoFocus: !0, inputMode: "numeric", value: c, onChange: (i) => l(i.target.value), "aria-invalid": !u })), !u && /* @__PURE__ */ a.createElement("p", { className: "warn" }, r("seed_bad")), /* @__PURE__ */ a.createElement("fieldset", null, /* @__PURE__ */ a.createElement("legend", null, r("ng_size")), Object.keys(Te).map((i) => /* @__PURE__ */ a.createElement("label", { key: i, className: "choice" }, /* @__PURE__ */ a.createElement("input", { type: "radio", name: "size", checked: m === i, onChange: () => k(i) }), r(i), " ", /* @__PURE__ */ a.createElement("small", null, r("size_note", { w: Te[i][0], h: Te[i][1] }))))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { type: "button", className: "main", onClick: n }, r("cancel")), /* @__PURE__ */ a.createElement("button", { type: "submit", className: "main", disabled: !u }, r("ng_start"))))
   );
 }
-function gs({ city: e, selected: t, onSelect: o, turnSignal: s, visible: n, label: r, people: l, gangColours: c, person: m, onPerson: w, focus: _, markers: u, vehicles: i, effects: p }) {
-  const h = Se(null), g = Se(null);
-  return ee(() => {
-    if (!h.current) return;
-    const b = new Oo(h.current);
-    g.current = b;
-    const f = new ResizeObserver(() => b.update());
-    return f.observe(h.current), () => {
-      f.disconnect(), b.dispose(), g.current = null;
+function ks({ city: e, selected: t, onSelect: o, turnSignal: s, visible: n, label: r, people: c, gangColours: l, person: m, onPerson: k, focus: _, markers: u, vehicles: i, effects: p }) {
+  const g = Me(null), b = Me(null);
+  return te(() => {
+    if (!g.current) return;
+    const f = new Go(g.current);
+    b.current = f;
+    const w = new ResizeObserver(() => f.update());
+    return w.observe(g.current), () => {
+      w.disconnect(), f.dispose(), b.current = null;
     };
-  }, []), ee(() => {
-    g.current?.setCity(e);
-  }, [e]), ee(() => {
-    g.current?.select(t);
-  }, [t, e]), ee(() => {
-    s && g.current?.turn();
-  }, [s]), ee(() => {
-    l && g.current?.setPeople(l, c, m);
-  }, [l, c, m, e]), ee(() => {
-    i && g.current?.setVehicles(i.cars, i.fleet, i.trams, c);
-  }, [i, c, e]), ee(() => {
-    _ && g.current?.lookAt(_.x, _.y);
-  }, [_]), ee(() => {
-    g.current?.setMarkers(u);
-  }, [u, e]), ee(() => {
-    p?.length && g.current?.addEffects(p);
-  }, [p]), ee(() => {
-    n && g.current?.update();
-  }, [n]), ee(() => {
-    const b = h.current;
-    if (!b) return;
-    const f = /* @__PURE__ */ new Map();
-    let k = 0, T = 0;
-    const y = (E) => {
-      if (b.setPointerCapture(E.pointerId), f.set(E.pointerId, { x: E.clientX, y: E.clientY }), k = 0, f.size === 2) {
-        const [v, G] = [...f.values()];
-        T = Math.hypot(v.x - G.x, v.y - G.y);
+  }, []), te(() => {
+    b.current?.setCity(e);
+  }, [e]), te(() => {
+    b.current?.select(t);
+  }, [t, e]), te(() => {
+    s && b.current?.turn();
+  }, [s]), te(() => {
+    c && b.current?.setPeople(c, l, m);
+  }, [c, l, m, e]), te(() => {
+    i && b.current?.setVehicles(i.cars, i.fleet, i.trams, l);
+  }, [i, l, e]), te(() => {
+    _ && b.current?.lookAt(_.x, _.y);
+  }, [_]), te(() => {
+    b.current?.setMarkers(u);
+  }, [u, e]), te(() => {
+    p?.length && b.current?.addEffects(p);
+  }, [p]), te(() => {
+    n && b.current?.update();
+  }, [n]), te(() => {
+    const f = g.current;
+    if (!f) return;
+    const w = /* @__PURE__ */ new Map();
+    let y = 0, A = 0;
+    const E = (h) => {
+      if (f.setPointerCapture(h.pointerId), w.set(h.pointerId, { x: h.clientX, y: h.clientY }), y = 0, w.size === 2) {
+        const [v, Y] = [...w.values()];
+        A = Math.hypot(v.x - Y.x, v.y - Y.y);
       }
-    }, H = (E) => {
-      const v = f.get(E.pointerId);
-      if (!(!v || !g.current) && (f.size === 1 && (g.current.drag(E.clientX - v.x, E.clientY - v.y), k += Math.abs(E.clientX - v.x) + Math.abs(E.clientY - v.y)), f.set(E.pointerId, { x: E.clientX, y: E.clientY }), f.size === 2)) {
-        const [G, Q] = [...f.values()], X = Math.hypot(G.x - Q.x, G.y - Q.y);
-        T > 0 && g.current.zoomBy(X / T), T = X, k = 99;
+    }, W = (h) => {
+      const v = w.get(h.pointerId);
+      if (!(!v || !b.current) && (w.size === 1 && (b.current.drag(h.clientX - v.x, h.clientY - v.y), y += Math.abs(h.clientX - v.x) + Math.abs(h.clientY - v.y)), w.set(h.pointerId, { x: h.clientX, y: h.clientY }), w.size === 2)) {
+        const [Y, Q] = [...w.values()], ae = Math.hypot(Y.x - Q.x, Y.y - Q.y);
+        A > 0 && b.current.zoomBy(ae / A), A = ae, y = 99;
       }
-    }, Y = (E) => {
-      if (f.size === 1 && k < 4 && g.current) {
-        const v = g.current.pick(E.clientX, E.clientY);
-        v.person >= 0 ? w(v.person) : o(v.lot);
+    }, R = (h) => {
+      if (w.size === 1 && y < 4 && b.current) {
+        const v = b.current.pick(h.clientX, h.clientY);
+        v.person >= 0 ? k(v.person) : o(v.lot);
       }
-      f.delete(E.pointerId), f.size < 2 && (T = 0);
-    }, C = (E) => {
-      E.preventDefault(), g.current?.zoomBy(Math.exp(-E.deltaY * 15e-4));
+      w.delete(h.pointerId), w.size < 2 && (A = 0);
+    }, U = (h) => {
+      h.preventDefault(), b.current?.zoomBy(Math.exp(-h.deltaY * 15e-4));
     };
-    return b.addEventListener("pointerdown", y), b.addEventListener("pointermove", H), b.addEventListener("pointerup", Y), b.addEventListener("pointercancel", Y), b.addEventListener("wheel", C, { passive: !1 }), () => {
-      b.removeEventListener("pointerdown", y), b.removeEventListener("pointermove", H), b.removeEventListener("pointerup", Y), b.removeEventListener("pointercancel", Y), b.removeEventListener("wheel", C);
+    return f.addEventListener("pointerdown", E), f.addEventListener("pointermove", W), f.addEventListener("pointerup", R), f.addEventListener("pointercancel", R), f.addEventListener("wheel", U, { passive: !1 }), () => {
+      f.removeEventListener("pointerdown", E), f.removeEventListener("pointermove", W), f.removeEventListener("pointerup", R), f.removeEventListener("pointercancel", R), f.removeEventListener("wheel", U);
     };
-  }, [o, w]), ee(() => {
-    const b = (f) => {
-      if (!n || !g.current || f.target instanceof HTMLElement && f.target.closest("input, textarea")) return;
-      const k = 60, T = { ArrowLeft: [k, 0], ArrowRight: [-k, 0], ArrowUp: [0, k], ArrowDown: [0, -k] };
-      T[f.key] ? (f.preventDefault(), g.current.drag(...T[f.key])) : f.key === "+" || f.key === "=" ? g.current.zoomBy(1.25) : f.key === "-" && g.current.zoomBy(0.8);
+  }, [o, k]), te(() => {
+    const f = (w) => {
+      if (!n || !b.current || w.target instanceof HTMLElement && w.target.closest("input, textarea")) return;
+      const y = 60, A = { ArrowLeft: [y, 0], ArrowRight: [-y, 0], ArrowUp: [0, y], ArrowDown: [0, -y] };
+      A[w.key] ? (w.preventDefault(), b.current.drag(...A[w.key])) : w.key === "+" || w.key === "=" ? b.current.zoomBy(1.25) : w.key === "-" && b.current.zoomBy(0.8);
     };
-    return window.addEventListener("keydown", b), () => window.removeEventListener("keydown", b);
-  }, [n]), /* @__PURE__ */ a.createElement("canvas", { className: "street-view", ref: h, "aria-label": r, style: { visibility: n ? "visible" : "hidden" } });
+    return window.addEventListener("keydown", f), () => window.removeEventListener("keydown", f);
+  }, [n]), /* @__PURE__ */ a.createElement("canvas", { className: "street-view", ref: g, "aria-label": r, style: { visibility: n ? "visible" : "hidden" } });
 }
-function bs({ lang: e }) {
+function ys({ lang: e }) {
   switch (e) {
     case "de":
       return /* @__PURE__ */ a.createElement("svg", { viewBox: "0 0 5 3", "aria-hidden": "true" }, /* @__PURE__ */ a.createElement("path", { fill: "#000", d: "M0 0h5v1H0z" }), /* @__PURE__ */ a.createElement("path", { fill: "#D00", d: "M0 1h5v1H0z" }), /* @__PURE__ */ a.createElement("path", { fill: "#FFCE00", d: "M0 2h5v1H0z" }));
@@ -2682,12 +2717,12 @@ function bs({ lang: e }) {
       return /* @__PURE__ */ a.createElement("svg", { viewBox: "0 0 60 30", "aria-hidden": "true" }, /* @__PURE__ */ a.createElement("clipPath", { id: "gb-a" }, /* @__PURE__ */ a.createElement("path", { d: "M0,0v30h60V0z" })), /* @__PURE__ */ a.createElement("clipPath", { id: "gb-b" }, /* @__PURE__ */ a.createElement("path", { d: "M30,15h30v15zv15H0zH0V0zV0h30z" })), /* @__PURE__ */ a.createElement("g", { clipPath: "url(#gb-a)" }, /* @__PURE__ */ a.createElement("path", { d: "M0,0v30h60V0z", fill: "#012169" }), /* @__PURE__ */ a.createElement("path", { d: "M0,0L60,30M60,0L0,30", stroke: "#fff", strokeWidth: "6" }), /* @__PURE__ */ a.createElement("path", { d: "M0,0L60,30M60,0L0,30", clipPath: "url(#gb-b)", stroke: "#C8102E", strokeWidth: "4" }), /* @__PURE__ */ a.createElement("path", { d: "M30,0v30M0,15h60", stroke: "#fff", strokeWidth: "10" }), /* @__PURE__ */ a.createElement("path", { d: "M30,0v30M0,15h60", stroke: "#C8102E", strokeWidth: "6" })));
   }
 }
-const fs = { "en-GB": "en-US", de: "de-DE", es: "es-ES", fr: "fr-FR" }, ne = (e, t) => "$" + t.toLocaleString(fs[e]);
-function Pt(e) {
+const Es = { "en-GB": "en-US", de: "de-DE", es: "es-ES", fr: "fr-FR" }, se = (e, t) => "$" + t.toLocaleString(Es[e]);
+function Yt(e) {
   const t = Math.round(e), o = Math.abs(t), s = Math.floor(o / 60), n = o % 60, r = t < 0 ? "−" : "";
   return s ? `${r}${s}h ${n}m` : `${r}${n}m`;
 }
-const ws = {
+const vs = {
   bribe: "Bribe",
   intimidate: "Intimidate",
   extort: "Extort",
@@ -2760,7 +2795,7 @@ const ws = {
     recruit: "Recruter",
     goTo: "Aller à"
   }
-}, at = (e, t) => qa[e][t] ?? qa["en-GB"][t] ?? ws[t] ?? t, ks = [
+}, rt = (e, t) => qa[e][t] ?? qa["en-GB"][t] ?? vs[t] ?? t, Ss = [
   "bribery",
   "extortion",
   "intimidation",
@@ -2778,7 +2813,7 @@ const ws = {
   "running an illegal business",
   "tax evasion",
   "racketeering"
-], ys = [
+], Cs = [
   "beaten to death",
   "shot on orders",
   "killed in close combat",
@@ -2790,7 +2825,7 @@ const ws = {
   "shot by the police",
   "killed defending an office",
   "killed in an ambush"
-], oa = (e) => ks[e] ?? "?", yn = ["Pistol", "Shotgun", "Rifle", "Tommy Gun", "Twin Pistols", "Explosives"], En = ["bribe officials", "employ police"], Ua = ["the police", "the FBI"], Es = ["standing", "kneeling", "down"], vs = {
+], oa = (e) => Ss[e] ?? "?", Cn = ["Pistol", "Shotgun", "Rifle", "Tommy Gun", "Twin Pistols", "Explosives"], Nn = ["bribe officials", "employ police"], Va = ["the police", "the FBI"], Ns = ["standing", "kneeling", "down"], Ms = {
   L_Took_Money: "{pa} took the money.",
   L_Refused_Money: "{pa} refused the money.",
   L_Seen_Sense: "{pa} has seen sense.",
@@ -2915,15 +2950,15 @@ const ws = {
   Y_Job_Already: "Your lawyer is already going to that person.",
   Y_Rivals_Only: "Only a rival gang’s man can be kidnapped.",
   Y_Buy_Explosives: "Buy explosives first: none in the office or the crew."
-}, Va = st.indexOf("L_Took_Money"), Ss = (e) => Va >= 0 && st.indexOf(e) >= Va;
-function Cs(e, t) {
-  const { lang: o } = e, s = (c) => c >= 0 ? e.person(c) : "?", n = (c) => c >= 0 ? e.place(c) : "?", r = (c) => c === e.me ? R(o, "you", {}) : c > 0 ? e.gang(c) : "?", l = {
+}, Ka = it.indexOf("L_Took_Money"), Ls = (e) => Ka >= 0 && it.indexOf(e) >= Ka;
+function Fs(e, t) {
+  const { lang: o } = e, s = (l) => l >= 0 ? e.person(l) : "?", n = (l) => l >= 0 ? e.place(l) : "?", r = (l) => l === e.me ? P(o, "you", {}) : l > 0 ? e.gang(l) : "?", c = {
     a: t.a,
     b: t.b,
     c: t.c,
     d: t.d,
-    a$: ne(o, t.a),
-    b$: ne(o, t.b),
+    a$: se(o, t.a),
+    b$: se(o, t.b),
     pa: s(t.a),
     pb: s(t.b),
     pc: s(t.c),
@@ -2934,36 +2969,36 @@ function Cs(e, t) {
     gc: r(t.c),
     crimeB: oa(t.b),
     crimeC: oa(t.c),
-    weaponA: yn[t.a] ?? "?",
-    jobA: En[t.a] ?? "?",
-    byA: Ua[t.a] ?? Ua[0],
-    deathB: ys[t.b] ?? "?",
-    posture: Es[t.c] ?? ""
+    weaponA: Cn[t.a] ?? "?",
+    jobA: Nn[t.a] ?? "?",
+    byA: Va[t.a] ?? Va[0],
+    deathB: Cs[t.b] ?? "?",
+    posture: Ns[t.c] ?? ""
   };
   switch (t.kind) {
     case "M_Fbi_Came":
-      return R(o, `M_Fbi_Came_${t.b === 1 ? 1 : 0}`, l);
+      return P(o, `M_Fbi_Came_${t.b === 1 ? 1 : 0}`, c);
     case "M_Missed":
-      return R(o, `M_Missed_${t.c === 1 ? 1 : 0}`, l);
+      return P(o, `M_Missed_${t.c === 1 ? 1 : 0}`, c);
     case "G_Fbi_Came":
-      return R(o, `G_Fbi_Came_${t.c === 1 ? 1 : 0}`, l);
+      return P(o, `G_Fbi_Came_${t.c === 1 ? 1 : 0}`, c);
     case "M_Fbi_Raided_Office":
-      return R(o, t.kind, { ...l, bossB: t.b ? R(o, "boss_taken", {}) : "" });
+      return P(o, t.kind, { ...c, bossB: t.b ? P(o, "boss_taken", {}) : "" });
     case "G_Fbi_Raid_Office":
-      return R(o, t.kind, { ...l, bossC: t.c ? R(o, "boss_taken", {}) : "" });
+      return P(o, t.kind, { ...c, bossC: t.c ? P(o, "boss_taken", {}) : "" });
     case "M_Spotted":
-      return R(o, t.kind, {
-        ...l,
-        byPb: t.b >= 0 ? R(o, "by_who", { who: s(t.b) }) : "",
-        atC: t.c >= 0 ? R(o, "at_place", { where: n(t.c) }) : ""
+      return P(o, t.kind, {
+        ...c,
+        byPb: t.b >= 0 ? P(o, "by_who", { who: s(t.b) }) : "",
+        atC: t.c >= 0 ? P(o, "at_place", { where: n(t.c) }) : ""
       });
     case "G_Died":
-      return R(o, t.kind, { ...l, ofC: t.c > 0 ? R(o, "of_gang", { gang: r(t.c) }) : "" });
+      return P(o, t.kind, { ...c, ofC: t.c > 0 ? P(o, "of_gang", { gang: r(t.c) }) : "" });
     default:
-      return R(o, t.kind, l);
+      return P(o, t.kind, c);
   }
 }
-const vn = {
+const Mn = {
   L_Bought: "Bought {place} for {b$}.",
   L_Opened: "Opened a {type}.",
   L_New_Management: "New management installed at {place}.",
@@ -3072,7 +3107,7 @@ const vn = {
   V_0: "Speedster",
   V_1: "Coupe",
   V_2: "Truck"
-}, Ns = {
+}, As = {
   L_Bought: "{place} für {b$} gekauft.",
   L_Opened: "{type} eröffnet.",
   L_New_Management: "Neue Leitung in {place} eingesetzt.",
@@ -3181,7 +3216,7 @@ const vn = {
   V_0: "Speedster",
   V_1: "Coupé",
   V_2: "Lastwagen"
-}, Ms = {
+}, Ts = {
   L_Bought: "Comprado {place} por {b$}.",
   L_Opened: "Abierto: {type}.",
   L_New_Management: "Nueva gerencia en {place}.",
@@ -3290,7 +3325,7 @@ const vn = {
   V_0: "deportivo",
   V_1: "cupé",
   V_2: "camión"
-}, Ls = {
+}, Bs = {
   L_Bought: "Acheté {place} pour {b$}.",
   L_Opened: "Ouvert : {type}.",
   L_New_Management: "Nouvelle gérance installée à {place}.",
@@ -3399,177 +3434,177 @@ const vn = {
   V_0: "voiture de sport",
   V_1: "coupé",
   V_2: "camionnette"
-}, Fs = { "en-GB": vn, de: Ns, es: Ms, fr: Ls };
-function R(e, t, o) {
-  return (Fs[e][t] ?? vn[t] ?? vs[t] ?? t).replace(/\{(\w+\$?)\}/g, (n, r) => String(o[r] ?? ""));
+}, Ps = { "en-GB": Mn, de: As, es: Ts, fr: Bs };
+function P(e, t, o) {
+  return (Ps[e][t] ?? Mn[t] ?? Ms[t] ?? t).replace(/\{(\w+\$?)\}/g, (n, r) => String(o[r] ?? ""));
 }
-function de(e, t) {
-  const { lang: o } = e, s = (l) => st[l] ?? "L_None", n = {
+function _e(e, t) {
+  const { lang: o } = e, s = (c) => it[c] ?? "L_None", n = {
     a: t.a,
     b: t.b,
     c: t.c,
     d: t.d,
-    a$: ne(o, t.a),
-    b$: ne(o, t.b),
-    d$: ne(o, t.d),
-    bhm: Pt(t.b),
-    chm: Pt(t.c)
+    a$: se(o, t.a),
+    b$: se(o, t.b),
+    d$: se(o, t.d),
+    bhm: Yt(t.b),
+    chm: Yt(t.c)
   }, r = () => e.place(t.a);
   switch (t.kind) {
     case "L_None":
       return "";
     case "L_Opened":
     case "M_Opened":
-      return R(o, t.kind, { type: e.type(t.a) });
+      return P(o, t.kind, { type: e.type(t.a) });
     case "L_Refused_Pay":
-      return R(o, t.kind, { owner: t.b >= 0 ? e.person(t.b) : R(o, "the_owner", {}) });
+      return P(o, t.kind, { owner: t.b >= 0 ? e.person(t.b) : P(o, "the_owner", {}) });
     case "L_Looked_Over": {
-      const l = (m) => m === e.me ? R(o, "you", {}) : e.gang(m), c = t.b > 0 ? R(o, "owned_by", { who: l(t.b) }) : t.c > 0 ? R(o, "paying_to", { ...n, who: l(t.c) }) : R(o, "paying_nobody", {});
-      return R(o, t.kind, { place: r(), standing: c });
+      const c = (m) => m === e.me ? P(o, "you", {}) : e.gang(m), l = t.b > 0 ? P(o, "owned_by", { who: c(t.b) }) : t.c > 0 ? P(o, "paying_to", { ...n, who: c(t.c) }) : P(o, "paying_nobody", {});
+      return P(o, t.kind, { place: r(), standing: l });
     }
     case "L_Found_Hidden":
-      return R(o, t.kind, { place: r(), hidden: e.building(t.b) });
+      return P(o, t.kind, { place: r(), hidden: e.building(t.b) });
     case "L_Nobody_Hiring":
-      return t.b >= 0 ? R(o, "L_Nobody_Hiring_Else", { place: r(), else: e.place(t.b) }) : R(o, t.kind, { place: r() });
+      return t.b >= 0 ? P(o, "L_Nobody_Hiring_Else", { place: r(), else: e.place(t.b) }) : P(o, t.kind, { place: r() });
     case "L_Signed_On":
-      return R(o, t.b === 1 ? "L_Signed_On_1" : "L_Signed_On_n", n);
+      return P(o, t.b === 1 ? "L_Signed_On_1" : "L_Signed_On_n", n);
     case "L_Patrolled":
-      return R(o, t.b === 1 ? "L_Patrolled_1" : "L_Patrolled_n", n);
+      return P(o, t.b === 1 ? "L_Patrolled_1" : "L_Patrolled_n", n);
     case "L_Continuing":
-      return R(o, t.kind, { ...n, order: at(o, Ae[t.a]) });
+      return P(o, t.kind, { ...n, order: rt(o, Be[t.a]) });
     case "F_Needs_Free":
-      return R(o, t.b === 1 ? "F_Needs_Free_1" : "F_Needs_Free_n", { ...n, free: R(o, t.c === 1 ? "available" : "free", {}) });
+      return P(o, t.b === 1 ? "F_Needs_Free_1" : "F_Needs_Free_n", { ...n, free: P(o, t.c === 1 ? "available" : "free", {}) });
     case "F_Never_Started":
-      return R(o, t.kind, { inner: de(e, { kind: s(t.a), a: t.b, b: t.c, c: t.d, d: 0 }) });
+      return P(o, t.kind, { inner: _e(e, { kind: s(t.a), a: t.b, b: t.c, c: t.d, d: 0 }) });
     case "M_Uncovered":
-      return R(o, t.kind, { hiddenB: e.building(t.b) });
+      return P(o, t.kind, { hiddenB: e.building(t.b) });
     case "M_Order_Failed":
     case "M_Order_Cut_Short":
     case "M_Queued_Waiting":
-      return R(o, t.kind, {
-        order: at(o, Ae[t.a]),
-        inner: de(e, { kind: s(t.b), a: t.c, b: t.d, c: 0, d: 0 })
+      return P(o, t.kind, {
+        order: rt(o, Be[t.a]),
+        inner: _e(e, { kind: s(t.b), a: t.c, b: t.d, c: 0, d: 0 })
       });
     default:
-      return Ss(t.kind) ? Cs(e, t) : R(o, t.kind, { ...n, place: t.a >= 0 ? r() : "" });
+      return Ls(t.kind) ? Fs(e, t) : P(o, t.kind, { ...n, place: t.a >= 0 ? r() : "" });
   }
 }
-function me(e, t) {
-  const { lang: o } = e, s = { a: t.a, b: t.b, c: t.c, d: t.d, a$: ne(o, t.a), b$: ne(o, t.b) }, n = t.kind;
+function he(e, t) {
+  const { lang: o } = e, s = { a: t.a, b: t.b, c: t.c, d: t.d, a$: se(o, t.a), b$: se(o, t.b) }, n = t.kind;
   switch (n) {
     case "Y_Accepted":
     case "Y_Only_People":
     case "Y_No_Time_Trim":
     case "Y_No_Time":
-      return R(o, n, { ...s, lt: e.person(t.a) });
+      return P(o, n, { ...s, lt: e.person(t.a) });
     case "Y_Back_On_Street":
     case "Y_Promoted":
-      return R(o, n, { pa: e.person(t.a) });
+      return P(o, n, { pa: e.person(t.a) });
     case "Y_Joined":
     case "Y_Already_In":
-      return R(o, n, { pa: e.person(t.a), crewB: e.crew(t.b) });
+      return P(o, n, { pa: e.person(t.a), crewB: e.crew(t.b) });
     case "Y_At_Most":
-      return R(o, t.b === 1 ? "Y_At_Most_1" : "Y_At_Most_n", { ...s, order: at(o, Ae[t.a]) });
+      return P(o, t.b === 1 ? "Y_At_Most_1" : "Y_At_Most_n", { ...s, order: rt(o, Be[t.a]) });
     case "Y_Bought":
-      return R(o, n, { vehicle: R(o, `V_${t.a}`, {}) });
+      return P(o, n, { vehicle: P(o, `V_${t.a}`, {}) });
     case "Y_Staffing":
-      return de(e, { kind: st[t.a] ?? "L_None", a: t.b, b: t.c, c: t.d, d: 0 });
+      return _e(e, { kind: it[t.a] ?? "L_None", a: t.b, b: t.c, c: t.d, d: 0 });
     case "Y_Weapon_Bought":
-      return R(o, n, { weaponA: yn[t.a] ?? "?" });
+      return P(o, n, { weaponA: Cn[t.a] ?? "?" });
     case "Y_Job_Queued":
-      return R(o, n, { jobA: En[t.a] ?? "?", pb: t.b >= 0 ? e.person(t.b) : "" });
+      return P(o, n, { jobA: Nn[t.a] ?? "?", pb: t.b >= 0 ? e.person(t.b) : "" });
     case "Y_Street_Given": {
-      const r = t.c === 1 ? e.person(t.b) : R(o, "street_men", { n: t.c }), l = t.d >= 0 ? e.person(t.d) : "", c = R(o, ["", "street_kill", "street_assault", "street_tail", "street_go"][t.a] ?? "street_go", { pd: l });
-      return R(o, n, { subject: r, what: c });
+      const r = t.c === 1 ? e.person(t.b) : P(o, "street_men", { n: t.c }), c = t.d >= 0 ? e.person(t.d) : "", l = P(o, ["", "street_kill", "street_assault", "street_tail", "street_go"][t.a] ?? "street_go", { pd: c });
+      return P(o, n, { subject: r, what: l });
     }
     default:
-      return R(o, n, s);
+      return P(o, n, s);
   }
 }
-function Ka(e, t) {
-  return R(e, `V_${t}`, {});
+function Ja(e, t) {
+  return P(e, `V_${t}`, {});
 }
-const Ja = 10;
-function As(e, t, o, s) {
-  const n = fe(e, t);
-  return { crews: n, orders: n.flatMap((r) => r.orders.map((l) => gn(e, l))), last: rt(e, t), pool: o, messages: s };
+const Za = 10;
+function Rs(e, t, o, s) {
+  const n = ke(e, t);
+  return { crews: n, orders: n.flatMap((r) => r.orders.map((c) => kn(e, c))), last: ct(e, t), pool: o, messages: s };
 }
-function Za({ t: e, x: t, o, onCancel: s, onShow: n }) {
-  const r = tt[o.kind]?.target === "person" && o.person >= 0 ? t.person(o.person) : o.targets.length === 1 ? t.place(o.targets[0]) : o.point ? e("o_point") : e("o_sites", { n: o.targets.length }), l = o.finished >= 0 ? kn(e, o.finished) : null;
-  return /* @__PURE__ */ a.createElement("li", { className: `order-line st-${o.state}` }, /* @__PURE__ */ a.createElement("button", { className: "link", onClick: n }, at(t.lang, o.kind)), /* @__PURE__ */ a.createElement("span", { className: "where" }, " · ", r), /* @__PURE__ */ a.createElement("span", { className: "state" }, " · ", e(`st_${o.state}`), o.estimate > 0 && o.state === "queued" ? ` · ${Pt(o.estimate)}` : "", l ? ` · ${e("o_done_at", { day: l.day, time: l.time })}` : "", o.assigned.length ? ` · ${o.assigned.map((c) => t.person(c)).join(", ")}` : ""), s && /* @__PURE__ */ a.createElement("button", { className: "mini", onClick: s, title: e("o_cancel"), "aria-label": e("o_cancel") }, "×"), o.fail.kind !== "L_None" && /* @__PURE__ */ a.createElement("div", { className: "fail" }, de(t, o.fail)), o.results.length > 0 && /* @__PURE__ */ a.createElement("ul", { className: "results" }, o.results.map((c, m) => /* @__PURE__ */ a.createElement("li", { key: m }, de(t, c)))));
+function Qa({ t: e, x: t, o, onCancel: s, onShow: n }) {
+  const r = ot[o.kind]?.target === "person" && o.person >= 0 ? t.person(o.person) : o.targets.length === 1 ? t.place(o.targets[0]) : o.point ? e("o_point") : e("o_sites", { n: o.targets.length }), c = o.finished >= 0 ? Sn(e, o.finished) : null;
+  return /* @__PURE__ */ a.createElement("li", { className: `order-line st-${o.state}` }, /* @__PURE__ */ a.createElement("button", { className: "link", onClick: n }, rt(t.lang, o.kind)), /* @__PURE__ */ a.createElement("span", { className: "where" }, " · ", r), /* @__PURE__ */ a.createElement("span", { className: "state" }, " · ", e(`st_${o.state}`), o.estimate > 0 && o.state === "queued" ? ` · ${Yt(o.estimate)}` : "", c ? ` · ${e("o_done_at", { day: c.day, time: c.time })}` : "", o.assigned.length ? ` · ${o.assigned.map((l) => t.person(l)).join(", ")}` : ""), s && /* @__PURE__ */ a.createElement("button", { className: "mini", onClick: s, title: e("o_cancel"), "aria-label": e("o_cancel") }, "×"), o.fail.kind !== "L_None" && /* @__PURE__ */ a.createElement("div", { className: "fail" }, _e(t, o.fail)), o.results.length > 0 && /* @__PURE__ */ a.createElement("ul", { className: "results" }, o.results.map((l, m) => /* @__PURE__ */ a.createElement("li", { key: m }, _e(t, l)))));
 }
-function Ts({ t: e, x: t, core: o, view: s, running: n, onPerson: r, onNewOrder: l, onChanged: c, onClose: m, onShow: w }) {
-  const _ = (p, h, g = 0) => c(le(o, p, h, g)), u = (p) => o.hs_get(F.person, p, te.pay), i = (p, h) => /* @__PURE__ */ a.createElement("li", { key: p, className: "man" }, /* @__PURE__ */ a.createElement("button", { className: "link", onClick: () => r(p) }, t.person(p)), /* @__PURE__ */ a.createElement("span", { className: "pay" }, " ", ne(t.lang, u(p))), /* @__PURE__ */ a.createElement("span", { className: "acts" }, /* @__PURE__ */ a.createElement("button", { className: "mini", title: e("o_pay_down"), "aria-label": e("o_pay_down"), onClick: () => _(K.setPay, p, Math.max(0, u(p) - Ja)) }, "−"), /* @__PURE__ */ a.createElement("button", { className: "mini", title: e("o_pay_up"), "aria-label": e("o_pay_up"), onClick: () => _(K.setPay, p, u(p) + Ja) }, "+"), h ? /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => _(K.moveToPool, p) }, e("o_to_pool")) : s.crews.map((g) => /* @__PURE__ */ a.createElement("button", { key: g.slot, className: "mini wide", onClick: () => _(K.moveToCrew, p, g.slot) }, e("o_to_crew", { crew: ge(g) }))), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => _(K.promote, p) }, e("o_promote")), /* @__PURE__ */ a.createElement("button", { className: "mini wide danger", onClick: () => _(K.sack, p) }, e("o_sack"))));
+function Os({ t: e, x: t, core: o, view: s, running: n, onPerson: r, onNewOrder: c, onChanged: l, onClose: m, onShow: k }) {
+  const _ = (p, g, b = 0) => l(ce(o, p, g, b)), u = (p) => o.hs_get(M.person, p, ne.pay), i = (p, g) => /* @__PURE__ */ a.createElement("li", { key: p, className: "man" }, /* @__PURE__ */ a.createElement("button", { className: "link", onClick: () => r(p) }, t.person(p)), /* @__PURE__ */ a.createElement("span", { className: "pay" }, " ", se(t.lang, u(p))), /* @__PURE__ */ a.createElement("span", { className: "acts" }, /* @__PURE__ */ a.createElement("button", { className: "mini", title: e("o_pay_down"), "aria-label": e("o_pay_down"), onClick: () => _(Z.setPay, p, Math.max(0, u(p) - Za)) }, "−"), /* @__PURE__ */ a.createElement("button", { className: "mini", title: e("o_pay_up"), "aria-label": e("o_pay_up"), onClick: () => _(Z.setPay, p, u(p) + Za) }, "+"), g ? /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => _(Z.moveToPool, p) }, e("o_to_pool")) : s.crews.map((b) => /* @__PURE__ */ a.createElement("button", { key: b.slot, className: "mini wide", onClick: () => _(Z.moveToCrew, p, b.slot) }, e("o_to_crew", { crew: fe(b) }))), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => _(Z.promote, p) }, e("o_promote")), /* @__PURE__ */ a.createElement("button", { className: "mini wide danger", onClick: () => _(Z.sack, p) }, e("o_sack"))));
   return /* @__PURE__ */ a.createElement("aside", { className: "drawer crews-panel", "aria-label": e("o_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, e("o_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: m, "aria-label": e("pc_close") }, "×")), s.crews.map((p) => {
-    const h = s.orders.filter((b) => b.crew === p.slot), g = Math.max(1, p.men) * Tt;
-    return /* @__PURE__ */ a.createElement("section", { key: p.slot }, /* @__PURE__ */ a.createElement("h3", null, ge(p), " ", /* @__PURE__ */ a.createElement("small", null, "· ", e("o_lt"), " ", /* @__PURE__ */ a.createElement("button", { className: "link", onClick: () => r(p.lieutenant) }, t.person(p.lieutenant)))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("o_crew_time", { used: p.timeUsed.toLocaleString(), cap: g.toLocaleString(), men: p.men })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("o_cars", { s: p.speedsters, c: p.coupes, t: p.trucks })), /* @__PURE__ */ a.createElement("div", { className: "row cars" }, Xo.map((b) => /* @__PURE__ */ a.createElement(
+    const g = s.orders.filter((f) => f.crew === p.slot), b = Math.max(1, p.men) * Rt;
+    return /* @__PURE__ */ a.createElement("section", { key: p.slot }, /* @__PURE__ */ a.createElement("h3", null, fe(p), " ", /* @__PURE__ */ a.createElement("small", null, "· ", e("o_lt"), " ", /* @__PURE__ */ a.createElement("button", { className: "link", onClick: () => r(p.lieutenant) }, t.person(p.lieutenant)))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("o_crew_time", { used: p.timeUsed.toLocaleString(), cap: b.toLocaleString(), men: p.men })), /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("o_cars", { s: p.speedsters, c: p.coupes, t: p.trucks })), /* @__PURE__ */ a.createElement("div", { className: "row cars" }, ns.map((f) => /* @__PURE__ */ a.createElement(
       "button",
       {
-        key: b.kind,
+        key: f.kind,
         className: "mini wide",
         onClick: () => {
-          const f = o.hs_get(F.gang, ce(o), $.cash);
-          window.confirm(e("o_buy_confirm", { name: Ka(t.lang, b.kind), cost: ne(t.lang, b.cost), team: ge(p), cash: ne(t.lang, f) })) && _(K.buyVehicle, b.kind, p.slot);
+          const w = o.hs_get(M.gang, ue(o), $.cash);
+          window.confirm(e("o_buy_confirm", { name: Ja(t.lang, f.kind), cost: se(t.lang, f.cost), team: fe(p), cash: se(t.lang, w) })) && _(Z.buyVehicle, f.kind, p.slot);
         }
       },
-      e("o_buy", { name: Ka(t.lang, b.kind), cost: ne(t.lang, b.cost) })
-    ))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, p.arms.some((b) => b > 0) ? e("o_arms", { list: p.arms.map((b, f) => b ? `${b} × ${e(`w_${f}`)}` : "").filter(Boolean).join(", ") }) : e("o_arms_none")), /* @__PURE__ */ a.createElement("div", { className: "row cars" }, pn.map((b) => /* @__PURE__ */ a.createElement(
+      e("o_buy", { name: Ja(t.lang, f.kind), cost: se(t.lang, f.cost) })
+    ))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, p.arms.some((f) => f > 0) ? e("o_arms", { list: p.arms.map((f, w) => f ? `${f} × ${e(`w_${w}`)}` : "").filter(Boolean).join(", ") }) : e("o_arms_none")), /* @__PURE__ */ a.createElement("div", { className: "row cars" }, fn.map((f) => /* @__PURE__ */ a.createElement(
       "button",
       {
-        key: b.kind,
+        key: f.kind,
         className: "mini wide",
         onClick: () => {
-          const f = o.hs_get(F.gang, ce(o), $.cash);
-          window.confirm(e("o_buy_weapon_confirm", { name: e(`w_${b.kind}`), cost: ne(t.lang, b.cost), team: ge(p), cash: ne(t.lang, f) })) && _(K.buyWeapon, b.kind, p.slot);
+          const w = o.hs_get(M.gang, ue(o), $.cash);
+          window.confirm(e("o_buy_weapon_confirm", { name: e(`w_${f.kind}`), cost: se(t.lang, f.cost), team: fe(p), cash: se(t.lang, w) })) && _(Z.buyWeapon, f.kind, p.slot);
         }
       },
-      e("o_buy_weapon", { name: e(`w_${b.kind}`), cost: ne(t.lang, b.cost) })
-    ))), /* @__PURE__ */ a.createElement("ul", { className: "men" }, p.members.length ? p.members.map((b) => i(b, p)) : /* @__PURE__ */ a.createElement("li", null, e("o_none"))), /* @__PURE__ */ a.createElement("h4", null, e("o_orders")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, h.length ? h.map((b) => /* @__PURE__ */ a.createElement(
-      Za,
+      e("o_buy_weapon", { name: e(`w_${f.kind}`), cost: se(t.lang, f.cost) })
+    ))), /* @__PURE__ */ a.createElement("ul", { className: "men" }, p.members.length ? p.members.map((f) => i(f, p)) : /* @__PURE__ */ a.createElement("li", null, e("o_none"))), /* @__PURE__ */ a.createElement("h4", null, e("o_orders")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, g.length ? g.map((f) => /* @__PURE__ */ a.createElement(
+      Qa,
       {
-        key: b.slot,
+        key: f.slot,
         t: e,
         x: t,
-        o: b,
-        onShow: () => w(b),
-        onCancel: ["done", "failed", "cancelled"].includes(b.state) ? void 0 : () => _(K.cancel, b.slot)
+        o: f,
+        onShow: () => k(f),
+        onCancel: ["done", "failed", "cancelled"].includes(f.state) ? void 0 : () => _(Z.cancel, f.slot)
       }
-    )) : /* @__PURE__ */ a.createElement("li", null, e("o_none"))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => l(p.slot) }, e("o_new")), /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: () => _(K.demote, p.slot) }, e("o_demote"))));
-  }), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_pool")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, s.pool.length ? s.pool.map((p) => i(p, null)) : /* @__PURE__ */ a.createElement("li", null, e("o_none")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_last")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, s.last.length ? s.last.map((p, h) => /* @__PURE__ */ a.createElement(a.Fragment, { key: h }, /* @__PURE__ */ a.createElement(Za, { t: e, x: t, o: p, onShow: () => w(p) }), /* @__PURE__ */ a.createElement("li", { className: "again" }, /* @__PURE__ */ a.createElement(
+    )) : /* @__PURE__ */ a.createElement("li", null, e("o_none"))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => c(p.slot) }, e("o_new")), /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: () => _(Z.demote, p.slot) }, e("o_demote"))));
+  }), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_pool")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, s.pool.length ? s.pool.map((p) => i(p, null)) : /* @__PURE__ */ a.createElement("li", null, e("o_none")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_last")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, s.last.length ? s.last.map((p, g) => /* @__PURE__ */ a.createElement(a.Fragment, { key: g }, /* @__PURE__ */ a.createElement(Qa, { t: e, x: t, o: p, onShow: () => k(p) }), /* @__PURE__ */ a.createElement("li", { className: "again" }, /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini wide",
       disabled: n,
-      onClick: () => c(le(o, K.repeat, p.slot))
+      onClick: () => l(ce(o, Z.repeat, p.slot))
     },
     e("o_again")
-  )))) : /* @__PURE__ */ a.createElement("li", null, e("o_none")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_messages")), /* @__PURE__ */ a.createElement("ul", { className: "messages" }, s.messages.length ? s.messages.map((p, h) => /* @__PURE__ */ a.createElement("li", { key: h }, de(t, p))) : /* @__PURE__ */ a.createElement("li", null, e("o_no_messages")))));
+  )))) : /* @__PURE__ */ a.createElement("li", null, e("o_none")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("o_messages")), /* @__PURE__ */ a.createElement("ul", { className: "messages" }, s.messages.length ? s.messages.map((p, g) => /* @__PURE__ */ a.createElement("li", { key: g }, _e(t, p))) : /* @__PURE__ */ a.createElement("li", null, e("o_no_messages")))));
 }
-const Bs = be.map((e, t) => ({ id: t, name: e, cost: bo[t], cls: go[t] })).filter((e) => e.cost > 0 && ["commercial", "industrial", "illegal"].includes(e.cls)).sort((e, t) => e.name.localeCompare(t.name));
-function Ps({ t: e, x: t, core: o, crews: s, draft: n, setDraft: r, selectedBuilding: l, selectedBlock: c, selectedPerson: m, onIssued: w, onClose: _ }) {
-  const u = tt[n.kind], [i, p] = a.useState(null), h = a.useMemo(() => fn(o, n), [o, n]), g = (y) => {
-    p(null), r({ ...n, ...y });
-  }, b = (y) => g({ ...Ce(n.crew, y), manpower: Math.min(n.manpower, tt[y].max) }), f = s.find((y) => y.slot === n.crew), k = u.target === "person" ? e("job_pick_person") : u.target === "point" ? e("job_pick_point") : u.target === "area" ? e("job_pick_area") : e("job_pick_building"), T = () => {
-    const y = Ot(o, n);
-    p(y), y.ok && w(y);
+const Ys = we.map((e, t) => ({ id: t, name: e, cost: yo[t], cls: ko[t] })).filter((e) => e.cost > 0 && ["commercial", "industrial", "illegal"].includes(e.cls)).sort((e, t) => e.name.localeCompare(t.name));
+function js({ t: e, x: t, core: o, crews: s, draft: n, setDraft: r, selectedBuilding: c, selectedBlock: l, selectedPerson: m, onIssued: k, onClose: _ }) {
+  const u = ot[n.kind], [i, p] = a.useState(null), g = a.useMemo(() => En(o, n), [o, n]), b = (E) => {
+    p(null), r({ ...n, ...E });
+  }, f = (E) => b({ ...Le(n.crew, E), manpower: Math.min(n.manpower, ot[E].max) }), w = s.find((E) => E.slot === n.crew), y = u.target === "person" ? e("job_pick_person") : u.target === "point" ? e("job_pick_point") : u.target === "area" ? e("job_pick_area") : e("job_pick_building"), A = () => {
+    const E = xt(o, n);
+    p(E), E.ok && k(E);
   };
-  return /* @__PURE__ */ a.createElement("aside", { className: "card job-card", "aria-label": e("job_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h3", null, e("job_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: _, "aria-label": e("job_close") }, "×")), /* @__PURE__ */ a.createElement("div", { className: "fields" }, /* @__PURE__ */ a.createElement("label", null, e("job_crew"), /* @__PURE__ */ a.createElement("select", { value: n.crew, onChange: (y) => g({ crew: Number(y.target.value) }) }, s.map((y) => /* @__PURE__ */ a.createElement("option", { key: y.slot, value: y.slot }, ge(y))))), /* @__PURE__ */ a.createElement("label", null, e("job_kind"), /* @__PURE__ */ a.createElement("select", { value: n.kind, onChange: (y) => b(y.target.value) }, Ae.map((y) => /* @__PURE__ */ a.createElement("option", { key: y, value: y }, at(t.lang, y))))), /* @__PURE__ */ a.createElement("label", null, e("job_men"), /* @__PURE__ */ a.createElement(
+  return /* @__PURE__ */ a.createElement("aside", { className: "card job-card", "aria-label": e("job_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h3", null, e("job_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: _, "aria-label": e("job_close") }, "×")), /* @__PURE__ */ a.createElement("div", { className: "fields" }, /* @__PURE__ */ a.createElement("label", null, e("job_crew"), /* @__PURE__ */ a.createElement("select", { value: n.crew, onChange: (E) => b({ crew: Number(E.target.value) }) }, s.map((E) => /* @__PURE__ */ a.createElement("option", { key: E.slot, value: E.slot }, fe(E))))), /* @__PURE__ */ a.createElement("label", null, e("job_kind"), /* @__PURE__ */ a.createElement("select", { value: n.kind, onChange: (E) => f(E.target.value) }, Be.map((E) => /* @__PURE__ */ a.createElement("option", { key: E, value: E }, rt(t.lang, E))))), /* @__PURE__ */ a.createElement("label", null, e("job_men"), /* @__PURE__ */ a.createElement(
     "input",
     {
       type: "number",
       min: 1,
       max: u.max,
       value: n.manpower,
-      onChange: (y) => g({ manpower: Math.max(1, Math.min(u.max, Math.trunc(Number(y.target.value) || 1))) })
+      onChange: (E) => b({ manpower: Math.max(1, Math.min(u.max, Math.trunc(Number(E.target.value) || 1))) })
     }
-  ), /* @__PURE__ */ a.createElement("small", null, " ", e("job_men_note", { max: u.max, have: f ? f.members.length + 1 : 0 }))), n.kind === "donate" && /* @__PURE__ */ a.createElement("label", null, e("job_amount"), /* @__PURE__ */ a.createElement(
+  ), /* @__PURE__ */ a.createElement("small", null, " ", e("job_men_note", { max: u.max, have: w ? w.members.length + 1 : 0 }))), n.kind === "donate" && /* @__PURE__ */ a.createElement("label", null, e("job_amount"), /* @__PURE__ */ a.createElement(
     "input",
     {
       type: "number",
       min: 0,
       step: 10,
       value: n.amount < 0 ? "" : n.amount,
-      onChange: (y) => g({ amount: y.target.value === "" ? -1 : Math.max(0, Math.trunc(Number(y.target.value))) })
+      onChange: (E) => b({ amount: E.target.value === "" ? -1 : Math.max(0, Math.trunc(Number(E.target.value))) })
     }
   )), n.kind === "adjust" && /* @__PURE__ */ a.createElement("label", null, e("job_level"), /* @__PURE__ */ a.createElement(
     "input",
@@ -3579,60 +3614,60 @@ function Ps({ t: e, x: t, core: o, crews: s, draft: n, setDraft: r, selectedBuil
       max: 200,
       step: 10,
       value: n.level < 0 ? "" : n.level,
-      onChange: (y) => g({ level: y.target.value === "" ? -1 : Math.max(0, Math.min(200, Math.trunc(Number(y.target.value)))) })
+      onChange: (E) => b({ level: E.target.value === "" ? -1 : Math.max(0, Math.min(200, Math.trunc(Number(E.target.value)))) })
     }
-  )), n.kind === "setUp" && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("label", null, e("job_business"), /* @__PURE__ */ a.createElement("select", { value: n.business, onChange: (y) => g({ business: Number(y.target.value) }) }, /* @__PURE__ */ a.createElement("option", { value: -1 }, "—"), Bs.map((y) => /* @__PURE__ */ a.createElement("option", { key: y.id, value: y.id }, y.name, " · ", ne(t.lang, y.cost))))), /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, e("job_front"), ": ", n.front >= 0 ? t.place(n.front) : "—", /* @__PURE__ */ a.createElement("button", { className: "mini wide", disabled: l < 0, onClick: () => g({ front: l }) }, e("job_front_pick")))), n.kind === "recruit" && /* @__PURE__ */ a.createElement("label", { className: "check" }, /* @__PURE__ */ a.createElement(
+  )), n.kind === "setUp" && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("label", null, e("job_business"), /* @__PURE__ */ a.createElement("select", { value: n.business, onChange: (E) => b({ business: Number(E.target.value) }) }, /* @__PURE__ */ a.createElement("option", { value: -1 }, "—"), Ys.map((E) => /* @__PURE__ */ a.createElement("option", { key: E.id, value: E.id }, E.name, " · ", se(t.lang, E.cost))))), /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, e("job_front"), ": ", n.front >= 0 ? t.place(n.front) : "—", /* @__PURE__ */ a.createElement("button", { className: "mini wide", disabled: c < 0, onClick: () => b({ front: c }) }, e("job_front_pick")))), n.kind === "recruit" && /* @__PURE__ */ a.createElement("label", { className: "check" }, /* @__PURE__ */ a.createElement(
     "input",
     {
       type: "checkbox",
-      checked: n.business === $a,
-      onChange: (y) => g({ business: y.target.checked ? $a : -1 })
+      checked: n.business === Ia,
+      onChange: (E) => b({ business: E.target.checked ? Ia : -1 })
     }
   ), " ", e("job_lawyer")), (n.kind === "smashUp" || n.kind === "torch" || n.kind === "bomb") && /* @__PURE__ */ a.createElement("label", { className: "check" }, /* @__PURE__ */ a.createElement(
     "input",
     {
       type: "checkbox",
       checked: n.isPublic,
-      onChange: (y) => g({ isPublic: y.target.checked })
+      onChange: (E) => b({ isPublic: E.target.checked })
     }
-  ), " ", e("job_public")), /* @__PURE__ */ a.createElement("label", { className: "check" }, /* @__PURE__ */ a.createElement("input", { type: "checkbox", checked: n.repeat, onChange: (y) => g({ repeat: y.target.checked }) }), " ", e("job_repeat"))), /* @__PURE__ */ a.createElement("p", { className: "hint" }, k), /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, u.target === "person" && /* @__PURE__ */ a.createElement(
+  ), " ", e("job_public")), /* @__PURE__ */ a.createElement("label", { className: "check" }, /* @__PURE__ */ a.createElement("input", { type: "checkbox", checked: n.repeat, onChange: (E) => b({ repeat: E.target.checked }) }), " ", e("job_repeat"))), /* @__PURE__ */ a.createElement("p", { className: "hint" }, y), /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, u.target === "person" && /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini wide",
       disabled: m < 0 || n.person === m,
-      onClick: () => g({ person: m })
+      onClick: () => b({ person: m })
     },
     e("job_add_person")
   ), u.target !== "point" && u.target !== "person" && /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini wide",
-      disabled: l < 0 || n.buildings.includes(l),
-      onClick: () => g({ buildings: u.target === "building" ? [l] : [...n.buildings, l] })
+      disabled: c < 0 || n.buildings.includes(c),
+      onClick: () => b({ buildings: u.target === "building" ? [c] : [...n.buildings, c] })
     },
     e("job_add")
   ), u.target === "area" && /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini wide",
-      disabled: c < 0 || n.blocks.includes(c),
-      onClick: () => g({ blocks: [...n.blocks, c] })
+      disabled: l < 0 || n.blocks.includes(l),
+      onClick: () => b({ blocks: [...n.blocks, l] })
     },
     e("job_block")
-  ), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => g({ buildings: [], blocks: [], point: null, person: -1 }) }, e("job_clear"))), /* @__PURE__ */ a.createElement("ul", { className: "targets" }, n.buildings.map((y) => /* @__PURE__ */ a.createElement("li", { key: `b${y}` }, t.place(y), " ", /* @__PURE__ */ a.createElement(
+  ), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => b({ buildings: [], blocks: [], point: null, person: -1 }) }, e("job_clear"))), /* @__PURE__ */ a.createElement("ul", { className: "targets" }, n.buildings.map((E) => /* @__PURE__ */ a.createElement("li", { key: `b${E}` }, t.place(E), " ", /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini",
       "aria-label": e("job_remove"),
-      onClick: () => g({ buildings: n.buildings.filter((H) => H !== y) })
+      onClick: () => b({ buildings: n.buildings.filter((W) => W !== E) })
     },
     "×"
-  ))), n.blocks.map((y) => /* @__PURE__ */ a.createElement("li", { key: `k${y}` }, e("o_block", { n: y }), " ", /* @__PURE__ */ a.createElement(
+  ))), n.blocks.map((E) => /* @__PURE__ */ a.createElement("li", { key: `k${E}` }, e("o_block", { n: E }), " ", /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "mini",
       "aria-label": e("job_remove"),
-      onClick: () => g({ blocks: n.blocks.filter((H) => H !== y) })
+      onClick: () => b({ blocks: n.blocks.filter((W) => W !== E) })
     },
     "×"
   ))), n.person >= 0 && /* @__PURE__ */ a.createElement("li", null, e("job_person", { name: t.person(n.person) }), " ", /* @__PURE__ */ a.createElement(
@@ -3640,36 +3675,36 @@ function Ps({ t: e, x: t, core: o, crews: s, draft: n, setDraft: r, selectedBuil
     {
       className: "mini",
       "aria-label": e("job_remove"),
-      onClick: () => g({ person: -1 })
+      onClick: () => b({ person: -1 })
     },
     "×"
-  )), n.point && /* @__PURE__ */ a.createElement("li", null, e("o_point"), " (", Math.round(n.point.x / 256), ", ", Math.round(n.point.y / 256), " m)")), h && /* @__PURE__ */ a.createElement("p", { className: "estimate" }, h.order.targets.length > 0 || h.order.point ? e("job_estimate", { time: Pt(h.order.estimate) }) : "", h.order.cost > 0 ? ` · ${e("job_cost", { cost: ne(t.lang, h.order.cost) })}` : "", h.order.targets.length > 1 ? ` · ${e("o_sites", { n: h.order.targets.length })}` : "", !h.hasTime && (h.order.targets.length > 0 || h.order.point) ? ` · ${e("job_no_time")}` : "", h.staffing.kind !== "L_None" ? ` · ${de(t, h.staffing)}` : ""), i && /* @__PURE__ */ a.createElement("p", { className: i.ok ? "reply ok" : "reply bad", role: "status" }, me(t, i)), i && i.kind === "Y_No_Time_Trim" && i.kept.length > 0 && /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => g({ buildings: i.kept, blocks: [] }) }, e("job_take_kept", { n: i.kept.length }))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: _ }, e("job_close")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: T }, e("job_issue"))));
+  )), n.point && /* @__PURE__ */ a.createElement("li", null, e("o_point"), " (", Math.round(n.point.x / 256), ", ", Math.round(n.point.y / 256), " m)")), g && /* @__PURE__ */ a.createElement("p", { className: "estimate" }, g.order.targets.length > 0 || g.order.point ? e("job_estimate", { time: Yt(g.order.estimate) }) : "", g.order.cost > 0 ? ` · ${e("job_cost", { cost: se(t.lang, g.order.cost) })}` : "", g.order.targets.length > 1 ? ` · ${e("o_sites", { n: g.order.targets.length })}` : "", !g.hasTime && (g.order.targets.length > 0 || g.order.point) ? ` · ${e("job_no_time")}` : "", g.staffing.kind !== "L_None" ? ` · ${_e(t, g.staffing)}` : ""), i && /* @__PURE__ */ a.createElement("p", { className: i.ok ? "reply ok" : "reply bad", role: "status" }, he(t, i)), i && i.kind === "Y_No_Time_Trim" && i.kept.length > 0 && /* @__PURE__ */ a.createElement("div", { className: "pickrow" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => b({ buildings: i.kept, blocks: [] }) }, e("job_take_kept", { n: i.kept.length }))), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: _ }, e("job_close")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: A }, e("job_issue"))));
 }
-function Rs({ t: e, x: t, core: o, gang: s, tick: n, onPerson: r, onChanged: l, onClose: c }) {
+function xs({ t: e, x: t, core: o, gang: s, tick: n, onPerson: r, onChanged: c, onClose: l }) {
   const m = a.useMemo(() => ({
-    lawyer: o.hs_get(F.gang, s, Ta.lawyer),
-    free: o.hs_get(F.gang, s, Ta.lawyerFree),
-    jobs: Eo(o, s),
-    lists: vo(o, s),
-    cases: Rt(o).filter((i) => i.gang === s),
-    zeal: o.hs_count(ot.fbiZeal),
-    cash: o.hs_get(F.gang, s, $.cash)
-  }), [o, s, n]), w = (i, p, h = 0) => l(le(o, i, p, h)), _ = (i) => /* @__PURE__ */ a.createElement("button", { className: "link", key: i, onClick: () => r(i) }, t.person(i)), u = (i, p) => /* @__PURE__ */ a.createElement("li", { key: i, className: "man" }, _(i), " ", /* @__PURE__ */ a.createElement("small", null, "· ", e(`role_${So(o, i)}`)), /* @__PURE__ */ a.createElement("span", { className: "acts" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", disabled: m.lawyer < 0, onClick: () => w(K.lawyerJob, p, i) }, e(p === 0 ? "law_bribe" : "law_employ"))));
-  return /* @__PURE__ */ a.createElement("aside", { className: "drawer law-panel", "aria-label": e("law_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, e("law_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: c, "aria-label": e("pc_close") }, "×")), /* @__PURE__ */ a.createElement("section", null, m.lawyer < 0 ? /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("law_none")) : /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("law_lawyer", { name: t.person(m.lawyer) }), " · ", m.free ? e("law_free") : e("law_busy"), " · ", ne(t.lang, m.cash)), /* @__PURE__ */ a.createElement("h3", null, e("law_jobs")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, m.jobs.length ? m.jobs.map((i) => /* @__PURE__ */ a.createElement("li", { key: i.slot }, e("law_job_line", {
+    lawyer: o.hs_get(M.gang, s, Ba.lawyer),
+    free: o.hs_get(M.gang, s, Ba.lawyerFree),
+    jobs: No(o, s),
+    lists: Mo(o, s),
+    cases: jt(o).filter((i) => i.gang === s),
+    zeal: o.hs_count(ye.fbiZeal),
+    cash: o.hs_get(M.gang, s, $.cash)
+  }), [o, s, n]), k = (i, p, g = 0) => c(ce(o, i, p, g)), _ = (i) => /* @__PURE__ */ a.createElement("button", { className: "link", key: i, onClick: () => r(i) }, t.person(i)), u = (i, p) => /* @__PURE__ */ a.createElement("li", { key: i, className: "man" }, _(i), " ", /* @__PURE__ */ a.createElement("small", null, "· ", e(`role_${Lo(o, i)}`)), /* @__PURE__ */ a.createElement("span", { className: "acts" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", disabled: m.lawyer < 0, onClick: () => k(Z.lawyerJob, p, i) }, e(p === 0 ? "law_bribe" : "law_employ"))));
+  return /* @__PURE__ */ a.createElement("aside", { className: "drawer law-panel", "aria-label": e("law_title") }, /* @__PURE__ */ a.createElement("header", null, /* @__PURE__ */ a.createElement("h2", null, e("law_title")), /* @__PURE__ */ a.createElement("button", { className: "close", onClick: l, "aria-label": e("pc_close") }, "×")), /* @__PURE__ */ a.createElement("section", null, m.lawyer < 0 ? /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("law_none")) : /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("p", { className: "sum" }, e("law_lawyer", { name: t.person(m.lawyer) }), " · ", m.free ? e("law_free") : e("law_busy"), " · ", se(t.lang, m.cash)), /* @__PURE__ */ a.createElement("h3", null, e("law_jobs")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, m.jobs.length ? m.jobs.map((i) => /* @__PURE__ */ a.createElement("li", { key: i.slot }, e("law_job_line", {
     job: e(`law_job_${i.kind}`),
     targets: i.targets.map((p) => t.person(p)).join(", "),
     working: i.working ? e("law_working") : ""
-  }))) : /* @__PURE__ */ a.createElement("li", null, e("law_no_jobs"))), m.jobs.length > 0 && /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: () => w(K.cancelLawyer, 0) }, e("law_cancel"))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("law_officials")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, m.lists.bribe.length ? m.lists.bribe.map((i) => u(i, 0)) : /* @__PURE__ */ a.createElement("li", null, e("law_nobody"))), /* @__PURE__ */ a.createElement("h3", null, e("law_police")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, m.lists.employ.length ? m.lists.employ.map((i) => u(i, 1)) : /* @__PURE__ */ a.createElement("li", null, e("law_nobody")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("law_cases")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, m.cases.length ? m.cases.map((i) => /* @__PURE__ */ a.createElement("li", { key: i.slot }, e("law_case", {
+  }))) : /* @__PURE__ */ a.createElement("li", null, e("law_no_jobs"))), m.jobs.length > 0 && /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main danger", onClick: () => k(Z.cancelLawyer, 0) }, e("law_cancel"))))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("law_officials")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, m.lists.bribe.length ? m.lists.bribe.map((i) => u(i, 0)) : /* @__PURE__ */ a.createElement("li", null, e("law_nobody"))), /* @__PURE__ */ a.createElement("h3", null, e("law_police")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, m.lists.employ.length ? m.lists.employ.map((i) => u(i, 1)) : /* @__PURE__ */ a.createElement("li", null, e("law_nobody")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("law_cases")), /* @__PURE__ */ a.createElement("ul", { className: "orders" }, m.cases.length ? m.cases.map((i) => /* @__PURE__ */ a.createElement("li", { key: i.slot }, e("law_case", {
     who: t.person(i.defendant),
     crime: oa(i.crime),
     status: e(`cs_${i.status}`),
     weeks: i.status === "awaiting" ? e("law_weeks", { n: i.weeks }) : ""
   }), i.judgeBribed ? e("law_judge_bribed") : "")) : /* @__PURE__ */ a.createElement("li", null, e("law_no_cases")))), /* @__PURE__ */ a.createElement("section", null, /* @__PURE__ */ a.createElement("h3", null, e("law_wanted")), /* @__PURE__ */ a.createElement("ul", { className: "men" }, m.lists.wanted.length ? m.lists.wanted.map((i) => {
-    const p = cn(o, i);
+    const p = mn(o, i);
     return /* @__PURE__ */ a.createElement("li", { key: i }, _(i), " ", e("law_wanted_line", { who: "", n: p.wanted, warrant: p.warrant ? e("law_warrant") : "" }));
   }) : /* @__PURE__ */ a.createElement("li", null, e("law_no_wanted"))), /* @__PURE__ */ a.createElement("p", { className: "sum" }, m.zeal < 0 ? e("law_fbi_none") : e("law_fbi", { n: m.zeal }))));
 }
-const Ct = {
+const Lt = {
   setup: { citizen: 14261, rivalHood: 17632, smash: 1586 },
   weeks: [
     {
@@ -3681,12 +3716,14 @@ const Ct = {
       ],
       crimes: 1,
       dead: 0,
-      beaten: 0,
+      beatenWeek: 0,
       arrested: 0,
       cases: 0,
       messages: 1,
       citizen: "active",
-      hood: "active"
+      hood: "active",
+      hp: { assault: 100 },
+      listed: ["smashUp site 1586"]
     },
     {
       draws: 229435,
@@ -3694,219 +3731,224 @@ const Ct = {
       orders: [["kill", "failed", "Searched all week but never found Brendan Dolan."]],
       crimes: 1,
       dead: 0,
-      beaten: 0,
+      beatenWeek: 0,
       arrested: 0,
       cases: 0,
       messages: 6,
       citizen: "active",
-      hood: "active"
+      hood: "active",
+      hp: { kill: 100 },
+      listed: ["smashUp site 1586"]
     },
-    { draws: 228492, cash: 3701, orders: [], crimes: 1, dead: 0, beaten: 0, arrested: 0, cases: 0, messages: 0, citizen: "active", hood: "active" }
+    {
+      draws: 228492,
+      cash: 3701,
+      orders: [],
+      crimes: 1,
+      dead: 0,
+      beatenWeek: 0,
+      arrested: 0,
+      cases: 0,
+      messages: 0,
+      citizen: "active",
+      hood: "active",
+      hp: {},
+      listed: ["smashUp site 1586"]
+    }
   ]
-}, Os = 65;
-function Sn(e, t) {
+}, Gs = 65;
+function Ln(e, t) {
   let o = -1;
-  for (let s = 0; s < 4e4; s++) if (e.hs_get(F.building, s, 6) === 0 && ++o === t) return s;
+  for (let s = 0; s < 4e4; s++) if (e.hs_get(M.building, s, 6) === 0 && ++o === t) return s;
   return -1;
 }
 function sa(e, t) {
   const o = e.hs_count(O.people);
-  for (let s = 0; s < o; s++) if (e.hs_get(F.person, s, 0) === t) return s;
+  for (let s = 0; s < o; s++) if (e.hs_get(M.person, s, 0) === t) return s;
   return -1;
 }
-function Cn(e, t = () => performance.now()) {
-  const o = [], s = [], n = [], r = {}, l = /^week 1: assault (state|reason)$|^week \d: crimes on file$|^week 2: kill reason$/, c = (C, E, v, G = "exact") => {
-    G !== "info" && l.test(C) && (G = "info", C += " (v0.7.1 follow range)");
-    const Q = String(E), X = String(v), ue = G === "info" ? !0 : G === "20%" ? Math.abs(Number(E) - Number(v)) <= 0.2 * Math.abs(Number(v)) : Q === X;
-    o.push({ label: C, got: Q, want: X, mode: G, ok: ue });
+function Fn(e, t = () => performance.now()) {
+  const o = [], s = [], n = [], r = {}, c = /^week 1: assault (state|reason)$|^week \d: crimes on file$|^week 2: kill reason$|^week 1: beaten this week$|^week 1: assault target health at week end$|^week \d: crimes listed$/, l = (h, v, Y, Q = "exact") => {
+    Q !== "info" && c.test(h) && (Q = "info", h += " (v0.7.1 follow range)");
+    const ae = String(v), de = String(Y), F = Q === "info" ? !0 : Q === "20%" ? Math.abs(Number(v) - Number(Y)) <= 0.2 * Math.abs(Number(Y)) : ae === de;
+    o.push({ label: h, got: ae, want: de, mode: Q, ok: F });
   };
   e.hs_new_game(1932, 1932, 40, 32);
-  const m = Xe(e, 1932), w = Yt(e), _ = ce(e), u = {
+  const m = at(e, 1932), k = Gt(e), _ = ue(e), u = {
     lang: "en-GB",
     me: _,
-    place: (C) => jt(e, m, w, C),
-    building: (C) => Te(e, C),
-    person: (C) => pe(e, C),
-    gang: (C) => `The ${nt[e.hs_get(F.gang, C, $.surname)]} Gang`,
-    crew: (C) => ge({ nameFirst: e.hs_get(re.crews, C, ae.nameFirst) }),
-    type: (C) => be[C] ?? "?"
-  }, i = fe(e, _)[0].slot, p = e.hs_get(F.gang, _, $.office), h = e.hs_get(F.building, p, 1), g = sa(e, Ct.setup.citizen), b = sa(e, Ct.setup.rivalHood), f = Sn(e, Ct.setup.smash);
-  c("citizen (1.2.91 number 14261) found", g >= 0 ? "yes" : "no", "yes"), c("rival hood (1.2.91 number 17632) found", b >= 0 ? "yes" : "no", "yes"), c("smash-up site (1.2.91 number 1586) found", f >= 0 ? "yes" : "no", "yes"), r.citizen = g, r.rivalHood = b, r.smash = f, r.office = p, r.buyShotgun = me(u, le(e, K.buyWeapon, 1, i)), r.buyPistol = me(u, le(e, K.buyWeapon, 0, -1)), c("buy a shotgun for the crew", r.buyShotgun, "Bought a Shotgun."), c("buy a pistol for the office", r.buyPistol, "Bought a Pistol."), c("crew shotguns", e.hs_get(re.crews, i, 14), 1);
-  const k = (C, E) => {
-    const v = Ot(e, E);
-    r[C] = v.ok ? "ok" : me(u, v), c(`${C}: reply`, me(u, v), v.ok ? me(u, v) : "(refused)", "info");
+    place: (h) => st(e, m, k, h),
+    building: (h) => Pe(e, h),
+    person: (h) => ie(e, h),
+    gang: (h) => `The ${lt[e.hs_get(M.gang, h, $.surname)]} Gang`,
+    crew: (h) => fe({ nameFirst: e.hs_get(le.crews, h, oe.nameFirst) }),
+    type: (h) => we[h] ?? "?"
+  }, i = ke(e, _)[0].slot, p = e.hs_get(M.gang, _, $.office), g = e.hs_get(M.building, p, 1), b = sa(e, Lt.setup.citizen), f = sa(e, Lt.setup.rivalHood), w = Ln(e, Lt.setup.smash);
+  l("citizen (1.2.91 number 14261) found", b >= 0 ? "yes" : "no", "yes"), l("rival hood (1.2.91 number 17632) found", f >= 0 ? "yes" : "no", "yes"), l("smash-up site (1.2.91 number 1586) found", w >= 0 ? "yes" : "no", "yes"), r.citizen = b, r.rivalHood = f, r.smash = w, r.office = p, r.buyShotgun = he(u, ce(e, Z.buyWeapon, 1, i)), r.buyPistol = he(u, ce(e, Z.buyWeapon, 0, -1)), l("buy a shotgun for the crew", r.buyShotgun, "Bought a Shotgun."), l("buy a pistol for the office", r.buyPistol, "Bought a Pistol."), l("crew shotguns", e.hs_get(le.crews, i, 14), 1);
+  const y = (h, v) => {
+    const Y = xt(e, v);
+    r[h] = Y.ok ? "ok" : he(u, Y), l(`${h}: reply`, he(u, Y), Y.ok ? he(u, Y) : "(refused)", "info");
   };
-  k("extort", { ...Ce(i, "extort"), blocks: [h] }), k("assault", { ...Ce(i, "assault"), person: g }), k("smashUp", { ...Ce(i, "smashUp"), buildings: [f] });
-  const T = (C) => C < 0 ? "missing" : et[e.hs_get(F.person, C, V.status)] ?? "?";
-  let y = 0;
-  const H = (C) => {
+  y("extort", { ...Le(i, "extort"), blocks: [g] }), y("assault", { ...Le(i, "assault"), person: b }), y("smashUp", { ...Le(i, "smashUp"), buildings: [w] });
+  const A = (h) => h < 0 ? "missing" : nt[e.hs_get(M.person, h, J.status)] ?? "?";
+  let E = 0;
+  const W = [["assault", b]], R = (h) => {
     e.hs_launch_week();
-    const E = t();
-    e.hs_finish_week(), s.push(Math.round(t() - E));
-    const v = dn(e, y), G = v.seq - y;
-    y = v.seq;
-    const Q = e.hs_count(O.people);
-    let X = 0, ue = 0, A = 0;
-    for (let j = 0; j < Q; j++) {
-      const J = et[e.hs_get(F.person, j, V.status)];
-      J === "dead" ? X++ : J === "beaten" ? ue++ : (J === "arrested" || J === "onTrial" || J === "jailed") && A++;
+    const v = t();
+    e.hs_finish_week(), s.push(Math.round(t() - v));
+    const Y = pn(e, E), Q = Y.seq - E;
+    E = Y.seq;
+    const ae = e.hs_count(O.people);
+    let de = 0, F = 0;
+    for (let B = 0; B < ae; B++) {
+      const C = nt[e.hs_get(M.person, B, J.status)];
+      C === "dead" ? de++ : (C === "arrested" || C === "onTrial" || C === "jailed") && F++;
     }
-    const I = rt(e, _), P = {
-      week: C,
+    const I = {};
+    for (const [B, C] of W) I[B] = e.hs_get(M.person, C, J.hp);
+    W.length = 0;
+    const K = ct(e, _), x = {
+      week: h,
       draws: e.hs_count(O.drawsWeek),
-      cash: e.hs_get(F.gang, _, $.cash),
-      orders: I.map((j) => [j.kind, j.state, j.fail.kind === "L_None" ? "" : de(u, j.fail)]),
-      crimes: e.hs_count(ot.crimes),
-      dead: X,
-      beaten: ue,
-      arrested: A,
-      cases: Rt(e).length,
-      messages: e.hs_count(Os),
-      effects: G,
-      citizen: T(g),
-      hood: T(b)
+      cash: e.hs_get(M.gang, _, $.cash),
+      orders: K.map((B) => [B.kind, B.state, B.fail.kind === "L_None" ? "" : _e(u, B.fail)]),
+      crimes: e.hs_count(ye.crimes),
+      dead: de,
+      beatenWeek: e.hs_count(ye.beatenWeek),
+      arrested: F,
+      cases: jt(e).length,
+      messages: e.hs_count(Gs),
+      effects: Q,
+      citizen: A(b),
+      hood: A(f),
+      targetHealth: I,
+      crimeList: da(e, (B) => ie(e, B), (B) => u.place(B))
     };
-    n.push(P);
-    const N = Ct.weeks[C - 1];
-    c(`week ${C}: random draws`, P.draws, N.draws, "20%"), c(`week ${C}: cash (1.2.91 books business income, item 8)`, P.cash, N.cash, "info"), c(`week ${C}: orders`, P.orders.length, N.orders.length), N.orders.forEach((j, J) => {
-      const se = P.orders.find((xt) => xt[0] === j[0]);
-      c(`week ${C}: ${j[0]} state`, se?.[1] ?? "missing", j[1]), c(`week ${C}: ${j[0]} reason`, se?.[2] ?? "missing", j[2]);
-    }), c(`week ${C}: crimes on file`, P.crimes, N.crimes), c(`week ${C}: dead`, P.dead, N.dead), c(`week ${C}: beaten`, P.beaten, N.beaten), c(`week ${C}: arrested, on trial or jailed`, P.arrested, N.arrested), c(`week ${C}: court cases`, P.cases, N.cases), c(`week ${C}: messages`, P.messages, N.messages, "info"), c(`week ${C}: citizen`, P.citizen, N.citizen), c(`week ${C}: rival hood`, P.hood, N.hood), c(`week ${C}: effects drawn`, P.effects, "-", "info");
+    n.push(x);
+    const G = Lt.weeks[h - 1];
+    l(`week ${h}: random draws`, x.draws, G.draws, "20%"), l(`week ${h}: cash (1.2.91 books business income, item 8)`, x.cash, G.cash, "info"), l(`week ${h}: orders`, x.orders.length, G.orders.length), G.orders.forEach((B, C) => {
+      const me = x.orders.find((ee) => ee[0] === B[0]);
+      l(`week ${h}: ${B[0]} state`, me?.[1] ?? "missing", B[1]), l(`week ${h}: ${B[0]} reason`, me?.[2] ?? "missing", B[2]);
+    }), l(`week ${h}: crimes on file`, x.crimes, G.crimes), l(`week ${h}: crimes listed`, x.crimeList.map((B) => `${B.text} (${B.key})`).join("; ") || "-", G.listed.join("; ") || "-"), l(`week ${h}: dead`, x.dead, G.dead), l(`week ${h}: beaten this week`, x.beatenWeek, G.beatenWeek);
+    for (const [B, C] of Object.entries(G.hp)) l(`week ${h}: ${B} target health at week end`, x.targetHealth[B] ?? "-", C);
+    l(`week ${h}: arrested, on trial or jailed`, x.arrested, G.arrested), l(`week ${h}: court cases`, x.cases, G.cases), l(`week ${h}: messages`, x.messages, G.messages, "info"), l(`week ${h}: citizen`, x.citizen, G.citizen), l(`week ${h}: rival hood`, x.hood, G.hood), l(`week ${h}: effects drawn`, x.effects, "-", "info");
   };
-  H(1), k("kill", { ...Ce(i, "kill"), person: b }), H(2), H(3);
-  const Y = o.filter((C) => !C.ok).length;
-  return { schema: "ada-hood-smoke7/1", rows: o, passed: o.length - Y, failed: Y, weeks: n, weekMs: s, setup: r };
+  R(1), y("kill", { ...Le(i, "kill"), person: f }), W.push(["kill", f]), R(2), R(3);
+  const U = o.filter((h) => !h.ok).length;
+  return { schema: "ada-hood-smoke7/1", rows: o, passed: o.length - U, failed: U, weeks: n, weekMs: s, setup: r };
 }
-function Ys({ t: e, canContinue: t, ready: o, onContinue: s, onNew: n }) {
-  const r = (l, c) => /* @__PURE__ */ a.createElement("button", { key: l, className: "menu-item", disabled: !0, title: c }, /* @__PURE__ */ a.createElement("span", null, e(l)), /* @__PURE__ */ a.createElement("small", null, c));
+function zs({ t: e, canContinue: t, ready: o, onContinue: s, onNew: n }) {
+  const r = (c, l) => /* @__PURE__ */ a.createElement("button", { key: c, className: "menu-item", disabled: !0, title: l }, /* @__PURE__ */ a.createElement("span", null, e(c)), /* @__PURE__ */ a.createElement("small", null, l));
   return /* @__PURE__ */ a.createElement("div", { className: "overlay open start-menu", role: "dialog", "aria-modal": "true", "aria-labelledby": "menu-title" }, /* @__PURE__ */ a.createElement("div", { className: "box" }, /* @__PURE__ */ a.createElement("h2", { id: "menu-title" }, e("title")), /* @__PURE__ */ a.createElement("p", { className: "menu-sub" }, e("subtitle")), /* @__PURE__ */ a.createElement("nav", { className: "menu-list" }, /* @__PURE__ */ a.createElement("button", { className: "menu-item live", disabled: !t, onClick: s, autoFocus: t }, /* @__PURE__ */ a.createElement("span", null, e("m_continue")), !t && /* @__PURE__ */ a.createElement("small", null, e("m_this_session"))), /* @__PURE__ */ a.createElement("button", { className: "menu-item live", disabled: !o, onClick: n, autoFocus: !t }, /* @__PURE__ */ a.createElement("span", null, e("m_new"))), r("m_load", e("m_unassigned")), r("m_tutorials", e("m_out")), r("m_hof", e("later", { n: 8 })), r("m_leaderboard", e("later", { n: 8 })), r("m_how", e("m_unassigned")), r("m_credits", e("m_unassigned")))));
 }
-function js(e, t) {
+function Ds(e, t) {
   let o = -1;
   for (let s = 0; s < 4e4; s++)
-    if (e.hs_get(F.building, s, 6) === 0 && ++o === t) return s;
+    if (e.hs_get(M.building, s, 6) === 0 && ++o === t) return s;
   return -1;
 }
-const xs = 33, Gs = [
+const $s = 33, Is = [
   { draws: 254050, cash: 5308, wages: 836 },
   { draws: 229972, cash: 4022, wages: 836 },
   { draws: 228697, cash: 3186, wages: 836 },
   { draws: 231961, cash: 2266, wages: 920 }
 ];
-function Nn(e, t = () => performance.now()) {
-  const o = [], s = [], n = (A, I, P, N = "exact") => {
-    const j = String(I), J = String(P), se = N === "info" ? !0 : N === "20%" ? Math.abs(Number(I) - Number(P)) <= 0.2 * Math.abs(Number(P)) : j === J;
-    o.push({ label: A, got: j, want: J, mode: N, ok: se });
+function An(e, t = () => performance.now()) {
+  const o = [], s = [], n = (F, I, K, x = "exact") => {
+    const G = String(I), B = String(K), C = x === "info" ? !0 : x === "20%" ? Math.abs(Number(I) - Number(K)) <= 0.2 * Math.abs(Number(K)) : G === B;
+    o.push({ label: F, got: G, want: B, mode: x, ok: C });
   };
   e.hs_new_game(1932, 1932, 40, 32);
-  const r = Xe(e, 1932), l = Yt(e), c = ce(e), m = {
+  const r = at(e, 1932), c = Gt(e), l = ue(e), m = {
     lang: "en-GB",
-    me: c,
-    place: (A) => jt(e, r, l, A),
-    building: (A) => Te(e, A),
-    person: (A) => pe(e, A),
-    gang: (A) => `The ${nt[e.hs_get(F.gang, A, $.surname)]} Gang`,
-    crew: (A) => ge({ nameFirst: e.hs_get(re.crews, A, ae.nameFirst) }),
-    type: (A) => be[A] ?? "?"
-  }, w = (A) => js(e, A), _ = fe(e, c)[0].slot, u = e.hs_get(F.gang, c, $.office);
-  n("lieutenant", pe(e, fe(e, c)[0].lieutenant), "Luigi Romano"), n("office (1.2.91 number 4576)", u, w(4576));
-  const i = (A, I, P, N) => {
-    const j = { ...Ce(_, I.kind), ...I }, J = fn(e, j);
-    P !== null && n(`${A}: estimate (minutes)`, J ? J.order.estimate : -1, P);
-    const se = Ot(e, j);
-    return n(`${A}: reply`, me(m, se), N), { preview: J, reply: se };
-  }, p = (A) => {
+    me: l,
+    place: (F) => st(e, r, c, F),
+    building: (F) => Pe(e, F),
+    person: (F) => ie(e, F),
+    gang: (F) => `The ${lt[e.hs_get(M.gang, F, $.surname)]} Gang`,
+    crew: (F) => fe({ nameFirst: e.hs_get(le.crews, F, oe.nameFirst) }),
+    type: (F) => we[F] ?? "?"
+  }, k = (F) => Ds(e, F), _ = ke(e, l)[0].slot, u = e.hs_get(M.gang, l, $.office);
+  n("lieutenant", ie(e, ke(e, l)[0].lieutenant), "Luigi Romano"), n("office (1.2.91 number 4576)", u, k(4576));
+  const i = (F, I, K, x) => {
+    const G = { ...Le(_, I.kind), ...I }, B = En(e, G);
+    K !== null && n(`${F}: estimate (minutes)`, B ? B.order.estimate : -1, K);
+    const C = xt(e, G);
+    return n(`${F}: reply`, he(m, C), x), { preview: B, reply: C };
+  }, p = (F) => {
     let I = null;
-    for (let P = 0; P < 512; P++) {
-      if (e.hs_get(re.order, P, D.gang) !== c || Ae[e.hs_get(re.order, P, D.kind)] !== A) continue;
-      const N = gn(e, P);
-      (!I || N.id > I.id) && (I = N);
+    for (let K = 0; K < 512; K++) {
+      if (e.hs_get(le.order, K, D.gang) !== l || Be[e.hs_get(le.order, K, D.kind)] !== F) continue;
+      const x = kn(e, K);
+      (!I || x.id > I.id) && (I = x);
     }
     return I;
-  }, h = (A) => rt(e, c).find((I) => I.kind === A), g = (A) => A ? A.results.map((I) => de(m, I)) : [], b = (A) => {
+  }, g = (F) => ct(e, l).find((I) => I.kind === F), b = (F) => F ? F.results.map((I) => _e(m, I)) : [], f = (F) => {
     const I = t();
     e.hs_finish_week(), s.push(Math.round(t() - I));
-    const P = Gs[A - 1];
-    n(`week ${A}: cash (1.2.91 less business income, item 8)`, e.hs_get(F.gang, c, $.cash), P.cash), n(`week ${A}: wages`, e.hs_get(F.gang, c, $.wages), P.wages), n(`week ${A}: random draws`, e.hs_count(O.drawsWeek), P.draws, "20%");
-  }, f = (A, I, P) => {
-    const N = h(A);
-    n(`${I}: state`, N?.state ?? "missing", "done"), n(`${I}: done at minute (1.2.91 with cars)`, N?.finished ?? -1, P, "info");
-  }, k = (A, I, P) => {
-    const N = g(h(A));
-    P.forEach((j, J) => n(`${I}: result ${J + 1}`, N[J] ?? "(none)", j)), N.length !== P.length && n(`${I}: results`, N.length, P.length);
+    const K = Is[F - 1];
+    n(`week ${F}: cash (1.2.91 less business income, item 8)`, e.hs_get(M.gang, l, $.cash), K.cash), n(`week ${F}: wages`, e.hs_get(M.gang, l, $.wages), K.wages), n(`week ${F}: random draws`, e.hs_count(O.drawsWeek), K.draws, "20%");
+  }, w = (F, I, K) => {
+    const x = g(F);
+    n(`${I}: state`, x?.state ?? "missing", "done"), n(`${I}: done at minute (1.2.91 with cars)`, x?.finished ?? -1, K, "info");
+  }, y = (F, I, K) => {
+    const x = b(g(F));
+    K.forEach((G, B) => n(`${I}: result ${B + 1}`, x[B] ?? "(none)", G)), x.length !== K.length && n(`${I}: results`, x.length, K.length);
   };
-  i("collect 1407, 1578", { kind: "collect", buildings: [w(1407), w(1578)] }, 312, "Luigi Romano accepted the order.");
-  const T = p("collect");
-  n("collect: route", T ? T.targets.map((A) => A === w(1578) ? 1578 : A === w(1407) ? 1407 : A).join(" then ") : "", "1578 then 1407");
-  const y = i("buy 1411", { kind: "buy", buildings: [w(1411)] }, 359, "Luigi Romano accepted the order.");
-  n("buy 1411: price", y.preview?.order.cost ?? -1, 160), i("explore block 413", { kind: "explore", blocks: [413] }, 340, "Luigi Romano accepted the order."), n("explore: sites", p("explore")?.targets.length ?? 0, 5), i("recruit block 413", { kind: "recruit", blocks: [413] }, null, "Nothing there for that order."), i(
+  i("collect 1407, 1578", { kind: "collect", buildings: [k(1407), k(1578)] }, 312, "Luigi Romano accepted the order.");
+  const A = p("collect");
+  n("collect: route", A ? A.targets.map((F) => F === k(1578) ? 1578 : F === k(1407) ? 1407 : F).join(" then ") : "", "1578 then 1407");
+  const E = i("buy 1411", { kind: "buy", buildings: [k(1411)] }, 359, "Luigi Romano accepted the order.");
+  n("buy 1411: price", E.preview?.order.cost ?? -1, 160), i("explore block 413", { kind: "explore", blocks: [413] }, 340, "Luigi Romano accepted the order."), n("explore: sites", p("explore")?.targets.length ?? 0, 5), i("recruit block 413", { kind: "recruit", blocks: [413] }, null, "Nothing there for that order."), i(
     "clear streets block 413",
     { kind: "clearStreets", blocks: [413] },
     null,
     "Clearing the streets needs the mayor or the police chief on your side (bribed)."
   ), i("explore with 3 men", { kind: "explore", blocks: [413], manpower: 3 }, null, "Luigi Romano has only 2 people."), e.hs_launch_week();
-  const H = (A) => {
-    const I = p(A);
-    return I && I.assigned.length ? pe(e, I.assigned[0]) : I?.state ?? "";
+  const W = (F) => {
+    const I = p(F);
+    return I && I.assigned.length ? ie(e, I.assigned[0]) : I?.state ?? "";
   };
-  n("week 1 hand-out: collect", H("collect"), "Sal Rinaldi"), n("week 1 hand-out: buy", H("buy"), "Luigi Romano"), n("week 1 hand-out: explore", H("explore"), "queued"), b(1), f("buy", "buy", 498), f("collect", "collect", 552), f("explore", "explore", 1321), k("collect", "collect", [
+  n("week 1 hand-out: collect", W("collect"), "Sal Rinaldi"), n("week 1 hand-out: buy", W("buy"), "Luigi Romano"), n("week 1 hand-out: explore", W("explore"), "queued"), f(1), w("buy", "buy", 498), w("collect", "collect", 552), w("explore", "explore", 1321), y("collect", "collect", [
     "Collected $152 from Apartment Block on Cermak St at Wood Ave.",
     "Collected $152 from Apartment Block on Maxwell St at Paulina Ave."
-  ]), k("buy", "buy", ["Bought Empty land on Maxwell St at Paulina Ave for $160."]), k("explore", "explore", [
+  ]), y("buy", "buy", ["Bought Empty land on Maxwell St at Paulina Ave for $160."]), y("explore", "explore", [
     "Looked over Perfume Store on Archer St at Paulina Ave: owned by you.",
     "Looked over Residences on Cermak St at Paulina Ave: paying nobody.",
     "Looked over Residences on Cermak St at Paulina Ave: paying nobody.",
     "Looked over Residences on Cermak St at Hermitage Ave: paying nobody.",
     "Looked over Office on Cermak St at Paulina Ave: owned by you."
-  ]), i("adjust 1407 to 150 %", { kind: "adjust", buildings: [w(1407)], level: 150 }, 142, "Luigi Romano accepted the order."), i(
+  ]), i("adjust 1407 to 150 %", { kind: "adjust", buildings: [k(1407)], level: 150 }, 142, "Luigi Romano accepted the order."), i(
     "set up a clothing bank at 1583",
-    { kind: "setUp", buildings: [w(1583)], business: ho.indexOf("clothingBank") },
+    { kind: "setUp", buildings: [k(1583)], business: wo.indexOf("clothingBank") },
     538,
     "Luigi Romano accepted the order."
   );
-  const Y = p("setUp");
-  n("cancel the set-up", Y ? me(m, le(e, K.cancel, Y.slot)) : "", "Order cancelled."), i("clean up block 413", { kind: "cleanUp", blocks: [413] }, 338, "Luigi Romano accepted the order."), i("donate $200 to 1406", { kind: "donate", buildings: [w(1406)], amount: 200 }, 186, "Luigi Romano accepted the order."), e.hs_launch_week(), b(2), f("adjust", "adjust", 255), f("cleanUp", "clean up", 666), f("donate", "donate", 681), k("adjust", "adjust", ["Protection at Apartment Block on Maxwell St at Paulina Ave set to $228."]), k("cleanUp", "clean up", [
+  const R = p("setUp");
+  n("cancel the set-up", R ? he(m, ce(e, Z.cancel, R.slot)) : "", "Order cancelled."), i("clean up block 413", { kind: "cleanUp", blocks: [413] }, 338, "Luigi Romano accepted the order."), i("donate $200 to 1406", { kind: "donate", buildings: [k(1406)], amount: 200 }, 186, "Luigi Romano accepted the order."), e.hs_launch_week(), f(2), w("adjust", "adjust", 255), w("cleanUp", "clean up", 666), w("donate", "donate", 681), y("adjust", "adjust", ["Protection at Apartment Block on Maxwell St at Paulina Ave set to $228."]), y("cleanUp", "clean up", [
     "Cleaned up round Perfume Store on Archer St at Paulina Ave.",
     "Cleaned up round Residences on Cermak St at Paulina Ave.",
     "Cleaned up round Residences on Cermak St at Paulina Ave.",
     "Cleaned up round Residences on Cermak St at Hermitage Ave.",
     "Cleaned up round Office on Cermak St at Paulina Ave."
-  ]), k("donate", "donate", ["Donated $200 to Church on Maxwell St at Laflin Ave."]), n("week 2: purchases", e.hs_get(F.gang, c, xs), 450), i("run 1583", { kind: "run", buildings: [w(1583)] }, 176, "Luigi Romano accepted the order.");
-  const C = e.hs_get(F.building, u, De.lot), E = (A) => e.hs_get(F.lot, C, A);
+  ]), y("donate", "donate", ["Donated $200 to Church on Maxwell St at Laflin Ave."]), n("week 2: purchases", e.hs_get(M.gang, l, $s), 450), i("run 1583", { kind: "run", buildings: [k(1583)] }, 176, "Luigi Romano accepted the order.");
+  const U = e.hs_get(M.building, u, Ie.lot), h = (F) => e.hs_get(M.lot, U, F);
   i(
     "go to the office",
-    { kind: "goTo", point: { x: E(2) + Math.trunc(E(4) / 2), y: E(3) + Math.trunc(E(5) / 2) } },
+    { kind: "goTo", point: { x: h(2) + Math.trunc(h(4) / 2), y: h(3) + Math.trunc(h(5) / 2) } },
     1200,
     "Luigi Romano accepted the order."
-  ), e.hs_launch_week(), b(3), f("run", "run", 176), k("run", "run", ["New management installed at Perfume Store on Archer St at Paulina Ave."]);
-  const v = h("goTo");
-  n("go to: held position (minutes)", v?.results[0]?.b ?? -1, 2376, "20%"), n("go to: line", g(v)[0] ?? "", "Held position for 39h 36m.", "info"), n("week 3: crew", fe(e, c)[0].members.map((A) => pe(e, A)).join(", "), "Gino Costa");
-  const G = [1, 2].map((A) => e.hs_get(F.pool, c, A));
-  n("move the first of the pool to the crew", me(m, le(e, K.moveToCrew, G[0], _)), "Vito Ferrante joined Luigi's Crew."), n("move the second of the pool to the crew", me(m, le(e, K.moveToCrew, G[1], _)), "Carmela Romano joined Luigi's Crew."), i("patrol block 413", { kind: "patrol", blocks: [413] }, 600, "Luigi Romano accepted the order."), i("guard 1583", { kind: "guard", buildings: [w(1583)] }, 600, "Luigi Romano accepted the order."), i("recruit block 411", { kind: "recruit", blocks: [411] }, 213, "Luigi Romano accepted the order."), n("recruit: site (1.2.91 number 1570, the gym)", p("recruit")?.targets[0] ?? -1, w(1570)), e.hs_launch_week(), n("week 4 hand-out: patrol", H("patrol"), "Luigi Romano"), n("week 4 hand-out: guard", H("guard"), "Gino Costa"), n("week 4 hand-out: recruit", H("recruit"), "Vito Ferrante"), b(4), f("recruit", "recruit", 294), k("recruit", "recruit", ["1 hood signed on, waiting in the pool."]);
-  const Q = h("patrol"), X = h("guard");
-  n("patrol: blocks", Q?.results[0]?.b ?? -1, 1), n("patrol: minutes", Q?.results[0]?.c ?? -1, 2344, "20%"), n("patrol: line", g(Q)[0] ?? "", "Patrolled 1 block for 39h 4m.", "info"), n("guard: minutes", X?.results[0]?.b ?? -1, 2399, "20%"), n("guard: line", g(X)[0] ?? "", "Stood guard at Perfume Store on Archer St at Paulina Ave for 39h 59m.", "info"), n("week 4: pool, crew", `${e.hs_get(F.gang, c, $.poolCount)}, ${fe(e, c)[0].members.length}`, "2, 3");
-  const ue = o.filter((A) => !A.ok).length;
-  return { rows: o, passed: o.length - ue, failed: ue, weekMs: s };
+  ), e.hs_launch_week(), f(3), w("run", "run", 176), y("run", "run", ["New management installed at Perfume Store on Archer St at Paulina Ave."]);
+  const v = g("goTo");
+  n("go to: held position (minutes)", v?.results[0]?.b ?? -1, 2376, "20%"), n("go to: line", b(v)[0] ?? "", "Held position for 39h 36m.", "info"), n("week 3: crew", ke(e, l)[0].members.map((F) => ie(e, F)).join(", "), "Gino Costa");
+  const Y = [1, 2].map((F) => e.hs_get(M.pool, l, F));
+  n("move the first of the pool to the crew", he(m, ce(e, Z.moveToCrew, Y[0], _)), "Vito Ferrante joined Luigi's Crew."), n("move the second of the pool to the crew", he(m, ce(e, Z.moveToCrew, Y[1], _)), "Carmela Romano joined Luigi's Crew."), i("patrol block 413", { kind: "patrol", blocks: [413] }, 600, "Luigi Romano accepted the order."), i("guard 1583", { kind: "guard", buildings: [k(1583)] }, 600, "Luigi Romano accepted the order."), i("recruit block 411", { kind: "recruit", blocks: [411] }, 213, "Luigi Romano accepted the order."), n("recruit: site (1.2.91 number 1570, the gym)", p("recruit")?.targets[0] ?? -1, k(1570)), e.hs_launch_week(), n("week 4 hand-out: patrol", W("patrol"), "Luigi Romano"), n("week 4 hand-out: guard", W("guard"), "Gino Costa"), n("week 4 hand-out: recruit", W("recruit"), "Vito Ferrante"), f(4), w("recruit", "recruit", 294), y("recruit", "recruit", ["1 hood signed on, waiting in the pool."]);
+  const Q = g("patrol"), ae = g("guard");
+  n("patrol: blocks", Q?.results[0]?.b ?? -1, 1), n("patrol: minutes", Q?.results[0]?.c ?? -1, 2344, "20%"), n("patrol: line", b(Q)[0] ?? "", "Patrolled 1 block for 39h 4m.", "info"), n("guard: minutes", ae?.results[0]?.b ?? -1, 2399, "20%"), n("guard: line", b(ae)[0] ?? "", "Stood guard at Perfume Store on Archer St at Paulina Ave for 39h 59m.", "info"), n("week 4: pool, crew", `${e.hs_get(M.gang, l, $.poolCount)}, ${ke(e, l)[0].members.length}`, "2, 3");
+  const de = o.filter((F) => !F.ok).length;
+  return { rows: o, passed: o.length - de, failed: de, weekMs: s };
 }
-const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, reported: 8, risk: 10 }, Ds = [
-  "bribe",
-  "extort",
-  "intimidate",
-  "kidnap",
-  "raid",
-  "ambush",
-  "assault",
-  "streetAssault",
-  "bomb",
-  "kill",
-  "streetKill",
-  "smashUp",
-  "torch",
-  "shootout",
-  "illegalBusiness",
-  "taxEvasion",
-  "racketeering"
-], $s = ["trading", "ceased", "damaged", "destroyed", "empty"], Is = 10, Hs = [
+const Ws = ["trading", "ceased", "damaged", "destroyed", "empty"], Hs = 10, Us = [
   {
     kind: "kill",
     person: 9577,
@@ -3921,7 +3963,9 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:16", "17619:active:0", "17615:active:0", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 252864,
-    cash: 3245
+    cash: 3245,
+    beatenWeek: 0,
+    hpEnd: 0
   },
   {
     kind: "assault",
@@ -3937,7 +3981,9 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:0", "17619:active:0", "17615:active:0", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 253395,
-    cash: 3281
+    cash: 3281,
+    beatenWeek: 1,
+    hpEnd: 90
   },
   {
     kind: "smashUp",
@@ -3953,7 +3999,9 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:0", "17619:active:0", "17615:active:2", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 253317,
-    cash: 3248
+    cash: 3248,
+    beatenWeek: 0,
+    hpEnd: null
   },
   {
     kind: "bomb",
@@ -3969,7 +4017,9 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:4", "17619:active:0", "17615:active:0", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 252871,
-    cash: 2752
+    cash: 2752,
+    beatenWeek: 0,
+    hpEnd: null
   },
   {
     kind: "torch",
@@ -3985,7 +4035,9 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:3", "17619:active:0", "17615:active:0", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 253164,
-    cash: 3253
+    cash: 3253,
+    beatenWeek: 0,
+    hpEnd: null
   },
   {
     kind: "bribe",
@@ -4001,87 +4053,94 @@ const zs = 19, Me = { kind: 4, building: 5, victim: 6, perp: 3, witnesses: 7, re
     crew: ["17616:active:0", "17619:active:0", "17615:active:0", "17617:active:0", "17618:active:0"],
     cases: 0,
     draws: 251594,
-    cash: 2622
+    cash: 2622,
+    beatenWeek: 0,
+    hpEnd: 100
   }
-], Ve = { kind: "kill", person: 11216, men: 2, ref: "failed: There was not enough time in the week to perform the order." };
-function Ws(e, t = () => performance.now()) {
+], Ze = { kind: "kill", person: 11216, men: 2, ref: "failed: There was not enough time in the week to perform the order." };
+function qs(e, t = () => performance.now()) {
   const o = [], s = [], n = [], r = (_, u, i, p = "exact") => {
-    const h = String(u), g = String(i);
-    o.push({ label: _, got: h, want: g, mode: p, ok: p === "info" ? !0 : h === g });
-  }, l = (_, u, i, p) => {
+    const g = String(u), b = String(i);
+    o.push({ label: _, got: g, want: b, mode: p, ok: p === "info" ? !0 : g === b });
+  }, c = (_, u, i, p) => {
     e.hs_new_game(1932, 1932, 40, 32);
-    const h = Xe(e, 1932), g = Yt(e), b = ce(e), f = {
+    const g = at(e, 1932), b = Gt(e), f = ue(e), w = {
       lang: "en-GB",
-      me: b,
-      place: (N) => jt(e, h, g, N),
-      building: (N) => Te(e, N),
-      person: (N) => pe(e, N),
-      gang: (N) => `The ${nt[e.hs_get(F.gang, N, $.surname)]} Gang`,
-      crew: (N) => ge({ nameFirst: e.hs_get(re.crews, N, ae.nameFirst) }),
-      type: (N) => be[N] ?? "?"
-    }, k = fe(e, b)[0].slot;
-    for (const N of [...ua(e)[b - 1].pool]) le(e, K.moveToCrew, N, k);
-    for (let N = 0; N < 3; N++) le(e, K.buyWeapon, 1, k);
-    _ === "bomb" && le(e, K.buyWeapon, 5, k);
-    const T = u != null ? sa(e, u) : -1, y = i != null ? Sn(e, i) : -1, H = Ot(e, { ...Ce(k, _), manpower: p, person: T, buildings: y >= 0 ? [y] : [] });
+      me: f,
+      place: (C) => st(e, g, b, C),
+      building: (C) => Pe(e, C),
+      person: (C) => ie(e, C),
+      gang: (C) => `The ${lt[e.hs_get(M.gang, C, $.surname)]} Gang`,
+      crew: (C) => fe({ nameFirst: e.hs_get(le.crews, C, oe.nameFirst) }),
+      type: (C) => we[C] ?? "?"
+    }, y = ke(e, f)[0].slot;
+    for (const C of [..._a(e)[f - 1].pool]) ce(e, Z.moveToCrew, C, y);
+    for (let C = 0; C < 3; C++) ce(e, Z.buyWeapon, 1, y);
+    _ === "bomb" && ce(e, Z.buyWeapon, 5, y);
+    const A = u != null ? sa(e, u) : -1, E = i != null ? Ln(e, i) : -1, W = xt(e, { ...Le(y, _), manpower: p, person: A, buildings: E >= 0 ? [E] : [] });
     e.hs_launch_week();
-    const Y = t();
+    const R = t();
     e.hs_tick(2399);
-    const C = (N) => N >= 0 ? e.hs_get(F.person, N, 0) : null, E = (N) => {
-      if (N < 0) return null;
-      let j = 0;
-      for (let J = 0; J < N; J++) e.hs_get(F.building, J, 6) === 0 && j++;
-      return j;
-    }, v = (N) => et[e.hs_get(F.person, N, V.status)] ?? "?", G = _ === "bribe" ? e.hs_get(F.person, T, V.bribedBy) === b ? "bribed" : "not bribed" : T >= 0 ? v(T) : $s[e.hs_get(F.premises, y, Is)] ?? "?", Q = T >= 0 ? e.hs_get(F.person, T, V.hp) : null, X = fe(e, b)[0], ue = [X.lieutenant, ...X.members].map((N) => `${C(N)}:${v(N)}:${e.hs_get(F.person, N, V.wanted)}`), A = [];
-    for (let N = 1; N <= e.hs_count(ot.crimes); N++) {
-      const j = (J) => e.hs_get(zs, N, J);
-      A.push([
-        Ds[j(Me.kind)] ?? "?",
-        C(j(Me.victim)),
-        E(j(Me.building)),
-        C(j(Me.perp)) ?? -1,
-        j(Me.witnesses),
-        j(Me.reported) === 1,
-        j(Me.risk)
+    const U = (C) => C >= 0 ? e.hs_get(M.person, C, 0) : null, h = (C) => C < 0 ? null : _n(e, C), v = (C) => nt[e.hs_get(M.person, C, J.status)] ?? "?", Y = _ === "bribe" ? e.hs_get(M.person, A, J.bribedBy) === f ? "bribed" : "not bribed" : A >= 0 ? v(A) : Ws[e.hs_get(M.premises, E, Hs)] ?? "?", Q = A >= 0 ? e.hs_get(M.person, A, J.hp) : null, ae = ke(e, f)[0], de = [ae.lieutenant, ...ae.members].map((C) => `${U(C)}:${v(C)}:${e.hs_get(M.person, C, J.wanted)}`), F = [];
+    for (let C = 1; C <= e.hs_count(ye.crimes); C++) {
+      const me = (ee) => e.hs_get(dn, C, ee);
+      F.push([
+        un[me(be.kind)] ?? "?",
+        U(me(be.victim)),
+        h(me(be.building)),
+        U(me(be.perp)) ?? -1,
+        me(be.witnesses),
+        me(be.reported) === 1,
+        me(be.risk)
       ]);
     }
-    const I = Rt(e).length;
-    e.hs_finish_week(), n.push(Math.round(t() - Y));
-    const P = rt(e, b)[0];
+    const I = jt(e).length, K = e.hs_count(ye.beatenWeek), x = da(e, (C) => ie(e, C), (C) => st(e, g, b, C)).map((C) => `${C.text} (${C.key})`);
+    e.hs_finish_week();
+    const G = A >= 0 ? e.hs_get(M.person, A, J.hp) : null;
+    n.push(Math.round(t() - R));
+    const B = ct(e, f)[0];
     return {
       kind: _,
-      target: T >= 0 ? `${pe(e, T)} #${u}` : `${Te(e, y)} (${i})`,
-      state: P ? P.state : H.ok ? "missing" : `refused ${H.kind}`,
-      fail: P && P.fail.kind !== "L_None" ? de(f, P.fail) : "",
-      results: P ? P.results.map((N) => de(f, N)) : [],
-      fin: P ? P.finished : -1,
-      outcome: G,
+      target: A >= 0 ? `${ie(e, A)} #${u}` : `${Pe(e, E)} (${i})`,
+      state: B ? B.state : W.ok ? "missing" : `refused ${W.kind}`,
+      fail: B && B.fail.kind !== "L_None" ? _e(w, B.fail) : "",
+      results: B ? B.results.map((C) => _e(w, C)) : [],
+      fin: B ? B.finished : -1,
+      outcome: Y,
       hp: Q,
-      crimes: A,
-      crew: ue,
+      crimes: F,
+      crew: de,
       cases: I,
       draws: e.hs_count(O.drawsWeek),
-      cash: e.hs_get(F.gang, b, $.cash)
+      cash: e.hs_get(M.gang, f, $.cash),
+      beatenWeek: K,
+      hpEnd: G,
+      crimeList: x
     };
   };
-  for (const _ of Hs) {
-    const u = l(_.kind, _.person, _.site, _.men);
+  for (const _ of Us) {
+    const u = c(_.kind, _.person, _.site, _.men);
     s.push(u);
     const i = `${_.kind} (${u.target}, ${_.men} men)`;
-    r(`${i}: state`, u.state, _.state), r(`${i}: reason`, u.fail, _.fail), r(`${i}: results`, u.results.join(" | "), _.results.join(" | ")), r(`${i}: finished at minute`, u.fin, _.fin), r(`${i}: target`, u.outcome, _.outcome), _.hp != null && r(`${i}: target health`, u.hp ?? "-", _.hp), r(`${i}: crimes on file`, u.crimes.length, _.crimes.length), _.crimes.forEach((p, h) => {
-      const g = u.crimes[h];
-      r(`${i}: crime ${h + 1} (kind, victim, site, culprit)`, g ? g.slice(0, 4).join(", ") : "missing", p.slice(0, 4).join(", ")), r(`${i}: crime ${h + 1} witnesses`, g ? g[4] : "missing", p[4]), r(`${i}: crime ${h + 1} reported to the police`, g ? String(g[5]) : "missing", String(p[5])), r(`${i}: crime ${h + 1} arrest risk (per mille)`, g ? g[6] : "missing", p[6]);
+    r(`${i}: state`, u.state, _.state), r(`${i}: reason`, u.fail, _.fail), r(`${i}: results`, u.results.join(" | "), _.results.join(" | ")), r(`${i}: finished at minute`, u.fin, _.fin), r(`${i}: target`, u.outcome, _.outcome), _.hp != null && r(`${i}: target health at minute 2,399`, u.hp ?? "-", _.hp), _.hpEnd != null && r(`${i}: target health at week end`, u.hpEnd ?? "-", _.hpEnd), r(`${i}: beaten this week`, u.beatenWeek, _.beatenWeek), r(
+      `${i}: crimes listed`,
+      u.crimeList.join("; ") || "-",
+      _.crimes.map((p) => `${p[0]}${p[1] != null ? ` #${p[1]}` : p[2] != null ? ` site ${p[2]}` : ""}`).join("; ") || "-",
+      "info"
+    ), r(`${i}: crimes on file`, u.crimes.length, _.crimes.length), _.crimes.forEach((p, g) => {
+      const b = u.crimes[g];
+      r(`${i}: crime ${g + 1} (kind, victim, site, culprit)`, b ? b.slice(0, 4).join(", ") : "missing", p.slice(0, 4).join(", ")), r(`${i}: crime ${g + 1} witnesses`, b ? b[4] : "missing", p[4]), r(`${i}: crime ${g + 1} reported to the police`, b ? String(b[5]) : "missing", String(p[5])), r(`${i}: crime ${g + 1} arrest risk (per mille)`, b ? b[6] : "missing", p[6]);
     }), r(`${i}: crew status and wanted`, [...u.crew].sort().join(" "), [..._.crew].sort().join(" ")), r(`${i}: court cases`, u.cases, _.cases), r(`${i}: random draws`, u.draws, _.draws), r(`${i}: cash (1.2.91 books business income, item 8)`, u.cash, _.cash, "info");
   }
-  const c = l(Ve.kind, Ve.person, void 0, Ve.men);
-  s.push(c);
-  const m = `kill (${c.target}, walking his beat, ${Ve.men} men; v0.7.1 follow range)`;
-  r(`${m}: target`, c.outcome, "dead"), r(`${m}: state`, c.state, "done"), r(`${m}: crimes on file`, c.crimes.length > 0 ? "yes" : "no", "yes"), r(`${m}: 1.2.91 for the same order`, Ve.ref, "-", "info");
-  const w = o.filter((_) => !_.ok).length;
-  return { schema: "ada-hood-results/1", rows: o, passed: o.length - w, failed: w, cases: s, weekMs: n };
+  const l = c(Ze.kind, Ze.person, void 0, Ze.men);
+  s.push(l);
+  const m = `kill (${l.target}, walking his beat, ${Ze.men} men; v0.7.1 follow range)`;
+  r(`${m}: target`, l.outcome, "dead"), r(`${m}: state`, l.state, "done"), r(`${m}: crimes on file`, l.crimes.length > 0 ? "yes" : "no", "yes"), r(`${m}: target health at week end`, l.hpEnd ?? "-", 0), r(`${m}: crimes listed`, l.crimeList.join("; ") || "-", "-", "info"), r(`${m}: 1.2.91 for the same order`, Ze.ref, "-", "info");
+  const k = o.filter((_) => !_.ok).length;
+  return { schema: "ada-hood-results/1", rows: o, passed: o.length - k, failed: k, cases: s, weekMs: n };
 }
-function qs(e, t = () => performance.now()) {
-  const o = Cn(e, t), s = Nn(e, t), n = Ws(e, t);
+function Vs(e, t = () => performance.now()) {
+  const o = Fn(e, t), s = An(e, t), n = qs(e, t);
   return {
     schema: "ada-hood-autocheck/1",
     passed: o.passed + s.passed + n.passed,
@@ -4091,224 +4150,224 @@ function qs(e, t = () => performance.now()) {
     results: n
   };
 }
-const Ke = window.HS.stamp, Nt = matchMedia("(prefers-reduced-motion: reduce)"), Us = 10 / 3, Vs = 12;
-function Je(e) {
-  return Object.keys(Fe).find((t) => Fe[t][0] === e.w && Fe[t][1] === e.h) ?? "standard";
+const Qe = window.HS.stamp, Ft = matchMedia("(prefers-reduced-motion: reduce)"), Ks = 10 / 3, Js = 12;
+function Xe(e) {
+  return Object.keys(Te).find((t) => Te[t][0] === e.w && Te[t][1] === e.h) ?? "standard";
 }
-function Ks() {
+function Zs() {
   const [e, t] = z(() => {
     const d = Vt("ahs.lang", "en-GB");
-    return La.includes(d) ? d : "en-GB";
-  }), [o, s] = z(() => Vt("ahs.sound", "on") !== "off"), [n, r] = z(null), [l, c] = z(null), [m, w] = z(null), [_, u] = z(null), [i, p] = z(null), [h, g] = z(null), [b, f] = z(-1), [k, T] = z("street"), [y, H] = z(0), [Y, C] = z(!1), [E, v] = z(!1), [G, Q] = z(!1), [X, ue] = z(""), [A, I] = z(null), [P, N] = z(null), [j, J] = z([]), [se, xt] = z(null), [ie, lt] = z(-1), [it, Gt] = z(!1), [Be, Mn] = z(() => {
+    return Fa.includes(d) ? d : "en-GB";
+  }), [o, s] = z(() => Vt("ahs.sound", "on") !== "off"), [n, r] = z(null), [c, l] = z(null), [m, k] = z(null), [_, u] = z(null), [i, p] = z(null), [g, b] = z(null), [f, w] = z(-1), [y, A] = z("street"), [E, W] = z(0), [R, U] = z(!1), [h, v] = z(!1), [Y, Q] = z(!1), [ae, de] = z(""), [F, I] = z(null), [K, x] = z(null), [G, B] = z([]), [C, me] = z(null), [ee, dt] = z(-1), [ut, zt] = z(!1), [Re, Tn] = z(() => {
     const d = Number(Vt("ahs.speed", "1"));
     return [1, 2, 4, 8, 0].includes(d) ? d : 1;
-  }), [Ie, zt] = z(!1), [Ln, pa] = z(null), [ha, Fn] = z(0), ct = Se(0), Dt = Se(null), [dt, $t] = z(!0), [An, Tn] = z(!1), [ut, It] = z(!1), [Pe, Bn] = z(null), [_e, Re] = z(null), [_t, mt] = z(""), [Pn, Rn] = z(null), [pt, ga] = z(!1), [Oe, ht] = z([]), [On, ba] = z([]), Ht = Se(0), [Yn, fa] = z(""), gt = Se(-1), B = je((d, S) => ea(e, d, S), [e]), Ne = je((d) => {
-    I(Ko(d)), N(Jo(d));
-    const S = ua(d);
-    Zo(d, d.hs_count(O.lots) * 2, S), J(S), xt(Qo(d));
-    const x = dn(d, Ht.current);
-    Ht.current = x.seq, x.effects.length && ba(x.effects);
-    const L = ce(d);
-    Bn(L > 0 ? As(d, L, S[L - 1]?.pool ?? [], ss(d)) : null);
-    const q = Ha(d);
-    q !== gt.current && (gt.current >= 0 && p((U) => U && Xe(d, U.seed)), gt.current = q), Fn((U) => U + 1);
-  }, []), Ye = je((d, S, x) => {
-    const [L, q] = Fe[x], U = performance.now();
-    d.hs_new_game(S, S, L, q), Ht.current = 0, ba([]), ht([]);
-    const we = Xe(d, S);
-    p(we), f(-1), lt(-1), g(d.hs_state_hash()), gt.current = Ha(d), Re(null), mt(""), Tn(!0), Ne(d), ke("new_game", {
+  }), [He, Dt] = z(!1), [Bn, ha] = z(null), [ga, Pn] = z(0), _t = Me(0), Ue = Me(null), [mt, $t] = z(!0), [Rn, On] = z(!1), [pt, It] = z(!1), [Oe, Yn] = z(null), [pe, Ye] = z(null), [ht, gt] = z(""), [jn, xn] = z(null), [bt, ba] = z(!1), [je, ft] = z([]), [Gn, fa] = z([]), Wt = Me(0), [zn, wa] = z(""), wt = Me(-1), T = Ge((d, S) => ea(e, d, S), [e]), Fe = Ge((d) => {
+    I(Xo(d)), x(es(d));
+    const S = _a(d);
+    ts(d, d.hs_count(O.lots) * 2, S), B(S), me(as(d));
+    const j = pn(d, Wt.current);
+    Wt.current = j.seq, j.effects.length && fa(j.effects);
+    const L = ue(d);
+    Yn(L > 0 ? Rs(d, L, S[L - 1]?.pool ?? [], cs(d)) : null);
+    const V = Ha(d);
+    V !== wt.current && (wt.current >= 0 && p((q) => q && at(d, q.seed)), wt.current = V), Pn((q) => q + 1);
+  }, []), xe = Ge((d, S, j) => {
+    const [L, V] = Te[j], q = performance.now();
+    d.hs_new_game(S, S, L, V), Wt.current = 0, fa([]), ft([]);
+    const Ee = at(d, S);
+    p(Ee), w(-1), dt(-1), b(d.hs_state_hash()), wt.current = Ha(d), Ye(null), gt(""), On(!0), Fe(d), ve("new_game", {
       seed: S,
-      size: x,
-      ms: Math.round(performance.now() - U),
-      city_hash: we.cityHash,
-      structure_hash: we.structureHash,
-      lots: we.counts.lots,
-      status: we.status
+      size: j,
+      ms: Math.round(performance.now() - q),
+      city_hash: Ee.cityHash,
+      structure_hash: Ee.structureHash,
+      lots: Ee.counts.lots,
+      status: Ee.status
     });
-  }, [Ne]);
-  ee(() => {
-    if (!n || !se?.running || Ie || dt) return;
+  }, [Fe]);
+  te(() => {
+    if (!n || !C?.running || He || mt) return;
     let d = 0, S = performance.now();
-    const x = (L) => {
-      let q = 0;
-      if (Be === 0) {
-        const U = L + Vs;
-        for (; performance.now() < U; ) {
-          const we = n.hs_tick(4);
-          if (q += we, we < 4) break;
+    const j = (L) => {
+      let V = 0;
+      if (Re === 0) {
+        const q = L + Js;
+        for (; performance.now() < q; ) {
+          const Ee = n.hs_tick(4);
+          if (V += Ee, Ee < 4) break;
         }
       } else {
-        ct.current += (L - S) / 1e3 * Us * Be;
-        const U = Math.floor(ct.current);
-        ct.current -= U, U > 0 && (q = n.hs_tick(Math.min(U, 60)));
+        _t.current += (L - S) / 1e3 * Ks * Re;
+        const q = Math.floor(_t.current);
+        _t.current -= q, q > 0 && (V = n.hs_tick(Math.min(q, 60)));
       }
-      if (S = L, q > 0 && (Ne(n), n.hs_count(O.phase) === 0)) {
-        g(n.hs_state_hash()), ke("week_settled", {
+      if (S = L, V > 0 && (Fe(n), n.hs_count(O.phase) === 0)) {
+        b(n.hs_state_hash()), ve("week_settled", {
           week: n.hs_count(O.week) - 1,
           draws: n.hs_count(O.drawsWeek),
-          ...Wa(n, ce(n), (U) => de(Dt.current, U)),
+          ...Ua(n, ue(n), (q) => _e(Ue.current, q), (q) => Ue.current.place(q)),
           state_hash: n.hs_state_hash() >>> 0
-        }), ye(o, 523.25);
+        }), Se(o, 523.25);
         return;
       }
-      d = requestAnimationFrame(x);
+      d = requestAnimationFrame(j);
     };
-    return d = requestAnimationFrame(x), () => cancelAnimationFrame(d);
-  }, [n, se?.running, Ie, dt, Be, Ne, o]);
-  const jn = () => {
-    n && (n.hs_launch_week(), ct.current = 0, zt(!1), W("launch_week", n.hs_count(O.week)), Ne(n));
-  }, xn = () => {
+    return d = requestAnimationFrame(j), () => cancelAnimationFrame(d);
+  }, [n, C?.running, He, mt, Re, Fe, o]);
+  const Dn = () => {
+    n && (n.hs_launch_week(), _t.current = 0, Dt(!1), H("launch_week", n.hs_count(O.week)), Fe(n));
+  }, $n = () => {
     if (!n) return;
     const d = performance.now(), S = n.hs_count(O.week);
     n.hs_finish_week();
-    const x = Math.round(performance.now() - d);
-    Ne(n), g(n.hs_state_hash()), W("finish_week", S), ke("week_settled", {
+    const j = Math.round(performance.now() - d);
+    Fe(n), b(n.hs_state_hash()), H("finish_week", S), ve("week_settled", {
       week: S,
-      ms: x,
+      ms: j,
       draws: n.hs_count(O.drawsWeek),
-      ...Wa(n, ce(n), (L) => de(Dt.current, L)),
+      ...Ua(n, ue(n), (L) => _e(Ue.current, L), (L) => Ue.current.place(L)),
       state_hash: n.hs_state_hash() >>> 0
-    }), ye(o, 523.25);
-  }, wa = je((d) => {
-    lt(d), f(-1), d >= 0 && (W("select_person", d), ye(o, 587.33));
-  }, [o]), Wt = (d) => {
+    }), Se(o, 523.25);
+  }, ka = Ge((d) => {
+    dt(d), w(-1), d >= 0 && (H("select_person", d), Se(o, 587.33));
+  }, [o]), Ht = (d) => {
     if (!n) return;
-    wa(d);
-    const S = Da(n, d);
-    S && (T("street"), pa({ x: S.x, y: S.y, n: Date.now() }));
-  }, Gn = xe(() => [0, ...j.map((d) => d.colour)], [j]), He = xe(
-    () => n && ie >= 0 ? Da(n, ie) : null,
+    ka(d);
+    const S = $a(n, d);
+    S && (A("street"), ha({ x: S.x, y: S.y, n: Date.now() }));
+  }, In = ze(() => [0, ...G.map((d) => d.colour)], [G]), qe = ze(
+    () => n && ee >= 0 ? $a(n, ee) : null,
     // tickNo: the card follows him as he walks.
-    [n, ie, ha]
+    [n, ee, ga]
   );
-  ee(() => {
-    Jn(window.HS.wasm, (d) => {
-      Ze("last_chance", ea("en-GB", `err${d.code}`), { ...d }), w(d);
+  te(() => {
+    eo(window.HS.wasm, (d) => {
+      et("last_chance", ea("en-GB", `err${d.code}`), { ...d }), k(d);
     }).then((d) => {
-      d.hs_new_game(ze.seed, ze.auto, ze.w, ze.h);
+      d.hs_new_game($e.seed, $e.auto, $e.w, $e.h);
       const S = {
-        streams: [1, 2, 3].map((x) => Array.from({ length: 20 }, (L, q) => d.hs_rng_value(x, q + 1) >>> 0)),
-        checks: Array.from({ length: 9 }, (x, L) => d.hs_check_value(L + 1)),
+        streams: [1, 2, 3].map((j) => Array.from({ length: 20 }, (L, V) => d.hs_rng_value(j, V + 1) >>> 0)),
+        checks: Array.from({ length: 9 }, (j, L) => d.hs_check_value(L + 1)),
         gw: d.hs_grid_w(),
         gh: d.hs_grid_h(),
-        pattern: Array.from({ length: 225 }, (x, L) => d.hs_cell_kind(L % 15, Math.floor(L / 15))),
+        pattern: Array.from({ length: 225 }, (j, L) => d.hs_cell_kind(L % 15, Math.floor(L / 15))),
         worldHash: d.hs_state_hash()
       };
-      u(S), ke("core_loaded", { build_id: d.hs_build_id(), ...na(S) }), r(d);
+      u(S), ve("core_loaded", { build_id: d.hs_build_id(), ...na(S) }), r(d);
     }).catch((d) => {
-      d instanceof Xt || (c(String(d)), Ze("wasm_load", String(d)));
+      d instanceof Xt || (l(String(d)), et("wasm_load", String(d)));
     });
-  }, [Ye]), ee(() => {
-    document.documentElement.lang = e, document.title = B("title");
-  }, [e, B]), ee(() => {
-    const d = (x) => {
-      x.key === "F9" ? (x.preventDefault(), W("report_opened", "f9"), Q(!0)) : x.key === "Escape" && (Q(!1), v(!1));
+  }, [xe]), te(() => {
+    document.documentElement.lang = e, document.title = T("title");
+  }, [e, T]), te(() => {
+    const d = (j) => {
+      j.key === "F9" ? (j.preventDefault(), H("report_opened", "f9"), Q(!0)) : j.key === "Escape" && (Q(!1), v(!1));
     };
     window.addEventListener("keydown", d);
-    const S = () => ke("reduced_motion", Nt.matches);
-    return Nt.addEventListener?.("change", S), () => {
-      window.removeEventListener("keydown", d), Nt.removeEventListener?.("change", S);
+    const S = () => ve("reduced_motion", Ft.matches);
+    return Ft.addEventListener?.("change", S), () => {
+      window.removeEventListener("keydown", d), Ft.removeEventListener?.("change", S);
     };
   }, []);
-  const ka = je((d) => {
-    f(d), lt(-1), d >= 0 && (W("select_lot", d), ye(o, 659.25)), d >= 0 && n && i && Re((S) => {
+  const ya = Ge((d) => {
+    w(d), dt(-1), d >= 0 && (H("select_lot", d), Se(o, 659.25)), d >= 0 && n && i && Ye((S) => {
       if (!S) return S;
-      const x = i.lots[d];
-      if (!x || tt[S.kind].target === "person") return S;
-      if (S.kind === "goTo") return { ...S, point: { x: Math.round((x.x + x.w / 2) * 256), y: Math.round((x.y + x.h / 2) * 256) } };
-      const L = Ia(n, i, d);
-      return L < 0 ? S : ["buy", "setUp", "run", "donate", "guard"].includes(S.kind) ? { ...S, buildings: [L] } : S.buildings.includes(L) ? { ...S, buildings: S.buildings.filter((q) => q !== L) } : { ...S, buildings: [...S.buildings, L] };
+      const j = i.lots[d];
+      if (!j || ot[S.kind].target === "person") return S;
+      if (S.kind === "goTo") return { ...S, point: { x: Math.round((j.x + j.w / 2) * 256), y: Math.round((j.y + j.h / 2) * 256) } };
+      const L = Wa(n, i, d);
+      return L < 0 ? S : ["buy", "setUp", "run", "donate", "guard"].includes(S.kind) ? { ...S, buildings: [L] } : S.buildings.includes(L) ? { ...S, buildings: S.buildings.filter((V) => V !== L) } : { ...S, buildings: [...S.buildings, L] };
     });
-  }, [o, n, i]), ya = xe(() => n && i ? Yt(n) : { cols: [], rows: [] }, [n, i]), We = xe(() => ({
+  }, [o, n, i]), Ea = ze(() => n && i ? Gt(n) : { cols: [], rows: [] }, [n, i]), Ve = ze(() => ({
     lang: e,
-    me: n ? ce(n) : 0,
-    place: (d) => n && i ? jt(n, i, ya, d) : String(d),
-    building: (d) => n ? Te(n, d) : String(d),
-    person: (d) => n && d >= 0 ? pe(n, d) : "—",
-    gang: (d) => B("g_name", { name: j[d - 1]?.name ?? String(d) }),
-    crew: (d) => n ? ge({ nameFirst: n.hs_get(re.crews, d, ae.nameFirst) }) : String(d),
-    type: (d) => be[d] ?? "?"
-  }), [e, n, i, ya, j, B]);
-  Dt.current = We;
-  const bt = je((d) => {
+    me: n ? ue(n) : 0,
+    place: (d) => n && i ? st(n, i, Ea, d) : String(d),
+    building: (d) => n ? Pe(n, d) : String(d),
+    person: (d) => n && d >= 0 ? ie(n, d) : "—",
+    gang: (d) => T("g_name", { name: G[d - 1]?.name ?? String(d) }),
+    crew: (d) => n ? fe({ nameFirst: n.hs_get(le.crews, d, oe.nameFirst) }) : String(d),
+    type: (d) => we[d] ?? "?"
+  }), [e, n, i, Ea, G, T]);
+  Ue.current = Ve;
+  const kt = Ge((d) => {
     if (!n || !i) return null;
     const S = i.lots[n.hs_get(3, d, 0)];
     return S ? { x: S.x + S.w / 2, y: S.y + S.h / 2 } : null;
-  }, [n, i]), Ea = xe(() => {
+  }, [n, i]), va = ze(() => {
     const d = [];
     if (!i) return d;
-    const S = j.find((L) => L.player), x = S ? Le[S.colour % 4] : "#f1d58f";
-    for (const L of Pe?.orders ?? [])
+    const S = G.find((L) => L.player), j = S ? Ae[S.colour % 4] : "#f1d58f";
+    for (const L of Oe?.orders ?? [])
       if (!["done", "failed", "cancelled"].includes(L.state)) {
-        for (const q of L.targets) {
-          const U = bt(q);
-          U && d.push({ ...U, colour: x });
+        for (const V of L.targets) {
+          const q = kt(V);
+          q && d.push({ ...q, colour: j });
         }
-        L.point && d.push({ x: L.point.x / 256, y: L.point.y / 256, colour: x });
+        L.point && d.push({ x: L.point.x / 256, y: L.point.y / 256, colour: j });
       }
-    if (_e) {
-      for (const L of _e.buildings) {
-        const q = bt(L);
-        q && d.push({ ...q, colour: "#f1d58f" });
+    if (pe) {
+      for (const L of pe.buildings) {
+        const V = kt(L);
+        V && d.push({ ...V, colour: "#f1d58f" });
       }
-      for (const L of _e.blocks)
-        for (const q of i.lots) q.block === L && d.push({ x: q.x + q.w / 2, y: q.y + q.h / 2, colour: "#f1d58f" });
-      _e.point && d.push({ x: _e.point.x / 256, y: _e.point.y / 256, colour: "#f1d58f" });
+      for (const L of pe.blocks)
+        for (const V of i.lots) V.block === L && d.push({ x: V.x + V.w / 2, y: V.y + V.h / 2, colour: "#f1d58f" });
+      pe.point && d.push({ x: pe.point.x / 256, y: pe.point.y / 256, colour: "#f1d58f" });
     }
     return d;
-  }, [i, j, Pe, _e, bt]), zn = (d) => {
-    const S = d.targets.length ? bt(d.targets[0]) : d.point ? { x: d.point.x / 256, y: d.point.y / 256 } : null;
-    S && (T("street"), pa({ ...S, n: Date.now() }));
-  }, ft = (d) => {
-    const S = me(We, d);
-    mt(S), W("command", { reply: d.kind, a: d.a, b: d.b }), n && Ne(n);
-  }, wt = (d, S) => {
+  }, [i, G, Oe, pe, kt]), Wn = (d) => {
+    const S = d.targets.length ? kt(d.targets[0]) : d.point ? { x: d.point.x / 256, y: d.point.y / 256 } : null;
+    S && (A("street"), ha({ ...S, n: Date.now() }));
+  }, yt = (d) => {
+    const S = he(Ve, d);
+    gt(S), H("command", { reply: d.kind, a: d.a, b: d.b }), n && Fe(n);
+  }, Et = (d, S) => {
     if (!n || !i) return;
-    le(n, K.streetMan, -1, 0);
-    for (const L of Oe) le(n, K.streetMan, L, 0);
+    ce(n, Z.streetMan, -1, 0);
+    for (const L of je) ce(n, Z.streetMan, L, 0);
     if (d === 4) {
-      const L = i.lots[b];
+      const L = i.lots[f];
       if (!L) return;
-      le(n, K.streetPoint, Math.round((L.x + L.w / 2) * 256), Math.round((L.y + L.h / 2) * 256));
+      ce(n, Z.streetPoint, Math.round((L.x + L.w / 2) * 256), Math.round((L.y + L.h / 2) * 256));
     }
-    const x = le(n, K.streetOrder, d, S);
-    ft(x), x.ok && ht([]);
-  }, Dn = () => {
-    if (!n || !i) return;
-    const d = i.seed, S = Je(i);
-    W("smoke_test");
-    const x = performance.now(), L = Cn(n), q = new Blob([JSON.stringify({ stamp: Ke, ...L }, null, 1)], { type: "application/json" }), U = document.createElement("a");
-    U.href = URL.createObjectURL(q), U.download = "ada-hood-smoke7.json", U.click(), setTimeout(() => URL.revokeObjectURL(U.href), 1e3), fa(B("d_smoke_done", { ms: Math.round(performance.now() - x) })), ke("smoke_test", { passed: L.passed, failed: L.failed, week_ms: L.weekMs }), Ye(n, d, S);
-  }, $n = () => {
-    if (!n || !i) return;
-    const d = i.seed, S = Je(i);
-    W("auto_check");
-    const x = performance.now(), L = qs(n), q = new Blob([JSON.stringify({ stamp: Ke, ...L }, null, 1)], { type: "application/json" }), U = document.createElement("a");
-    U.href = URL.createObjectURL(q), U.download = "ada-hood-autocheck.json", U.click(), setTimeout(() => URL.revokeObjectURL(U.href), 1e3), fa(B("d_auto_done", { passed: L.passed, failed: L.failed, ms: Math.round(performance.now() - x) })), ke("auto_check", { passed: L.passed, failed: L.failed }), Ye(n, d, S);
-  }, In = () => {
-    if (!n || !i) return;
-    const d = i.seed, S = Je(i);
-    W("order_check");
-    const x = Nn(n);
-    Rn(x), ke("order_check", { passed: x.passed, failed: x.failed, week_ms: x.weekMs }), Ye(n, d, S);
+    const j = ce(n, Z.streetOrder, d, S);
+    yt(j), j.ok && ft([]);
   }, Hn = () => {
-    $t(!0), W("menu");
+    if (!n || !i) return;
+    const d = i.seed, S = Xe(i);
+    H("smoke_test");
+    const j = performance.now(), L = Fn(n), V = new Blob([JSON.stringify({ stamp: Qe, ...L }, null, 1)], { type: "application/json" }), q = document.createElement("a");
+    q.href = URL.createObjectURL(V), q.download = "ada-hood-smoke7.json", q.click(), setTimeout(() => URL.revokeObjectURL(q.href), 1e3), wa(T("d_smoke_done", { ms: Math.round(performance.now() - j) })), ve("smoke_test", { passed: L.passed, failed: L.failed, week_ms: L.weekMs }), xe(n, d, S);
+  }, Un = () => {
+    if (!n || !i) return;
+    const d = i.seed, S = Xe(i);
+    H("auto_check");
+    const j = performance.now(), L = Vs(n), V = new Blob([JSON.stringify({ stamp: Qe, ...L }, null, 1)], { type: "application/json" }), q = document.createElement("a");
+    q.href = URL.createObjectURL(V), q.download = "ada-hood-autocheck.json", q.click(), setTimeout(() => URL.revokeObjectURL(q.href), 1e3), wa(T("d_auto_done", { passed: L.passed, failed: L.failed, ms: Math.round(performance.now() - j) })), ve("auto_check", { passed: L.passed, failed: L.failed }), xe(n, d, S);
+  }, qn = () => {
+    if (!n || !i) return;
+    const d = i.seed, S = Xe(i);
+    H("order_check");
+    const j = An(n);
+    xn(j), ve("order_check", { passed: j.passed, failed: j.failed, week_ms: j.weekMs }), xe(n, d, S);
+  }, Vn = () => {
+    $t(!0), H("menu");
   };
-  ee(() => {
-    if (!_t) return;
-    const d = setTimeout(() => mt(""), 6e3);
+  te(() => {
+    if (!ht) return;
+    const d = setTimeout(() => gt(""), 6e3);
     return () => clearTimeout(d);
-  }, [_t]);
-  const va = xe(() => ({
-    stamp: Ke,
+  }, [ht]);
+  const Sa = ze(() => ({
+    stamp: Qe,
     lang: e,
     sound: o,
-    reducedMotion: Nt.matches,
+    reducedMotion: Ft.matches,
     seeds: i ? { city: i.seed, auto: i.seed } : null,
-    stateHash: h === null ? null : "0x" + (h >>> 0).toString(16).padStart(8, "0"),
+    stateHash: g === null ? null : "0x" + (g >>> 0).toString(16).padStart(8, "0"),
     custom: {
       build_id: n?.hs_build_id() ?? null,
-      core_load_error: l,
+      core_load_error: c,
       city: i ? {
         w: i.w,
         h: i.h,
@@ -4317,15 +4376,15 @@ function Ks() {
         structure_hash: i.structureHash,
         rng_after_city: i.rngAfter,
         counts: i.counts,
-        matches_reference: mn(i) !== null
+        matches_reference: bn(i) !== null
       } : null,
-      selected_lot: b,
-      selected_person: ie,
-      view: k,
+      selected_lot: f,
+      selected_person: ee,
+      view: y,
       step2: _ ? na(_) : null,
-      week: se,
-      speed: Be,
-      gangs: j.map((d) => ({ id: d.id, name: d.name, cash: d.cash, wages: d.wages, wages_owed: d.wagesOwed, wage_rule: ma(d.wagesOwed, d.wages), crew: d.crew.length, pool: d.pool.length })),
+      week: C,
+      speed: Re,
+      gangs: G.map((d) => ({ id: d.id, name: d.name, cash: d.cash, wages: d.wages, wages_owed: d.wagesOwed, wage_rule: pa(d.wagesOwed, d.wages), crew: d.crew.length, pool: d.pool.length })),
       people: n ? {
         count: n.hs_count(O.people),
         hashes: [1, 2, 3, 4].map((d) => n.hs_population_hash(d) >>> 0),
@@ -4333,202 +4392,202 @@ function Ks() {
         rng_after_minute_1: (n.hs_count(O.m1Low) | n.hs_count(O.m1High) << 16) >>> 0
       } : null
     }
-  }), [e, o, i, h, n, l, b, ie, k, _, se, Be, j]), Wn = () => {
-    W("crash_test");
+  }), [e, o, i, g, n, c, f, ee, y, _, C, Re, G]), Kn = () => {
+    H("crash_test");
     try {
       n?.hs_crash_test(4);
     } catch (d) {
-      d instanceof Xt || Ze("wasm", String(d));
+      d instanceof Xt || et("wasm", String(d));
     }
-  }, qn = i ? B(Je(i)) : "";
+  }, Jn = i ? T(Xe(i)) : "";
   return /* @__PURE__ */ a.createElement("div", { className: "game-shell" }, i && /* @__PURE__ */ a.createElement(
-    gs,
+    ks,
     {
       city: i,
-      selected: b,
-      onSelect: ka,
-      turnSignal: y,
-      visible: k === "street",
-      label: B("street"),
-      people: A,
-      gangColours: Gn,
-      person: ie,
-      onPerson: wa,
-      focus: Ln,
-      markers: Ea,
-      vehicles: P,
-      effects: On
+      selected: f,
+      onSelect: ya,
+      turnSignal: E,
+      visible: y === "street",
+      label: T("street"),
+      people: F,
+      gangColours: In,
+      person: ee,
+      onPerson: ka,
+      focus: Bn,
+      markers: va,
+      vehicles: K,
+      effects: Gn
     }
-  ), i && k === "plan" && /* @__PURE__ */ a.createElement(Io, { city: i, selected: b, onSelect: ka, label: B("plan"), markers: Ea }), /* @__PURE__ */ a.createElement("header", { className: "map-buttons" }, /* @__PURE__ */ a.createElement("div", { className: "title" }, /* @__PURE__ */ a.createElement("strong", null, B("title")), /* @__PURE__ */ a.createElement("span", null, B("subtitle"))), /* @__PURE__ */ a.createElement("div", { className: "buttons" }, /* @__PURE__ */ a.createElement("button", { className: "hud-btn", "aria-pressed": k === "plan", onClick: () => {
-    const d = k === "plan" ? "street" : "plan";
-    T(d), W("view", d);
-  } }, B(k === "plan" ? "street" : "plan")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", disabled: k !== "street", onClick: () => {
-    H((d) => d + 1), W("turn_view");
-  } }, B("turn_view")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: Hn }, B("m_menu")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", disabled: !n || !i, onClick: () => {
-    C(!0), W("new_game_opened");
-  } }, B("new_game")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: () => {
+  ), i && y === "plan" && /* @__PURE__ */ a.createElement(qo, { city: i, selected: f, onSelect: ya, label: T("plan"), markers: va }), /* @__PURE__ */ a.createElement("header", { className: "map-buttons" }, /* @__PURE__ */ a.createElement("div", { className: "title" }, /* @__PURE__ */ a.createElement("strong", null, T("title")), /* @__PURE__ */ a.createElement("span", null, T("subtitle"))), /* @__PURE__ */ a.createElement("div", { className: "buttons" }, /* @__PURE__ */ a.createElement("button", { className: "hud-btn", "aria-pressed": y === "plan", onClick: () => {
+    const d = y === "plan" ? "street" : "plan";
+    A(d), H("view", d);
+  } }, T(y === "plan" ? "street" : "plan")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", disabled: y !== "street", onClick: () => {
+    W((d) => d + 1), H("turn_view");
+  } }, T("turn_view")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: Vn }, T("m_menu")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", disabled: !n || !i, onClick: () => {
+    U(!0), H("new_game_opened");
+  } }, T("new_game")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: () => {
     const d = !o;
-    s(d), Kt("ahs.sound", d ? "on" : "off"), W("sound", d ? "on" : "off"), ye(d);
-  } }, B(o ? "sound_on" : "sound_off")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", "aria-pressed": E, onClick: () => {
-    v(!E), W("debug", !E);
-  } }, B("debug")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: () => {
-    Q(!0), W("report_opened", "button");
-  } }, B("feedback")), /* @__PURE__ */ a.createElement("span", { className: "flags", "aria-label": "Language" }, La.map((d) => /* @__PURE__ */ a.createElement("button", { key: d, "aria-pressed": d === e, title: d, onClick: () => {
-    t(d), Kt("ahs.lang", d), W("language", d);
-  } }, /* @__PURE__ */ a.createElement(bs, { lang: d }))))), i && /* @__PURE__ */ a.createElement("div", { className: "city-line" }, B("city_line", { seed: i.seed, size: qn, w: i.w, h: i.h, lots: i.counts.lots.toLocaleString(e) }))), /* @__PURE__ */ a.createElement(
-    cs,
+    s(d), Kt("ahs.sound", d ? "on" : "off"), H("sound", d ? "on" : "off"), Se(d);
+  } }, T(o ? "sound_on" : "sound_off")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", "aria-pressed": h, onClick: () => {
+    v(!h), H("debug", !h);
+  } }, T("debug")), /* @__PURE__ */ a.createElement("button", { className: "hud-btn", onClick: () => {
+    Q(!0), H("report_opened", "button");
+  } }, T("feedback")), /* @__PURE__ */ a.createElement("span", { className: "flags", "aria-label": "Language" }, Fa.map((d) => /* @__PURE__ */ a.createElement("button", { key: d, "aria-pressed": d === e, title: d, onClick: () => {
+    t(d), Kt("ahs.lang", d), H("language", d);
+  } }, /* @__PURE__ */ a.createElement(ys, { lang: d }))))), i && /* @__PURE__ */ a.createElement("div", { className: "city-line" }, T("city_line", { seed: i.seed, size: Jn, w: i.w, h: i.h, lots: i.counts.lots.toLocaleString(e) }))), /* @__PURE__ */ a.createElement(
+    ms,
     {
-      t: B,
-      gangsOpen: it,
+      t: T,
+      gangsOpen: ut,
       onGangs: () => {
-        Gt(!it), It(!1), W("gangs", !it);
+        zt(!ut), It(!1), H("gangs", !ut);
       },
-      ordersOpen: ut,
+      ordersOpen: pt,
       onOrders: () => {
-        It(!ut), Gt(!1), W("orders", !ut);
+        It(!pt), zt(!1), H("orders", !pt);
       },
-      lawOpen: pt,
+      lawOpen: bt,
       onLaw: () => {
-        ga(!pt), W("law", !pt);
+        ba(!bt), H("law", !bt);
       }
     }
-  ), i && !He && !_e && /* @__PURE__ */ a.createElement(ls, { city: i, lot: b, t: B, gangs: j, onClose: () => f(-1) }), _e && n && i && Pe && /* @__PURE__ */ a.createElement(
-    Ps,
+  ), i && !qe && !pe && /* @__PURE__ */ a.createElement(us, { city: i, lot: f, t: T, gangs: G, onClose: () => w(-1) }), pe && n && i && Oe && /* @__PURE__ */ a.createElement(
+    js,
     {
-      t: B,
-      x: We,
+      t: T,
+      x: Ve,
       core: n,
-      crews: Pe.crews,
-      draft: _e,
-      setDraft: Re,
-      selectedBuilding: b >= 0 ? Ia(n, i, b) : -1,
-      selectedBlock: i.lots[b]?.block ?? -1,
-      selectedPerson: ie,
+      crews: Oe.crews,
+      draft: pe,
+      setDraft: Ye,
+      selectedBuilding: f >= 0 ? Wa(n, i, f) : -1,
+      selectedBlock: i.lots[f]?.block ?? -1,
+      selectedPerson: ee,
       onIssued: (d) => {
-        n && _e && W("order_given", rs(n, _e, d, ce(n))), ft(d), Re(null);
+        n && pe && H("order_given", ds(n, pe, d, ue(n))), yt(d), Ye(null);
       },
-      onClose: () => Re(null)
+      onClose: () => Ye(null)
     }
-  ), _t && /* @__PURE__ */ a.createElement("p", { className: "toast", role: "status", onClick: () => mt("") }, _t), He && n && (() => {
-    const d = cn(n, ie), S = He.gang === ce(n), x = Oe.includes(ie);
-    return /* @__PURE__ */ a.createElement(ms, { person: He, gangs: j, t: B, onClose: () => lt(-1), extra: d }, se?.running && /* @__PURE__ */ a.createElement("div", { className: "row so" }, S && d.status === "active" && /* @__PURE__ */ a.createElement(
+  ), ht && /* @__PURE__ */ a.createElement("p", { className: "toast", role: "status", onClick: () => gt("") }, ht), qe && n && (() => {
+    const d = mn(n, ee), S = qe.gang === ue(n), j = je.includes(ee);
+    return /* @__PURE__ */ a.createElement(bs, { person: qe, gangs: G, t: T, onClose: () => dt(-1), extra: d }, C?.running && /* @__PURE__ */ a.createElement("div", { className: "row so" }, S && d.status === "active" && /* @__PURE__ */ a.createElement(
       "button",
       {
         className: "mini wide",
-        onClick: () => ht((L) => x ? L.filter((q) => q !== ie) : [...L, ie])
+        onClick: () => ft((L) => j ? L.filter((V) => V !== ee) : [...L, ee])
       },
-      B(x ? "so_drop" : "so_add")
-    ), Oe.length > 0 && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("span", { className: "sum" }, B("so_picked", { n: Oe.length })), !x && d.status !== "dead" && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => wt(1, ie) }, B("so_kill_btn")), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => wt(2, ie) }, B("so_assault_btn")), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => wt(3, ie) }, B("so_tail_btn"))), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => ht([]) }, B("so_clear")))));
-  })(), !He && se?.running && Oe.length > 0 && b >= 0 && /* @__PURE__ */ a.createElement("p", { className: "toast street-go" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => wt(4, -1) }, B("so_go_btn")), " ", B("so_picked", { n: Oe.length })), pt && n && ce(n) > 0 && /* @__PURE__ */ a.createElement(
-    Rs,
+      T(j ? "so_drop" : "so_add")
+    ), je.length > 0 && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("span", { className: "sum" }, T("so_picked", { n: je.length })), !j && d.status !== "dead" && /* @__PURE__ */ a.createElement(a.Fragment, null, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => Et(1, ee) }, T("so_kill_btn")), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => Et(2, ee) }, T("so_assault_btn")), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => Et(3, ee) }, T("so_tail_btn"))), /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => ft([]) }, T("so_clear")))));
+  })(), !qe && C?.running && je.length > 0 && f >= 0 && /* @__PURE__ */ a.createElement("p", { className: "toast street-go" }, /* @__PURE__ */ a.createElement("button", { className: "mini wide", onClick: () => Et(4, -1) }, T("so_go_btn")), " ", T("so_picked", { n: je.length })), bt && n && ue(n) > 0 && /* @__PURE__ */ a.createElement(
+    xs,
     {
-      t: B,
-      x: We,
+      t: T,
+      x: Ve,
       core: n,
-      gang: ce(n),
-      tick: ha,
-      onPerson: Wt,
-      onChanged: ft,
-      onClose: () => ga(!1)
+      gang: ue(n),
+      tick: ga,
+      onPerson: Ht,
+      onChanged: yt,
+      onClose: () => ba(!1)
     }
   ), /* @__PURE__ */ a.createElement(
-    us,
+    hs,
     {
-      t: B,
-      clock: se,
-      speed: Be,
-      paused: Ie,
+      t: T,
+      clock: C,
+      speed: Re,
+      paused: He,
       onSpeed: (d) => {
-        Mn(d), Kt("ahs.speed", String(d)), W("speed", d);
+        Tn(d), Kt("ahs.speed", String(d)), H("speed", d);
       },
       onPause: () => {
-        zt(!Ie), W("pause", !Ie);
+        Dt(!He), H("pause", !He);
       },
-      onLaunch: jn,
-      onFinish: xn
+      onLaunch: Dn,
+      onFinish: $n
     }
-  ), ut && n && Pe && /* @__PURE__ */ a.createElement(
-    Ts,
+  ), pt && n && Oe && /* @__PURE__ */ a.createElement(
+    Os,
     {
-      t: B,
-      x: We,
+      t: T,
+      x: Ve,
       core: n,
-      view: Pe,
-      running: !!se?.running,
-      onPerson: Wt,
+      view: Oe,
+      running: !!C?.running,
+      onPerson: Ht,
       onNewOrder: (d) => {
-        Re(Ce(d, "collect")), W("job_card", d);
+        Ye(Le(d, "collect")), H("job_card", d);
       },
-      onChanged: ft,
+      onChanged: yt,
       onClose: () => It(!1),
-      onShow: zn
+      onShow: Wn
     }
-  ), it && n && /* @__PURE__ */ a.createElement(
-    ps,
+  ), ut && n && /* @__PURE__ */ a.createElement(
+    fs,
     {
-      gangs: j,
-      t: B,
-      names: (d) => pe(n, d),
-      onPerson: Wt,
-      onClose: () => Gt(!1)
+      gangs: G,
+      t: T,
+      names: (d) => ie(n, d),
+      onPerson: Ht,
+      onClose: () => zt(!1)
     }
-  ), /* @__PURE__ */ a.createElement("p", { className: "view-help" }, B(k === "plan" ? "plan_key" : "view_help")), !i && !dt && /* @__PURE__ */ a.createElement("div", { className: "loading" }, l ? B("core_missing", { error: l }) : B("loading")), E && /* @__PURE__ */ a.createElement(
-    qo,
+  ), /* @__PURE__ */ a.createElement("p", { className: "view-help" }, T(y === "plan" ? "plan_key" : "view_help")), !i && !mt && /* @__PURE__ */ a.createElement("div", { className: "loading" }, c ? T("core_missing", { error: c }) : T("loading")), h && /* @__PURE__ */ a.createElement(
+    Jo,
     {
-      t: B,
-      stamp: Ke,
+      t: T,
+      stamp: Qe,
       buildId: n?.hs_build_id() ?? null,
-      stateHash: h,
+      stateHash: g,
       step2: _,
       city: i,
       core: n,
       onClose: () => v(!1),
       onSound: () => {
-        W("test_sound"), ye(o);
+        H("test_sound"), Se(o);
       },
-      onCrash: Wn,
-      orderCheck: Pn,
-      onOrderCheck: In,
-      onSmoke: Dn,
-      onAuto: $n,
-      smokeNote: Yn
+      onCrash: Kn,
+      orderCheck: jn,
+      onOrderCheck: qn,
+      onSmoke: Hn,
+      onAuto: Un,
+      smokeNote: zn
     }
-  ), dt && /* @__PURE__ */ a.createElement(
-    Ys,
+  ), mt && /* @__PURE__ */ a.createElement(
+    zs,
     {
-      t: B,
-      canContinue: An && !!i,
+      t: T,
+      canContinue: Rn && !!i,
       ready: !!n,
       onContinue: () => {
-        $t(!1), W("continue");
+        $t(!1), H("continue");
       },
       onNew: () => {
-        n && ($t(!1), zt(!1), W("new_game", { seed: 1932, size: "standard", from: "menu" }), Ye(n, 1932, "standard"), ye(o, 392));
+        n && ($t(!1), Dt(!1), H("new_game", { seed: 1932, size: "standard", from: "menu" }), xe(n, 1932, "standard"), Se(o, 392));
       }
     }
-  ), Y && n && i && /* @__PURE__ */ a.createElement(
-    hs,
+  ), R && n && i && /* @__PURE__ */ a.createElement(
+    ws,
     {
       lang: e,
       seed: i.seed,
-      size: Je(i),
-      onCancel: () => C(!1),
+      size: Xe(i),
+      onCancel: () => U(!1),
       onStart: (d, S) => {
-        C(!1), W("new_game", { seed: d, size: S }), Ye(n, d, S), ye(o, 392);
+        U(!1), H("new_game", { seed: d, size: S }), xe(n, d, S), Se(o, 392);
       }
     }
-  ), G && /* @__PURE__ */ a.createElement("div", { className: "overlay open", role: "dialog", "aria-modal": "true", "aria-labelledby": "fb-title" }, /* @__PURE__ */ a.createElement("div", { className: "box" }, /* @__PURE__ */ a.createElement("h2", { id: "fb-title" }, B("report_title")), /* @__PURE__ */ a.createElement("label", null, B("expected"), /* @__PURE__ */ a.createElement("textarea", { autoFocus: !0, value: X, onChange: (d) => ue(d.target.value) })), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => {
-    W("report_cancelled"), Q(!1);
-  } }, B("cancel")), /* @__PURE__ */ a.createElement(
+  ), Y && /* @__PURE__ */ a.createElement("div", { className: "overlay open", role: "dialog", "aria-modal": "true", "aria-labelledby": "fb-title" }, /* @__PURE__ */ a.createElement("div", { className: "box" }, /* @__PURE__ */ a.createElement("h2", { id: "fb-title" }, T("report_title")), /* @__PURE__ */ a.createElement("label", null, T("expected"), /* @__PURE__ */ a.createElement("textarea", { autoFocus: !0, value: ae, onChange: (d) => de(d.target.value) })), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => {
+    H("report_cancelled"), Q(!1);
+  } }, T("cancel")), /* @__PURE__ */ a.createElement(
     "button",
     {
       className: "main",
-      disabled: X.trim() === "",
+      disabled: ae.trim() === "",
       onClick: () => {
-        Fa("manual", X.trim(), va), ue(""), Q(!1);
+        Aa("manual", ae.trim(), Sa), de(""), Q(!1);
       }
     },
-    B("download")
-  )))), m && /* @__PURE__ */ a.createElement("div", { className: "overlay open", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "crash-title" }, /* @__PURE__ */ a.createElement("div", { className: "box" }, /* @__PURE__ */ a.createElement("h2", { id: "crash-title" }, B("crash_title")), /* @__PURE__ */ a.createElement("p", null, B("crash_text", { code: m.code, name: B(`err${m.code}`) })), /* @__PURE__ */ a.createElement("p", { className: "where" }, m.file, ":", m.line), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => Fa("crash", null, va) }, B("download")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => location.reload() }, B("reload"))))), /* @__PURE__ */ a.createElement("div", { className: "stamp" }, Ke));
+    T("download")
+  )))), m && /* @__PURE__ */ a.createElement("div", { className: "overlay open", role: "alertdialog", "aria-modal": "true", "aria-labelledby": "crash-title" }, /* @__PURE__ */ a.createElement("div", { className: "box" }, /* @__PURE__ */ a.createElement("h2", { id: "crash-title" }, T("crash_title")), /* @__PURE__ */ a.createElement("p", null, T("crash_text", { code: m.code, name: T(`err${m.code}`) })), /* @__PURE__ */ a.createElement("p", { className: "where" }, m.file, ":", m.line), /* @__PURE__ */ a.createElement("div", { className: "row" }, /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => Aa("crash", null, Sa) }, T("download")), /* @__PURE__ */ a.createElement("button", { className: "main", onClick: () => location.reload() }, T("reload"))))), /* @__PURE__ */ a.createElement("div", { className: "stamp" }, Qe));
 }
-Vn(document.getElementById("root")).render(/* @__PURE__ */ a.createElement(Ks, null));
+Qn(document.getElementById("root")).render(/* @__PURE__ */ a.createElement(Zs, null));
